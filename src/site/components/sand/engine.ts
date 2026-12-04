@@ -5,6 +5,14 @@
    – i valori delle cinque espressioni e della pelle li sceglie un ciclo lento, non una sessione. */
 
 export type SandTone = 'light' | 'dark'
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
+type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
+const makeCanvas = (S: number): AnyCanvas => {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(S, S)
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  return c
+}
 
 const THEMES = {
   dark: { bg: '#171615', ink: [253, 253, 253] as readonly number[], u32: 0x00fdfdfd },
@@ -83,6 +91,7 @@ function outerA(x: number, y: number, rho: number, th: number, fv: number[]) {
     if (v < 0.005) continue
     let d = th - ANG[k]
     d = Math.atan2(Math.sin(d), Math.cos(d))
+    if (d > 0.55 * P || d < -0.55 * P) continue // peso sotto 1/1000: non cambia il disegno
     const g = v * Math.exp(-((d / (0.2 * P)) ** 2))
     F += g * figF(k, v, x, y)
     G += g
@@ -126,8 +135,11 @@ export class SandEngine {
   private clock = Math.random() * 200
   private sm = { skin: 0, f: [0, 0, 0, 0, 0] }
   private theme: (typeof THEMES)['light'] = THEMES.light
-  private SL: { S: number; cvs: HTMLCanvasElement; c2: CanvasRenderingContext2D; img: ImageData; u32: Uint32Array; stamps: number[][] } | null = null
-  private DL: HTMLCanvasElement | null = null
+  private SL: { S: number; cvs: AnyCanvas; c2: Ctx2D; img: ImageData; u32: Uint32Array; stamps: number[][] } | null = null
+  private DL: AnyCanvas | null = null
+  // disturbo del mouse: posizione nel piatto (da -1 a 1), energia locale e agitazione del nucleo
+  private ptr = { x: 9, y: 9, inside: false, e: 0, core: 0, th: 0 }
+  private parity = 0
 
   constructor(tone: SandTone) {
     this.theme = THEMES[tone]
@@ -170,28 +182,63 @@ export class SandEngine {
     return (1 - s) * Math.sin(3 * P * u) + s * 1.2 * f
   }
 
-  private stepSand(skin: number, fv: number[]) {
-    const { px, py, pz, GO } = this
-    for (let i = 0; i < NP; i++) {
+  /* Nucleo: a riposo cerchi fermi. Il mouse è un'emozione che arriva da fuori: più si muove, più il
+     nucleo perde la quiete e i cerchi si piegano in lobi rivolti verso il punto da cui arriva. */
+  private coreA(rho: number, th: number, GOi: number) {
+    const c = this.ptr.core
+    const rest = Math.cos((2.5 * P * rho) / Z1)
+    if (c < 0.01) return rest
+    const u = rho / Z1
+    const d = th - this.ptr.th
+    const f = Math.sin(2 * P * u) * Math.cos(3 * d) + 0.6 * Math.sin(3 * P * u) * Math.cos(5 * d + 1)
+    return (1 - c) * rest + c * 1.2 * f - GOi * 0.5 * c
+  }
+
+  /** Valore del campo per un granello in un punto (zona fissa del granello). */
+  private field(z: number, x: number, y: number, rho: number, th: number, i: number, skin: number, fv: number[]) {
+    if (z === 0) return this.coreA(rho, th, this.GO[i])
+    if (z === 1) return zw(rho, Z1, Z2I + 0.02) > 0 ? this.innerA(rho, th, skin) - this.GO[i] * 0.5 : base(rho)
+    return outerA(x, y, rho, th, fv) - this.GO[i]
+  }
+
+  private stepSand(skin: number, fv: number[], all = false) {
+    const { px, py, pz } = this
+    const pt = this.ptr
+    const near = pt.e > 0.01
+    // a ogni passo si muove metà dei granelli, a turno: la sabbia resta fluida e il calcolo si dimezza
+    const start = all ? 0 : this.parity
+    const inc = all ? 1 : 2
+    this.parity ^= 1
+    for (let i = start; i < NP; i += inc) {
       let x = px[i]
       let y = py[i]
+      const z = pz[i]
       const rho = Math.hypot(x, y)
       const th = Math.atan2(y, x)
-      let A = base(rho)
-      let st = 0.0002
-      const wi = zw(rho, Z1, Z2I + 0.02)
-      if (pz[i] === 1 && wi > 0) {
-        A = this.innerA(rho, th, skin) - GO[i] * 0.5
-        st += wi * 0.0003
+      const A = this.field(z, x, y, rho, th, i, skin, fv)
+      let st = 0.0002 + Math.abs(A) * 0.03
+      if (z === 1) st += zw(rho, Z1, Z2I + 0.02) * 0.0003
+      if (z === 0) st += pt.core * 0.0012
+      // vicino al mouse il piatto vibra forte: la sabbia salta via e poi si rideposita
+      let D = 0
+      if (near) {
+        const dx = x - pt.x
+        const dy = y - pt.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < 0.16) {
+          D = pt.e * Math.exp(-d2 / 0.02)
+          const dd = Math.sqrt(d2) + 1e-6
+          x += (dx / dd) * D * 0.012
+          y += (dy / dd) * D * 0.012
+          st += D * 0.05
+        }
       }
-      if (pz[i] === 2) A = outerA(x, y, rho, th, fv) - GO[i]
-      st += Math.abs(A) * 0.03
       const ox = x
       const oy = y
       x += (Math.random() - 0.5) * st
       y += (Math.random() - 0.5) * st
-      if (pz[i] === 2) {
-        const a1 = Math.abs(outerA(x, y, Math.hypot(x, y), Math.atan2(y, x), fv) - GO[i])
+      if (z === 2 && D < 0.2) {
+        const a1 = Math.abs(outerA(x, y, Math.hypot(x, y), Math.atan2(y, x), fv) - this.GO[i])
         const a0 = Math.abs(A)
         if (a1 > a0 && Math.random() > Math.exp(-(a1 - a0) / 0.05)) {
           x = ox
@@ -199,7 +246,6 @@ export class SandEngine {
         }
       }
       const r2 = Math.hypot(x, y) + 1e-9
-      const z = pz[i]
       const lim = Math.min(HI[z], Math.max(LO[z], r2))
       if (lim !== r2) {
         x *= lim / r2
@@ -215,11 +261,48 @@ export class SandEngine {
     }
   }
 
-  /** Fa depositare la sabbia sui valori iniziali (n passi), senza disegnare. */
-  settle(n: number) {
-    for (let k = 0; k < n; k++) this.stepSand(this.sm.skin, this.sm.f)
-    this.vx.set(this.px)
-    this.vy.set(this.py)
+  /** Posa subito ogni granello vicino a una linea ferma del piatto (dove il campo è quasi zero),
+      invece di aspettare che ci arrivi saltando: così la sabbia appare già formata. */
+  seed() {
+    const { px, py, pz } = this
+    const { skin, f } = this.sm
+    for (let i = 0; i < NP; i++) {
+      const z = pz[i]
+      let bx = px[i]
+      let by = py[i]
+      let best = Infinity
+      for (let k = 0; k < 24; k++) {
+        const a = Math.random() * 2 * P
+        const r = Math.sqrt(LO[z] * LO[z] + Math.random() * (HI[z] * HI[z] - LO[z] * LO[z]))
+        const x = Math.cos(a) * r
+        const y = Math.sin(a) * r
+        const A = Math.abs(this.field(z, x, y, r, a, i, skin, f))
+        if (A < best) {
+          best = A
+          bx = x
+          by = y
+        }
+        if (Math.random() < Math.exp(-A / 0.04)) break
+      }
+      px[i] = bx
+      py[i] = by
+    }
+    for (let k = 0; k < 12; k++) this.stepSand(skin, f, true)
+    this.vx.set(px)
+    this.vy.set(py)
+  }
+
+  /** Mouse sul piatto, in coordinate del piatto (il bordo è a distanza 1 dal centro).
+      speed = quanto si è mosso, in raggi del piatto al secondo. */
+  setPointer(x: number, y: number, inside: boolean, speed: number) {
+    const pt = this.ptr
+    pt.x = x
+    pt.y = y
+    pt.inside = inside
+    if (inside) {
+      pt.e = Math.min(1, pt.e + Math.min(0.5, speed * 0.08))
+      pt.th = Math.atan2(y, x)
+    }
   }
 
   /** Avanza il tempo di dt secondi: i valori seguono il ciclo lento, la sabbia fa un passo. */
@@ -229,29 +312,37 @@ export class SandEngine {
     const a = 1 - Math.exp(-dt / SMOOTH)
     this.sm.skin += a * (tg.skin - this.sm.skin)
     for (let k = 0; k < 5; k++) this.sm.f[k] += a * (tg.f[k] - this.sm.f[k])
+    // l'energia del mouse si spegne in poco più di mezzo secondo; il nucleo la raccoglie piano e si calma piano
+    const pt = this.ptr
+    pt.e *= Math.exp(-dt / 0.6)
+    const tgtCore = Math.min(1, pt.e * 1.6)
+    pt.core += (tgtCore - pt.core) * (1 - Math.exp(-dt / (tgtCore > pt.core ? 0.5 : 2.5)))
     this.stepSand(this.sm.skin, this.sm.f)
   }
 
   private makeSandLayer(S: number) {
-    const cvs = document.createElement('canvas')
-    cvs.width = cvs.height = S
-    const c2 = cvs.getContext('2d')!
+    const cvs = makeCanvas(S)
+    const c2 = cvs.getContext('2d') as Ctx2D
     const img = c2.createImageData(S, S)
     const b = Math.max(1.1, S / 560)
-    // grana dura: granelli quadrati, bordo netto
-    const stamps = [0.7, 0.9, 1.1, 1.4].map((k) => {
-      const sd = Math.max(1, Math.round(b * k * 1.25))
+    // granelli tondi e morbidi, di grandezze diverse: più vicini alla sabbia vera dei quadrati netti
+    const stamps = [0.8, 1.05, 1.35, 1.7].map((k) => {
+      const r = b * k
+      const R2 = Math.ceil(r + 0.5)
       const pts: number[] = []
-      for (let j = 0; j < sd; j++) for (let i = 0; i < sd; i++) pts.push(j * S + i, 235)
+      for (let j = -R2; j <= R2; j++)
+        for (let i = -R2; i <= R2; i++) {
+          const d = Math.hypot(i + 0.2 * r, j + 0.2 * r) / r
+          if (d < 1) pts.push(j * S + i, Math.round(255 * (1 - d * d) * (d < 0.45 ? 1 : 0.85)))
+        }
       return pts
     })
     this.SL = { S, cvs, c2, img, u32: new Uint32Array(img.data.buffer), stamps }
   }
 
   private makeDust(S: number) {
-    const cvs = document.createElement('canvas')
-    cvs.width = cvs.height = S
-    const c2 = cvs.getContext('2d')!
+    const cvs = makeCanvas(S)
+    const c2 = cvs.getContext('2d') as Ctx2D
     const img = c2.createImageData(S, S)
     const d = img.data
     const ink = this.theme.ink
@@ -294,7 +385,7 @@ export class SandEngine {
     this.DL = cvs
   }
 
-  render(ctx: CanvasRenderingContext2D, S: number) {
+  render(ctx: Ctx2D, S: number) {
     const c = S / 2
     const Rp = RD * S
     ctx.clearRect(0, 0, S, S)

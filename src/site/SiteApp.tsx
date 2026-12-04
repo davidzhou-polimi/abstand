@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation, useSearchParams } from 'react-router'
-import { Hero } from './components/Hero'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteNav } from './components/SiteNav'
 import { AboutUs } from './pages/AboutUs'
@@ -22,34 +21,25 @@ function ScrollOnNavigate() {
   return null
 }
 
-/* Anteprima del tono scuro della hero: ?tone=dark */
-function HomeOrDark() {
+/* La hero della home è quella scura (Hero E scura). Anteprima della chiara: ?tone=light */
+function HomeWithTone() {
   const [params] = useSearchParams()
-  if (params.get('tone') === 'dark') {
-    return (
-      <main>
-        <Hero tone="dark" />
-      </main>
-    )
-  }
-  return <Home />
+  return <Home heroTone={params.get('tone') === 'light' ? 'light' : 'dark'} />
 }
 
 export function SiteApp() {
-  const [params] = useSearchParams()
-  const tone = params.get('tone') === 'dark' ? 'dark' : 'light'
   return (
     <>
       <ScrollOnNavigate />
-      <SiteNav tone={tone} />
+      <SiteNav />
       <Routes>
-        <Route path="/" element={<HomeOrDark />} />
+        <Route path="/" element={<HomeWithTone />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/programme" element={<Programme />} />
         <Route path="/research" element={<Research />} />
         <Route path="/our-mission" element={<OurMission />} />
         <Route path="/about-us" element={<AboutUs />} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<HomeWithTone />} />
       </Routes>
       <SiteFooter />
     </>

@@ -8,3 +8,10 @@
 .label {
   color: var(--color-text-secondary);
 }
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}

@@ -22,3 +22,14 @@
 .secondary {
   color: var(--color-text-secondary);
 }
+
+@media (max-width: 640px) {
+  .closing {
+    height: 480px;
+  }
+
+  .invite h2 {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}

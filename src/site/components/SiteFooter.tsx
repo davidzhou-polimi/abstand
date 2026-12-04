@@ -41,7 +41,6 @@ export function SiteFooter() {
           <Link to="/" className={styles.logo}>
             <Logo height={12} />
           </Link>
-          <p className="t-label-large">Abstand Center for Cognitive Development</p>
           <p className={`t-body-small ${styles.secondary}`}>
             Rämistrasse 101, 8001 Zürich
             <br />

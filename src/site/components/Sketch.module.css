@@ -14,3 +14,9 @@
   white-space: pre-line;
   color: var(--color-text-secondary);
 }
+
+@media (max-width: 640px) {
+  .sketch {
+    padding: var(--space-64) var(--space-16);
+  }
+}

@@ -65,3 +65,64 @@
   display: flex;
   gap: var(--space-16);
 }
+
+/* Schermi stretti: il testo occupa tutta la larghezza e la sabbia va sotto, centrata.
+   La griglia resta, calcolata sulla nuova altezza della sezione. */
+@media (max-width: 1024px) {
+  .hero {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--grid-margin);
+  }
+
+  .promise,
+  .trust {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .promise {
+    padding: var(--space-48) var(--space-24) var(--space-24);
+  }
+
+  .promise h1 {
+    font-size: clamp(56px, 12vw, 128px);
+    line-height: 1;
+  }
+
+  .sphere {
+    position: relative;
+    order: 2;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(100%, 640px);
+    height: auto;
+    align-self: center;
+    margin: var(--space-24) 0;
+  }
+
+  .trust {
+    order: 3;
+    padding: var(--space-24);
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .promise {
+    padding: var(--space-32) var(--space-8) var(--space-16);
+  }
+
+  .trust {
+    padding: var(--space-16) var(--space-8);
+  }
+}

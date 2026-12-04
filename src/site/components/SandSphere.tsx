@@ -1,95 +1,130 @@
 import { useEffect, useRef } from 'react'
-import { SandEngine, type SandTone } from './sand/engine'
+import type { SandTone } from './sand/engine'
+import { createLoop, type SandMsg } from './sand/loop'
 
-/* La sabbia della hero, viva: il renderer del Generatore sabbia (Sabbia clinica) con i parametri
-   che variano di continuo. Si ferma quando la hero non è visibile; con «riduci movimento» resta
-   un disegno fermo. */
+/* La sabbia della hero, viva: il renderer del Generatore sabbia con i parametri che variano di continuo.
+   Il mouse sul piatto è un'emozione che arriva da fuori: smuove la sabbia dove passa e toglie la quiete
+   al nucleo, che poi torna calmo. Gira in un worker quando il browser lo permette; si ferma quando la hero
+   non si vede; con «riduci movimento» resta un disegno fermo. */
+const PLATE_RADIUS = 0.4 // raggio del piatto rispetto al lato del canvas (RD del generatore)
+
 export function SandSphere({ tone, className }: { tone: SandTone; className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const engineRef = useRef<SandEngine | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const send = useRef<(m: SandMsg) => void>(() => {})
 
   useEffect(() => {
-    engineRef.current?.setTone(tone)
+    send.current({ type: 'tone', tone })
   }, [tone])
 
   useEffect(() => {
-    const cv = ref.current
-    if (!cv) return
-    const ctx = cv.getContext('2d')
-    if (!ctx) return
-    const engine = new SandEngine(tone)
-    engineRef.current = engine
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-    let S = 0
-    const measure = () => {
+    const box = ref.current
+    if (!box) return
+    // un canvas nuovo a ogni montaggio: una volta passato al worker non si può riusare
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const sizeOf = () => {
       const r = cv.getBoundingClientRect()
-      // al massimo 2× e al massimo 1400 px di lato: oltre il costo sale senza che si veda
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
-      S = Math.min(1400, Math.round(r.width * dpr))
-      if (S && cv.width !== S) cv.width = cv.height = S
+      return Math.min(1400, Math.round(r.width * Math.min(2, window.devicePixelRatio || 1)))
     }
-    measure()
-    const ro = new ResizeObserver(() => {
-      measure()
-      if (S && (still.matches || !running)) engine.render(ctx, S)
-    })
-    ro.observe(cv)
+    const ready = () => {
+      box.dataset.ready = 'true'
+    }
+
+    let worker: Worker | null = null
+    let cv = document.createElement('canvas')
+    const mount = () => {
+      cv.style.cssText = 'display:block;width:100%;height:100%'
+      box.appendChild(cv)
+    }
+    // ripiego: la sabbia gira nella pagina (browser senza OffscreenCanvas o worker non caricato)
+    const runHere = () => {
+      cv.remove()
+      cv = document.createElement('canvas')
+      mount()
+      const ctx = cv.getContext('2d')
+      if (!ctx) return
+      const loop = createLoop(ctx, tone, sizeOf(), still, ready)
+      send.current = (m) => loop.handle(m)
+      run()
+    }
+    mount()
+    let isReady = false
+    try {
+      if (!('transferControlToOffscreen' in cv) || typeof Worker === 'undefined') throw new Error('no offscreen')
+      worker = new Worker(new URL('./sand/sand.worker.ts', import.meta.url), { type: 'module' })
+      const off = cv.transferControlToOffscreen()
+      worker.onmessage = (e) => {
+        if (e.data?.type === 'ready') {
+          isReady = true
+          ready()
+        }
+      }
+      worker.onerror = () => {
+        if (isReady) return
+        worker?.terminate()
+        worker = null
+        runHere()
+      }
+      worker.postMessage({ type: 'init', canvas: off, tone, size: sizeOf(), still } satisfies SandMsg, [off])
+      send.current = (m) => worker?.postMessage(m)
+    } catch {
+      worker?.terminate()
+      worker = null
+      queueMicrotask(runHere)
+    }
+
+    const ro = new ResizeObserver(() => send.current({ type: 'size', size: sizeOf() }))
+    ro.observe(box)
 
     let visible = true
-    let running = false
-    let raf = 0
-    let last = 0
-    let warm = 0
-    const WARM_STEPS = 240 // passi di deposito prima di mostrare, divisi su più fotogrammi
-
-    const frame = (now: number) => {
-      raf = 0
-      if (warm < WARM_STEPS) {
-        engine.settle(30)
-        warm += 30
-        if (warm >= WARM_STEPS) {
-          engine.render(ctx, S)
-          cv.dataset.ready = 'true'
-        }
-        last = now
-      } else {
-        const dt = Math.min(0.1, (now - last) / 1000)
-        last = now
-        engine.step(dt)
-        if (S) engine.render(ctx, S)
-      }
-      schedule()
-    }
-    const schedule = () => {
-      running = visible && !document.hidden && (!still.matches || warm < WARM_STEPS)
-      if (running && !raf) raf = requestAnimationFrame(frame)
-    }
-
+    const run = () => send.current({ type: 'run', on: visible && !document.hidden })
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
-      schedule()
+      run()
     })
-    io.observe(cv)
-    const onVis = () => {
-      last = performance.now()
-      schedule()
+    io.observe(box)
+    document.addEventListener('visibilitychange', run)
+    run()
+
+    // il mouse si ascolta su tutta la pagina: il canvas sta sotto la griglia e i testi
+    let lx = 0
+    let ly = 0
+    let lt = 0
+    const onMove = (e: PointerEvent) => {
+      const r = cv.getBoundingClientRect()
+      const R = r.width * PLATE_RADIUS
+      const x = (e.clientX - (r.left + r.width / 2)) / R
+      const y = (e.clientY - (r.top + r.height / 2)) / R
+      const inside = x * x + y * y < 1.3
+      const now = performance.now()
+      const dt = Math.max(0.008, (now - lt) / 1000)
+      const speed = lt ? Math.min(20, Math.hypot(x - lx, y - ly) / dt) : 0
+      lx = x
+      ly = y
+      lt = now
+      send.current({ type: 'pointer', x, y, inside, speed })
     }
-    document.addEventListener('visibilitychange', onVis)
-    still.addEventListener('change', onVis)
-    schedule()
+    const onLeave = () => {
+      lt = 0
+      send.current({ type: 'pointer', x: 9, y: 9, inside: false, speed: 0 })
+    }
+    if (!still) {
+      window.addEventListener('pointermove', onMove, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onLeave)
+    }
 
     return () => {
-      if (raf) cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
-      still.removeEventListener('change', onVis)
-      engineRef.current = null
+      document.removeEventListener('visibilitychange', run)
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      worker?.terminate()
+      send.current = () => {}
+      cv.remove()
     }
-    // il tono cambia con setTone, senza ricreare la sabbia
+    // il tono cambia con il messaggio 'tone', senza ricreare la sabbia
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return <canvas ref={ref} className={className} aria-hidden="true" />
+  return <div ref={ref} className={className} aria-hidden="true" />
 }
