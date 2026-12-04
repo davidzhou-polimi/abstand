@@ -1,5 +1,4 @@
 import shared from './LabelledSection.module.css'
-import { TextLink } from './TextLink'
 import styles from './Faq.module.css'
 
 /* Frame Figma «FAQ» (How it works) con le istanze «Sito / Domanda FAQ». */
@@ -32,7 +31,6 @@ export function Faq() {
             </div>
           ))}
         </dl>
-        <TextLink to="/how-it-works#faq">All questions</TextLink>
       </div>
     </section>
   )
