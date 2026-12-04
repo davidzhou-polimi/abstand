@@ -53,7 +53,8 @@
   --color-border-subtle: var(--brand-neutral-200);
   --color-border-strong: var(--brand-neutral-500);
   --color-action-primary: var(--brand-neutral-900);
-  --color-action-primary-hover: var(--brand-neutral-800);
+  /* hover dei pulsanti pieni: un gradino che si vede (proposta, 4 dic: nel Figma gli stati hover non ci sono ancora) */
+  --color-action-primary-hover: var(--brand-neutral-700);
   --color-action-on-primary: var(--brand-neutral-50);
   --color-action-disabled: var(--brand-neutral-200);
   --color-action-on-disabled: var(--brand-neutral-600);
@@ -78,7 +79,8 @@
   --color-border-subtle: var(--brand-neutral-800);
   --color-border-strong: var(--brand-neutral-500);
   --color-action-primary: var(--brand-neutral-50);
-  --color-action-primary-hover: var(--brand-neutral-200);
+  --color-action-primary-hover: var(--brand-neutral-300);
+  --color-background-subtle: var(--brand-neutral-800);
   --color-action-on-primary: var(--brand-neutral-900);
   --grid-line: var(--brand-neutral-600);
   --grid-dot: var(--brand-neutral-50);

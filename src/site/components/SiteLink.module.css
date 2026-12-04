@@ -22,3 +22,12 @@
 .selected::after {
   opacity: 1;
 }
+
+/* hover: lo stesso pallino della voce selezionata, più tenue */
+.link:hover::after {
+  opacity: 0.4;
+}
+
+.selected:hover::after {
+  opacity: 1;
+}
