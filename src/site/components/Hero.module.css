@@ -1,0 +1,60 @@
+.hero {
+  position: relative;
+  height: calc(100svh - var(--nav-height));
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+/* In Figma 814 × 813 su 1440 × 918, con il centro all'84% della larghezza e al 53% dell'altezza. */
+.sphere {
+  position: absolute;
+  height: 88.6%;
+  aspect-ratio: 1;
+  left: 84%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.promise,
+.trust {
+  position: absolute;
+  left: var(--grid-margin);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.promise {
+  top: var(--grid-margin);
+  width: calc(4 * var(--grid-module-w));
+  height: calc((var(--grid-rows) - 1) * var(--grid-module-h));
+  justify-content: center;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-24) var(--space-24) var(--space-48);
+}
+
+.trust {
+  top: calc(var(--grid-margin) + (var(--grid-rows) - 1) * var(--grid-module-h));
+  width: calc(5 * var(--grid-module-w));
+  height: var(--grid-module-h);
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24) var(--space-16) var(--space-48);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.body {
+  max-width: 624px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-16);
+}

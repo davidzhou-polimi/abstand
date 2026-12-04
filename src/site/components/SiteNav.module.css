@@ -1,0 +1,28 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+  padding: var(--space-16) var(--space-24);
+  background: var(--color-background-canvas);
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+}
+
+.logo {
+  display: flex;
+}
+
+.items {
+  display: flex;
+  gap: var(--space-32);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
