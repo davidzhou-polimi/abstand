@@ -41,6 +41,8 @@ export function SiteFooter() {
           <Link to="/" className={styles.logo}>
             <Logo height={12} />
           </Link>
+          {/* senza «Abstand» davanti: la parola è già nel logotipo sopra */}
+          <p className="t-label-large">Center for Cognitive Development</p>
           <p className={`t-body-small ${styles.secondary}`}>
             Rämistrasse 101, 8001 Zürich
             <br />
