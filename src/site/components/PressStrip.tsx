@@ -15,6 +15,7 @@ export function PressStrip() {
           </li>
         ))}
       </ul>
+      <span aria-hidden="true" />
     </section>
   )
 }
