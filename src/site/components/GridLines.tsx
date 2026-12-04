@@ -79,27 +79,41 @@ export function GridLines({ metrics, containerRef }: Props) {
 
   if (!metrics) return null
   const { width, height, margin, cols, rows, moduleW, moduleH } = metrics
-  const xs = Array.from({ length: cols + 1 }, (_, i) => Math.round(margin + i * moduleW))
-  const ys = Array.from({ length: rows + 1 }, (_, i) => Math.round(margin + i * moduleH))
+  /* Linee e pallini sono allineati agli stessi pixel dello schermo: la linea parte da un pixel intero,
+     il pallino ha lo stesso centro della linea. Su schermi a densità 1 un pallino di 4 px non può
+     essere centrato su una linea di 1 px, quindi lì diventa di 5 px (2 per parte). */
+  const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1
+  const lwDev = Math.max(1, Math.round(dpr))
+  let dotDev = Math.round(4 * dpr)
+  if ((dotDev - lwDev) % 2) dotDev += 1
+  const lw = lwDev / dpr
+  const dot = dotDev / dpr
+  const snap = (v: number) => Math.round(v * dpr) / dpr
+  // posizione del bordo sinistro (o alto) della linea; il centro è a +lw/2
+  const xs = Array.from({ length: cols + 1 }, (_, i) => snap(margin + i * moduleW - lw / 2))
+  const ys = Array.from({ length: rows + 1 }, (_, i) => snap(margin + i * moduleH - lw / 2))
   const inside = (x: number, y: number) => rects.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
 
   let d = ''
   for (const x of xs) {
-    const blocked = rects.filter((r) => x >= r.left && x <= r.right).map((r) => [r.top, r.bottom] as [number, number])
-    for (const [a, b] of freeSegments(height, blocked)) d += `M${x - 0.5} ${a}V${b}`
+    const c = x + lw / 2
+    const blocked = rects.filter((r) => c >= r.left && c <= r.right).map((r) => [r.top, r.bottom] as [number, number])
+    for (const [a, b] of freeSegments(height, blocked)) d += `M${c} ${a}V${b}`
   }
   for (const y of ys) {
-    const blocked = rects.filter((r) => y >= r.top && y <= r.bottom).map((r) => [r.left, r.right] as [number, number])
-    for (const [a, b] of freeSegments(width, blocked)) d += `M${a} ${y - 0.5}H${b}`
+    const c = y + lw / 2
+    const blocked = rects.filter((r) => c >= r.top && c <= r.bottom).map((r) => [r.left, r.right] as [number, number])
+    for (const [a, b] of freeSegments(width, blocked)) d += `M${a} ${c}H${b}`
   }
+  const off = (dot - lw) / 2
 
   return (
     <svg className={styles.grid} width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      <path d={d} className={styles.line} />
+      <path d={d} className={styles.line} strokeWidth={lw} />
       {xs.flatMap((x) =>
         ys.map((y) =>
-          inside(x, y) ? null : (
-            <rect key={`${x}-${y}`} x={x - 2} y={y - 2} width={4} height={4} rx={1.6} className={styles.dot} />
+          inside(x + lw / 2, y + lw / 2) ? null : (
+            <rect key={`${x}-${y}`} x={x - off} y={y - off} width={dot} height={dot} rx={1.6} className={styles.dot} />
           ),
         ),
       )}

@@ -1,0 +1,24 @@
+.closing {
+  position: relative;
+  height: 570px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+.invite {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  text-align: center;
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}

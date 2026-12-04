@@ -8,7 +8,6 @@
 .line {
   fill: none;
   stroke: var(--grid-line);
-  stroke-width: 1;
 }
 
 .dot {

@@ -1,0 +1,16 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 24px;
+  color: var(--color-text-primary);
+}
+
+.icon {
+  display: flex;
+  transition: transform 160ms ease;
+}
+
+.link:hover .icon {
+  transform: translateX(4px);
+}

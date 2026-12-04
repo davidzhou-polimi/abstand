@@ -1,0 +1,16 @@
+.sketch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-96) var(--space-24);
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: center;
+}
+
+.content {
+  width: 696px;
+  max-width: 100%;
+  white-space: pre-line;
+  color: var(--color-text-secondary);
+}

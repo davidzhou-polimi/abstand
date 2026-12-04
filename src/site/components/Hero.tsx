@@ -1,22 +1,21 @@
 import { useRef } from 'react'
-import sandLight from '../assets/sand-light.webp'
-import sandDark from '../assets/sand-dark.webp'
 import { GridLines } from './GridLines'
+import { SandSphere } from './SandSphere'
 import { gridVars, useGrid } from './grid'
 import { SiteButton } from './SiteButton'
 import styles from './Hero.module.css'
 
 /* Frame Figma «Hero · E · chiara, testi a sinistra, sfera a destra» (e la versione scura).
    La promessa occupa le prime quattro colonne e tutte le righe tranne l'ultima;
-   la riga di fiducia sta nell'ultima riga. La sfera è il key visual della sabbia,
-   sotto la griglia. */
+   la riga di fiducia sta nell'ultima riga. La sfera è la sabbia viva (renderer del
+   Generatore sabbia), sotto la griglia. */
 export function Hero({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const ref = useRef<HTMLElement>(null)
   const metrics = useGrid(ref)
 
   return (
     <section ref={ref} className={styles.hero} data-tone={tone} style={gridVars(metrics)}>
-      <img className={styles.sphere} src={tone === 'dark' ? sandDark : sandLight} alt="" />
+      <SandSphere className={styles.sphere} tone={tone} />
       <GridLines metrics={metrics} containerRef={ref} />
 
       <div className={styles.promise}>
