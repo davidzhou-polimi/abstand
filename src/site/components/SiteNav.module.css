@@ -2,9 +2,10 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
+  /* logo e pulsanti hanno colonne uguali: così le voci del menu stanno al centro esatto */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   height: var(--nav-height);
   padding: var(--space-16) var(--space-24);
   background: var(--color-background-canvas);
@@ -14,6 +15,7 @@
 
 .logo {
   display: flex;
+  justify-self: start;
 }
 
 .items {
@@ -23,6 +25,7 @@
 
 .actions {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-24);
 }
