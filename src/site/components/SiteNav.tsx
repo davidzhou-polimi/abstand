@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Logo } from './Logo'
+import { CloseIcon, MenuIcon } from './MenuIcons'
 import { SiteButton } from './SiteButton'
 import { SiteLink } from './SiteLink'
 import styles from './SiteNav.module.css'
@@ -79,12 +80,13 @@ export function SiteNav({ tone: forced }: { tone?: 'light' | 'dark' }) {
         <SiteButton to="/book">Book your assessment</SiteButton>
         <button
           type="button"
-          className={`${styles.toggle} t-label-default`}
+          className={styles.toggle}
           aria-expanded={open}
           aria-controls="site-menu"
+          aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? 'Close' : 'Menu'}
+          {open ? <CloseIcon /> : <MenuIcon />}
         </button>
       </div>
     </header>

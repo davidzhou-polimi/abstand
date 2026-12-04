@@ -39,9 +39,11 @@
 
 .toggle {
   display: none;
-  min-height: 44px;
-  padding: 0 var(--space-12);
-  border: 1px solid var(--color-border-strong);
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--space-12));
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
@@ -57,6 +59,7 @@
   .toggle {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
   }
 
   .menu {
