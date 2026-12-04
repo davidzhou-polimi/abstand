@@ -1,9 +1,10 @@
 /* Componente Figma «Sito / Logo», Versione = Logotipo: il disegno «ABSTAND» del Brand book
    (cap. 03, riquadro «Logotype»), esportato come vettore. Il colore segue il testo,
-   così la stessa forma vale per Tono = Chiaro e Scuro. Misura del componente: 82,5 × 11,65. */
+   così la stessa forma vale per Tono = Chiaro e Scuro. Nel sito è alto 16 px (113 × 16),
+   ingrandito dal componente Figma (82,5 × 11,65) su richiesta di David. */
 export function Logo({ title = 'Abstand' }: { title?: string }) {
   return (
-    <svg width="83" height="12" viewBox="0 0 83 12" fill="currentColor" role="img" aria-label={title}>
+    <svg width="113" height="16" viewBox="0 0 82.5 11.65" fill="currentColor" role="img" aria-label={title}>
       <path d="M73.5864 0.25H77.2024C80.6104 0.25 82.4984 2.234 82.4984 5.818C82.4984 9.434 80.6104 11.45 77.2024 11.45H73.5864V0.25ZM77.2024 10.458C79.8424 10.458 81.3144 8.794 81.3144 5.818C81.3144 2.874 79.8424 1.242 77.2024 1.242H75.5064C75.0104 1.242 74.7064 1.546 74.7064 2.042V9.658C74.7064 10.154 75.0104 10.458 75.5064 10.458H77.2024Z" />
       <path d="M69.3001 0.25V11.45H67.924L62.7561 3.29C62.4041 2.73 61.7321 2.906 61.7321 3.61V11.45H60.6121V0.25H62.0521L67.092 8.154C67.4921 8.794 68.1801 8.57 68.1801 7.946V0.25H69.3001Z" />
       <path d="M53.0711 0.25H51.7111L47.4871 11.45H48.6711L51.8391 2.778C52.0631 2.186 52.7191 2.186 52.9431 2.778L54.1751 6.154L55.1031 8.65L56.1271 11.45H57.3271L53.0711 0.25Z" />
