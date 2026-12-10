@@ -1,8 +1,11 @@
-/* Sabbia di Chladni del «Generatore sabbia» (versione Sabbia clinica), portata qui per la hero.
-   Stessa fisica e stessa resa del generatore, con tre differenze volute:
-   – niente strumento (tacche, mirino, letture), niente respiro della membrana, niente prelievo;
-   – la sabbia non si ferma mai: i parametri variano di continuo;
-   – i valori delle cinque espressioni e della pelle li sceglie un ciclo lento, non una sessione. */
+/* Sabbia di Chladni della versione confermata da David il 10 dic 2026 (Generatore sabbia e libreria
+   abstand-sand.js della cabina), portata qui per la hero. Stessa fisica e stessa resa, con tre differenze volute:
+   – i valori delle cinque espressioni e della pelle li sceglie un ciclo lento, non una sessione;
+   – la sabbia non si ferma mai (niente blocco delle zone ferme dopo 25 s);
+   – il mouse è un'emozione che arriva da fuori (significato voluto da David, 4 dic): smuove la sabbia delle fasce
+     dove passa e toglie la quiete al nucleo, che si piega in lobi verso il punto da cui arriva.
+   A riposo il nucleo è quello confermato, fermo: pallino pieno, un cerchio sfumato, sabbia sparsa; finito il
+   disturbo ogni granello torna al suo posto. */
 
 export type SandTone = 'light' | 'dark'
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -30,6 +33,7 @@ const ANG = [0, 1, 2, 3, 4].map((k) => -P / 2 + (k * 2 * P) / 5)
 const WALL = 0.014
 const LO = [0, Z1 + WALL, Z2O]
 const HI = [Z1 - WALL, Z2I, 1]
+HI[0] = LO[1] - (Z2O - Z2I) // nucleo: lo stacco dalla fascia interna è uguale a quello tra le fasce
 const LIQ = 0.16
 const LADDER = [
   [1, 3],
@@ -43,19 +47,72 @@ const LADDER = [
 ]
 const SYMK = [0, 1, 2, 4, 3]
 const SMOOTH = 0.8
+/* regolazioni della versione confermata (stessi nomi delle flag del generatore) */
+const CFG = {
+  NR: [0, 0.12, 0.05],
+  NUCN: 0.05, // nucleo: pallino pieno, un cerchio sfumato, sabbia sparsa
+  QUOTA: 0.14, // quota di granelli sempre sui quattro bordi delle fasce
+  RK: 1.5,
+  WSIG: 0.2, // forza della distribuzione a riposo; larghezza della finestra di ogni spicchio
+  RSP: 2.2,
+  HOME: 0.02, // velocità della sabbia; ritorno al riposo
+  IEDGE: 0.05,
+  IGOC: 1.1, // anello interno: bordi fermi; quanto è sgranata la linea
+  ICA: 0.9,
+  ICB: 2.2,
+  ICS0: 0.5,
+  ICM: 0.27, // anello interno: fasi fisse, peso della figura a pelle 34% e quanto cresce dopo
+}
 
+const cl = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v)
+/* campo di base: una sola linea ferma al centro di ogni fascia, bordi che restano */
 const base = (rho: number) =>
   rho < Z1
-    ? Math.cos((2.5 * P * rho) / Z1)
+    ? 0.3 * Math.min(1 - Math.exp(-(((rho - CFG.NR[1]) / 0.03) ** 2)), Math.min(1, rho / CFG.NR[2]))
     : rho < Z2
-      ? Math.sin((3 * P * (rho - Z1)) / (Z2I - Z1))
-      : Math.sin((3 * P * (rho - Z2O)) / (1 - Z2O))
+      ? Math.sin((P * (rho - LO[1])) / (HI[1] - LO[1]))
+      : Math.sin(P * Math.max(0, (rho - LO[2]) / (HI[2] - LO[2])))
 
 const chl = (n: number, m: number, x: number, y: number) =>
   Math.cos(n * P * x) * Math.cos(m * P * y) + Math.cos(m * P * x) * Math.cos(n * P * y)
 
 const zw = (rho: number, a: number, b: number) =>
   Math.min(1, Math.max(0, (rho - a) / 0.03)) * Math.min(1, Math.max(0, (b - rho) / 0.03))
+const angd = (th: number, k: number) => {
+  const d = th - ANG[k]
+  return Math.atan2(Math.sin(d), Math.cos(d))
+}
+
+/* distribuzione a riposo: fascia piena e sfumata (più densa verso i bordi) */
+const RDEN = (u: number) => 0.12 + Math.abs(2 * u - 1) ** 4
+const CDT = (() => {
+  const n = 400
+  const c = new Float32Array(n + 1)
+  let a = 0
+  for (let k = 1; k <= n; k++) {
+    a += RDEN((k - 0.5) / n)
+    c[k] = a
+  }
+  for (let k = 0; k <= n; k++) c[k] /= a
+  return c
+})()
+const CDF = (u: number) => {
+  const n = CDT.length - 1
+  const f = Math.min(n, Math.max(0, u * n))
+  const k = Math.min(n - 1, Math.floor(f))
+  return CDT[k] + (CDT[k + 1] - CDT[k]) * (f - k)
+}
+const CDI = (v: number) => {
+  let lo = 0
+  let hi = CDT.length - 1
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1
+    if (CDT[m] < v) lo = m
+    else hi = m
+  }
+  const d = CDT[hi] - CDT[lo] || 1
+  return (lo + (v - CDT[lo]) / d) / (CDT.length - 1)
+}
 
 function figF(k: number, v: number, x: number, y: number) {
   const p = Math.min(LADDER.length - 1.001, Math.max(0, v * (LADDER.length - 1)))
@@ -79,8 +136,24 @@ function figF(k: number, v: number, x: number, y: number) {
   return (1 - s) * chl(a[0], a[1], u, w) + s * chl(b[0], b[1], u, w)
 }
 
+/* quanto è attivo un punto del giro: solo negli spicchi delle emozioni accese */
+function oWin(th: number, fv: number[]) {
+  let W = 0
+  for (let k = 0; k < 5; k++) W = Math.max(W, Math.min(1, fv[k] / 0.3) * Math.exp(-((angd(th, k) / (0.22 * P)) ** 4)))
+  return W
+}
+function wS(th: number, fv: number[]) {
+  let W = 0
+  for (let k = 0; k < 5; k++) W = Math.max(W, Math.min(1, fv[k] / 0.3) * Math.exp(-((angd(th, k) / (CFG.WSIG * P)) ** 2)))
+  return W
+}
+
 function outerA(x: number, y: number, rho: number, th: number, fv: number[]) {
   let A = base(rho)
+  if (rho >= Z2) {
+    const ac = oWin(th, fv)
+    A = (1 - ac) * A + ac * Math.sin((3 * P * (rho - Z2O)) / (1 - Z2O))
+  }
   const wo = zw(rho, Z2O - 0.02, 1.02)
   if (wo <= 0) return A
   let F = 0
@@ -89,8 +162,7 @@ function outerA(x: number, y: number, rho: number, th: number, fv: number[]) {
   for (let k = 0; k < 5; k++) {
     const v = fv[k]
     if (v < 0.005) continue
-    let d = th - ANG[k]
-    d = Math.atan2(Math.sin(d), Math.cos(d))
+    const d = angd(th, k)
     if (d > 0.55 * P || d < -0.55 * P) continue // peso sotto 1/1000: non cambia il disegno
     const g = v * Math.exp(-((d / (0.2 * P)) ** 2))
     F += g * figF(k, v, x, y)
@@ -127,9 +199,13 @@ export class SandEngine {
   private vx = new Float32Array(NP)
   private vy = new Float32Array(NP)
   private GO = new Float32Array(NP)
+  private RL = new Float32Array(NP)
+  private HX = new Float32Array(NP)
+  private HY = new Float32Array(NP)
+  private EG = new Uint8Array(NP)
+  private EW = new Float32Array(NP)
   private gs = new Uint8Array(NP)
   private ga = new Float32Array(NP)
-  private IQ = { a: Math.random() * 6.28, b: Math.random() * 6.28 }
   private drifts = [0, 1, 2, 3, 4].map(makeDrift)
   private skinDrift = makeDrift()
   private clock = Math.random() * 200
@@ -139,21 +215,19 @@ export class SandEngine {
   private DL: AnyCanvas | null = null
   // disturbo del mouse: posizione nel piatto (da -1 a 1), energia locale e agitazione del nucleo
   private ptr = { x: 9, y: 9, inside: false, e: 0, core: 0, th: 0 }
-  private parity = 0
+  private coreHoming = 0 // secondi in cui il nucleo, ormai calmo, finisce di tornare al suo posto
 
   constructor(tone: SandTone) {
     this.theme = THEMES[tone]
     for (let i = 0; i < NP; i++) {
-      const a = Math.random() * 6.2832
-      const r = Math.sqrt(Math.random())
-      this.px[i] = Math.cos(a) * r
-      this.py[i] = Math.sin(a) * r
-      this.pz[i] = r < Z1 ? 0 : r < Z2 ? 1 : 2
       this.GO[i] = (Math.random() + Math.random() + Math.random() - 1.5) * 0.24
+      this.RL[i] = Math.random()
       const q = Math.random()
       this.gs[i] = q < 0.55 ? 0 : q < 0.85 ? 1 : q < 0.97 ? 2 : 3
       this.ga[i] = 0.32 + Math.random() * 0.5
     }
+    this.scatter()
+    this.placeRest()
     // parte già dai valori del momento, così il primo disegno non è un salto
     const t0 = this.targets()
     this.sm.skin = t0.skin
@@ -175,50 +249,194 @@ export class SandEngine {
     }
   }
 
-  private innerA(rho: number, th: number, skin: number) {
-    const u = (rho - Z1) / (Z2I - Z1)
-    const s = Math.min(1, skin * 1.15)
-    const f = Math.sin(2 * P * u) * Math.cos(4 * th + this.IQ.a) + 0.7 * Math.sin(3 * P * u) * Math.cos(6 * th + this.IQ.b)
-    return (1 - s) * Math.sin(3 * P * u) + s * 1.2 * f
+  /* nucleo fermo; granelli delle fasce; una quota fissa sui quattro bordi */
+  private scatter() {
+    const { px, py, pz } = this
+    const NR = CFG.NR
+    const m1 = (LO[1] + HI[1]) / 2
+    const m2 = (LO[2] + HI[2]) / 2
+    const A1 = HI[1] * HI[1] - LO[1] * LO[1]
+    const A2 = 1 - LO[2] * LO[2]
+    const Wd = [
+      [(A1 * LO[1]) / (LO[1] + HI[1]), LO[1], m1],
+      [(A1 * HI[1]) / (LO[1] + HI[1]), m1, HI[1]],
+      [(A2 * LO[2]) / (LO[2] + 1), LO[2], m2],
+      [A2 / (LO[2] + 1), m2, 1],
+    ]
+    let tot = 0
+    for (const w of Wd) tot += w[0]
+    for (let i = 0; i < NP; i++) {
+      const a = Math.random() * 6.2832
+      let r = Math.sqrt(Math.random())
+      if (r < HI[0] || Math.random() < CFG.NUCN) {
+        const q = Math.random()
+        r =
+          q < 0.38
+            ? Math.sqrt(Math.random()) * NR[2]
+            : q < 0.75
+              ? Math.max(0, NR[1] + (Math.random() + Math.random() + Math.random() - 1.5) * 0.03)
+              : Math.sqrt(Math.random()) * HI[0]
+        r = Math.min(r, HI[0])
+      } else {
+        let u = Math.random() * tot
+        let w = Wd[0]
+        for (const c of Wd) {
+          if (u < c[0]) {
+            w = c
+            break
+          }
+          u -= c[0]
+        }
+        r = w[1] + Math.random() * (w[2] - w[1])
+      }
+      px[i] = Math.cos(a) * r
+      py[i] = Math.sin(a) * r
+      pz[i] = r < Z1 ? 0 : r < Z2 ? 1 : 2
+    }
+    this.EG.fill(0)
+    const Wq = [
+      [LO[1], 1],
+      [HI[1], 1],
+      [LO[2], 2],
+      [1, 2],
+    ]
+    const tq = LO[1] + HI[1] + LO[2] + 1
+    const M = Math.round(NP * CFG.QUOTA)
+    for (let i = 0; i < M; i++) {
+      let u = Math.random() * tq
+      let w = Wq[0]
+      for (const c of Wq) {
+        if (u < c[0]) {
+          w = c
+          break
+        }
+        u -= c[0]
+      }
+      const b = Math.random() * 6.2832
+      px[i] = Math.cos(b) * w[0]
+      py[i] = Math.sin(b) * w[0]
+      pz[i] = w[1]
+      this.EG[i] = 1
+      this.EW[i] = w[0]
+    }
   }
 
-  /* Nucleo: a riposo cerchi fermi. Il mouse è un'emozione che arriva da fuori: più si muove, più il
-     nucleo perde la quiete e i cerchi si piegano in lobi rivolti verso il punto da cui arriva. */
+  /* riposo: ogni granello al suo posto nella fascia sfumata (anche la posizione a cui torna) */
+  private placeRest() {
+    for (let i = 0; i < NP; i++) {
+      const z = this.pz[i]
+      if (z === 0) {
+        this.HX[i] = this.px[i]
+        this.HY[i] = this.py[i]
+        continue
+      }
+      if (this.EG[i]) continue
+      const a = Math.atan2(this.py[i], this.px[i])
+      const r = LO[z] + (HI[z] - LO[z]) * CDI(this.RL[i])
+      this.px[i] = this.HX[i] = Math.cos(a) * r
+      this.py[i] = this.HY[i] = Math.sin(a) * r
+    }
+    this.vx.set(this.px)
+    this.vy.set(this.py)
+  }
+
+  /* livello a cui si ferma il granello i: riposo sfumato mescolato con la figura, solo dove arriva la vibrazione */
+  private FR(i: number, x: number, y: number, skin: number, fv: number[]) {
+    const r = Math.hypot(x, y)
+    const th = Math.atan2(y, x)
+    const z = this.pz[i]
+    const u = cl((r - LO[z]) / (HI[z] - LO[z]), 0, 1)
+    const rest = (CDF(u) - this.RL[i]) * CFG.RK
+    let w: number
+    let fig: number
+    if (z === 2) {
+      w = wS(th, fv)
+      fig = w < 0.01 ? 0 : outerA(x, y, r, th, fv) - this.GO[i]
+    } else {
+      /* anello interno: la formula della copertina, con fasi fisse; salendo cambia piano, senza diventare fiori */
+      const sk = Math.min(1, skin * 1.15)
+      const uu = (r - Z1) / (Z2I - Z1)
+      const s2 = sk < 0.39 ? (sk * CFG.ICS0) / 0.39 : CFG.ICS0 + (sk - 0.39) * CFG.ICM
+      const f = Math.sin(2 * P * uu) * Math.cos(4 * th + CFG.ICA) + 0.7 * Math.sin(3 * P * uu) * Math.cos(6 * th + CFG.ICB)
+      fig = (1 - s2) * Math.sin(3 * P * uu) + s2 * 1.2 * f - this.GO[i] * CFG.IGOC
+      const e = Math.min(u, 1 - u)
+      w = cl((sk - 0.12) / 0.25, 0, 1) * (1 - Math.exp(-((e / CFG.IEDGE) ** 2))) // i bordi della fascia restano fermi
+    }
+    return (1 - w) * rest + w * fig
+  }
+
+  /* Nucleo disturbato dal mouse: i cerchi si piegano in lobi rivolti verso il punto da cui arriva il disturbo. */
   private coreA(rho: number, th: number, GOi: number) {
     const c = this.ptr.core
-    const rest = Math.cos((2.5 * P * rho) / Z1)
-    if (c < 0.01) return rest
-    const u = rho / Z1
+    const u = rho / HI[0]
     const d = th - this.ptr.th
     const f = Math.sin(2 * P * u) * Math.cos(3 * d) + 0.6 * Math.sin(3 * P * u) * Math.cos(5 * d + 1)
-    return (1 - c) * rest + c * 1.2 * f - GOi * 0.5 * c
+    return c * 1.2 * f - GOi * 0.5 * c
   }
 
-  /** Valore del campo per un granello in un punto (zona fissa del granello). */
-  private field(z: number, x: number, y: number, rho: number, th: number, i: number, skin: number, fv: number[]) {
-    if (z === 0) return this.coreA(rho, th, this.GO[i])
-    if (z === 1) return zw(rho, Z1, Z2I + 0.02) > 0 ? this.innerA(rho, th, skin) - this.GO[i] * 0.5 : base(rho)
-    return outerA(x, y, rho, th, fv) - this.GO[i]
+  private stepCore(i: number) {
+    const { px, py } = this
+    const c = this.ptr.core
+    let x = px[i]
+    let y = py[i]
+    if (c > 0.005) {
+      const A = this.coreA(Math.hypot(x, y), Math.atan2(y, x), this.GO[i])
+      const st = (0.0002 + Math.abs(A) * 0.03 + c * 0.0012) * CFG.RSP
+      const ox = x
+      const oy = y
+      x += (Math.random() - 0.5) * st
+      y += (Math.random() - 0.5) * st
+      const a1 = Math.abs(this.coreA(Math.hypot(x, y), Math.atan2(y, x), this.GO[i]))
+      const a0 = Math.abs(A)
+      if (a1 > a0 && Math.random() > Math.exp(-(a1 - a0) / 0.05)) {
+        x = ox
+        y = oy
+      }
+    }
+    // man mano che il disturbo si spegne, ogni granello torna al suo posto nel nucleo fermo
+    const kh = 0.03 * (1 - Math.min(1, c * 1.5))
+    x += (this.HX[i] - x) * kh
+    y += (this.HY[i] - y) * kh
+    const r2 = Math.hypot(x, y) + 1e-9
+    if (r2 > HI[0]) {
+      x *= HI[0] / r2
+      y *= HI[0] / r2
+    }
+    px[i] = x
+    py[i] = y
   }
 
-  private stepSand(skin: number, fv: number[], all = false) {
-    const { px, py, pz } = this
+  private stepSand(skin: number, fv: number[]) {
+    const { px, py, pz, EG, EW, HX, HY } = this
+    const sk = Math.min(1, skin * 1.15)
     const pt = this.ptr
     const near = pt.e > 0.01
-    // a ogni passo si muove metà dei granelli, a turno: la sabbia resta fluida e il calcolo si dimezza
-    const start = all ? 0 : this.parity
-    const inc = all ? 1 : 2
-    this.parity ^= 1
-    for (let i = start; i < NP; i += inc) {
+    const coreMoves = pt.core > 0.005 || this.coreHoming > 0
+    for (let i = 0; i < NP; i++) {
+      const z = pz[i]
+      if (z === 0) {
+        if (coreMoves) this.stepCore(i) // a riposo il nucleo è fermo
+        continue
+      }
       let x = px[i]
       let y = py[i]
-      const z = pz[i]
+      if (EG[i]) {
+        // granello di bordo: scivola lungo la parete quando la sua zona si agita
+        let th = Math.atan2(y, x)
+        let act = z === 2 ? oWin(th, fv) : sk
+        act = Math.max(0, (act - 0.15) / 0.85)
+        if (act === 0) continue
+        th += (Math.random() - 0.5) * 0.03 * act
+        const r0 = EW[i] + (EW[i] === LO[z] ? 1 : -1) * Math.abs(Math.random() - 0.5) * 0.006 * act
+        px[i] = Math.cos(th) * r0
+        py[i] = Math.sin(th) * r0
+        continue
+      }
       const rho = Math.hypot(x, y)
-      const th = Math.atan2(y, x)
-      const A = this.field(z, x, y, rho, th, i, skin, fv)
-      let st = 0.0002 + Math.abs(A) * 0.03
+      const A = this.FR(i, x, y, skin, fv)
+      let st = 0.0002
       if (z === 1) st += zw(rho, Z1, Z2I + 0.02) * 0.0003
-      if (z === 0) st += pt.core * 0.0012
+      st = (st + Math.abs(A) * 0.03) * CFG.RSP
       // vicino al mouse il piatto vibra forte: la sabbia salta via e poi si rideposita
       let D = 0
       if (near) {
@@ -237,13 +455,21 @@ export class SandEngine {
       const oy = y
       x += (Math.random() - 0.5) * st
       y += (Math.random() - 0.5) * st
-      if (z === 2 && D < 0.2) {
-        const a1 = Math.abs(outerA(x, y, Math.hypot(x, y), Math.atan2(y, x), fv) - this.GO[i])
+      if (D < 0.2) {
+        // un salto verso dove il piatto vibra di più spesso non riesce
+        const a1 = Math.abs(this.FR(i, x, y, skin, fv))
         const a0 = Math.abs(A)
         if (a1 > a0 && Math.random() > Math.exp(-(a1 - a0) / 0.05)) {
           x = ox
           y = oy
         }
+      }
+      const wz = z === 2 ? wS(Math.atan2(y, x), fv) : Math.max(0, (sk - 0.15) / 0.85)
+      if (wz < 0.5) {
+        // tornando a riposo la sabbia si ridistribuisce
+        const kh = CFG.HOME * (1 - 2 * wz)
+        x += (HX[i] - x) * kh
+        y += (HY[i] - y) * kh
       }
       const r2 = Math.hypot(x, y) + 1e-9
       const lim = Math.min(HI[z], Math.max(LO[z], r2))
@@ -261,33 +487,34 @@ export class SandEngine {
     }
   }
 
-  /** Posa subito ogni granello vicino a una linea ferma del piatto (dove il campo è quasi zero),
-      invece di aspettare che ci arrivi saltando: così la sabbia appare già formata. */
+  /** Posa subito la sabbia sulle linee dei valori attuali: il primo disegno è già formato. */
   seed() {
+    this.placeRest()
     const { px, py, pz } = this
     const { skin, f } = this.sm
     for (let i = 0; i < NP; i++) {
       const z = pz[i]
+      if (z === 0 || this.EG[i]) continue
+      const a0 = Math.atan2(py[i], px[i])
       let bx = px[i]
       let by = py[i]
-      let best = Infinity
-      for (let k = 0; k < 24; k++) {
-        const a = Math.random() * 2 * P
-        const r = Math.sqrt(LO[z] * LO[z] + Math.random() * (HI[z] * HI[z] - LO[z] * LO[z]))
+      let best = Math.abs(this.FR(i, bx, by, skin, f))
+      for (let k = 0; k < 24 && best > 0.02; k++) {
+        const a = a0 + (Math.random() - 0.5) * 0.4
+        const r = LO[z] + Math.random() * (HI[z] - LO[z])
         const x = Math.cos(a) * r
         const y = Math.sin(a) * r
-        const A = Math.abs(this.field(z, x, y, r, a, i, skin, f))
+        const A = Math.abs(this.FR(i, x, y, skin, f))
         if (A < best) {
           best = A
           bx = x
           by = y
         }
-        if (Math.random() < Math.exp(-A / 0.04)) break
       }
       px[i] = bx
       py[i] = by
     }
-    for (let k = 0; k < 12; k++) this.stepSand(skin, f, true)
+    for (let k = 0; k < 12; k++) this.stepSand(skin, f)
     this.vx.set(px)
     this.vy.set(py)
   }
@@ -317,29 +544,27 @@ export class SandEngine {
     pt.e *= Math.exp(-dt / 0.6)
     const tgtCore = Math.min(1, pt.e * 1.6)
     pt.core += (tgtCore - pt.core) * (1 - Math.exp(-dt / (tgtCore > pt.core ? 0.5 : 2.5)))
+    if (pt.core > 0.005) this.coreHoming = 4
+    else this.coreHoming = Math.max(0, this.coreHoming - dt)
     this.stepSand(this.sm.skin, this.sm.f)
   }
 
+  /* granelli quadrati e netti, di quattro grandezze; dove si sovrappongono la luce si somma */
   private makeSandLayer(S: number) {
     const cvs = makeCanvas(S)
     const c2 = cvs.getContext('2d') as Ctx2D
     const img = c2.createImageData(S, S)
     const b = Math.max(1.1, S / 560)
-    // granelli tondi e morbidi, di grandezze diverse: più vicini alla sabbia vera dei quadrati netti
-    const stamps = [0.8, 1.05, 1.35, 1.7].map((k) => {
-      const r = b * k
-      const R2 = Math.ceil(r + 0.5)
+    const stamps = [0.7, 0.9, 1.1, 1.4].map((k) => {
+      const sd = Math.max(1, Math.round(b * k * 1.25))
       const pts: number[] = []
-      for (let j = -R2; j <= R2; j++)
-        for (let i = -R2; i <= R2; i++) {
-          const d = Math.hypot(i + 0.2 * r, j + 0.2 * r) / r
-          if (d < 1) pts.push(j * S + i, Math.round(255 * (1 - d * d) * (d < 0.45 ? 1 : 0.85)))
-        }
+      for (let j = 0; j < sd; j++) for (let i = 0; i < sd; i++) pts.push(j * S + i, 235)
       return pts
     })
     this.SL = { S, cvs, c2, img, u32: new Uint32Array(img.data.buffer), stamps }
   }
 
+  /* polvere rada sulla superficie del piatto, disegnata una volta */
   private makeDust(S: number) {
     const cvs = makeCanvas(S)
     const c2 = cvs.getContext('2d') as Ctx2D
@@ -372,15 +597,6 @@ export class SandEngine {
       const r = Math.sqrt(rnd())
       px1(Math.cos(a) * r, Math.sin(a) * r, 14 + rnd() * 30)
     }
-    const band = (R: number, wd: number, N: number, amin: number, amax: number) => {
-      for (let n = 0; n < N * k; n++) {
-        const a = rnd() * 6.2832
-        const r = R + (rnd() * 2 - 1) * wd
-        px1(Math.cos(a) * r, Math.sin(a) * r, amin + rnd() * (amax - amin))
-      }
-    }
-    band(Z1, 0.002, 6000, 120, 240)
-    band(1.005, 0.008, 22000, 20, 60)
     c2.putImageData(img, 0, 0)
     this.DL = cvs
   }
@@ -401,9 +617,7 @@ export class SandEngine {
     L.u32.fill(this.theme.u32)
     const { vx, vy, gs, ga } = this
     for (let n = 0; n < NP; n++) {
-      const X = Math.round(c + vx[n] * Rp)
-      const Y = Math.round(c + vy[n] * Rp)
-      const o = Y * S + X
+      const o = Math.round(c + vy[n] * Rp) * S + Math.round(c + vx[n] * Rp)
       const st = L.stamps[gs[n]]
       const g = ga[n]
       for (let k = 0; k < st.length; k += 2) {

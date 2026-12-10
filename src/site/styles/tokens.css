@@ -64,9 +64,10 @@
   --color-text-on-dark-muted: var(--brand-neutral-400);
 
   /* Griglia del Brand book (cap. Grid): linee 1 px, pallino 4 × 4 con raggio 1,6 su ogni incrocio.
-     Chiaro: linee neutral/500, pallini neutral/900. Scuro: linee neutral/600, pallini neutral/50. */
-  --grid-line: var(--brand-neutral-500);
-  --grid-dot: var(--brand-neutral-900);
+     Chiaro: linee neutral/300, pallini neutral/700. Scuro: linee neutral/700, pallini neutral/300
+     (scelta di David, 10 dic 2026: pallini più morbidi del testo, linee più indietro dei pallini). */
+  --grid-line: var(--brand-neutral-300);
+  --grid-dot: var(--brand-neutral-700);
 }
 
 /* Tono scuro di una sezione (Sito / Navigazione Scuro, Hero E scura, Sito / Griglia scuro). */
@@ -82,6 +83,6 @@
   --color-action-primary-hover: var(--brand-neutral-300);
   --color-background-subtle: var(--brand-neutral-800);
   --color-action-on-primary: var(--brand-neutral-900);
-  --grid-line: var(--brand-neutral-600);
-  --grid-dot: var(--brand-neutral-50);
+  --grid-line: var(--brand-neutral-700);
+  --grid-dot: var(--brand-neutral-300);
 }

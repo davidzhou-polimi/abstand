@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import type { SandTone } from './sand/engine'
 import { createLoop, type SandMsg } from './sand/loop'
 
-/* La sabbia della hero, viva: il renderer del Generatore sabbia con i parametri che variano di continuo.
-   Il mouse sul piatto è un'emozione che arriva da fuori: smuove la sabbia dove passa e toglie la quiete
-   al nucleo, che poi torna calmo. Gira in un worker quando il browser lo permette; si ferma quando la hero
+/* La sabbia della hero, viva: la versione confermata del Generatore sabbia con i parametri che variano di continuo.
+   Il mouse sul piatto è un'emozione che arriva da fuori: smuove la sabbia delle fasce dove passa, poi la sabbia
+   torna al suo posto; il nucleo resta fermo. Gira in un worker quando il browser lo permette; si ferma quando la hero
    non si vede; con «riduci movimento» resta un disegno fermo. */
 const PLATE_RADIUS = 0.4 // raggio del piatto rispetto al lato del canvas (RD del generatore)
 
