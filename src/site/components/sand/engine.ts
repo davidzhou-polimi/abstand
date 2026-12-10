@@ -2,10 +2,9 @@
    abstand-sand.js della cabina), portata qui per la hero. Stessa fisica e stessa resa, con tre differenze volute:
    – i valori delle cinque espressioni e della pelle li sceglie un ciclo lento, non una sessione;
    – la sabbia non si ferma mai (niente blocco delle zone ferme dopo 25 s);
-   – il mouse è un'emozione che arriva da fuori (significato voluto da David, 4 dic): smuove la sabbia delle fasce
-     dove passa e toglie la quiete al nucleo, che si piega in lobi verso il punto da cui arriva.
-   A riposo il nucleo è quello confermato, fermo: pallino pieno, un cerchio sfumato, sabbia sparsa; finito il
-   disturbo ogni granello torna al suo posto. */
+   – il mouse è un'emozione che arriva da fuori: smuove la sabbia delle fasce dove passa, poi la sabbia torna.
+   Il nucleo è sempre quello confermato, fermo anche sotto il mouse: pallino pieno, un cerchio sfumato,
+   sabbia sparsa (David, 10 dic: il nucleo che si piegava in lobi non era fedele). */
 
 export type SandTone = 'light' | 'dark'
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -213,9 +212,8 @@ export class SandEngine {
   private theme: (typeof THEMES)['light'] = THEMES.light
   private SL: { S: number; cvs: AnyCanvas; c2: Ctx2D; img: ImageData; u32: Uint32Array; stamps: number[][] } | null = null
   private DL: AnyCanvas | null = null
-  // disturbo del mouse: posizione nel piatto (da -1 a 1), energia locale e agitazione del nucleo
-  private ptr = { x: 9, y: 9, inside: false, e: 0, core: 0, th: 0 }
-  private coreHoming = 0 // secondi in cui il nucleo, ormai calmo, finisce di tornare al suo posto
+  // disturbo del mouse: posizione nel piatto (da -1 a 1) ed energia locale
+  private ptr = { x: 9, y: 9, inside: false, e: 0 }
 
   constructor(tone: SandTone) {
     this.theme = THEMES[tone]
@@ -325,12 +323,7 @@ export class SandEngine {
   private placeRest() {
     for (let i = 0; i < NP; i++) {
       const z = this.pz[i]
-      if (z === 0) {
-        this.HX[i] = this.px[i]
-        this.HY[i] = this.py[i]
-        continue
-      }
-      if (this.EG[i]) continue
+      if (z === 0 || this.EG[i]) continue
       const a = Math.atan2(this.py[i], this.px[i])
       const r = LO[z] + (HI[z] - LO[z]) * CDI(this.RL[i])
       this.px[i] = this.HX[i] = Math.cos(a) * r
@@ -365,59 +358,14 @@ export class SandEngine {
     return (1 - w) * rest + w * fig
   }
 
-  /* Nucleo disturbato dal mouse: i cerchi si piegano in lobi rivolti verso il punto da cui arriva il disturbo. */
-  private coreA(rho: number, th: number, GOi: number) {
-    const c = this.ptr.core
-    const u = rho / HI[0]
-    const d = th - this.ptr.th
-    const f = Math.sin(2 * P * u) * Math.cos(3 * d) + 0.6 * Math.sin(3 * P * u) * Math.cos(5 * d + 1)
-    return c * 1.2 * f - GOi * 0.5 * c
-  }
-
-  private stepCore(i: number) {
-    const { px, py } = this
-    const c = this.ptr.core
-    let x = px[i]
-    let y = py[i]
-    if (c > 0.005) {
-      const A = this.coreA(Math.hypot(x, y), Math.atan2(y, x), this.GO[i])
-      const st = (0.0002 + Math.abs(A) * 0.03 + c * 0.0012) * CFG.RSP
-      const ox = x
-      const oy = y
-      x += (Math.random() - 0.5) * st
-      y += (Math.random() - 0.5) * st
-      const a1 = Math.abs(this.coreA(Math.hypot(x, y), Math.atan2(y, x), this.GO[i]))
-      const a0 = Math.abs(A)
-      if (a1 > a0 && Math.random() > Math.exp(-(a1 - a0) / 0.05)) {
-        x = ox
-        y = oy
-      }
-    }
-    // man mano che il disturbo si spegne, ogni granello torna al suo posto nel nucleo fermo
-    const kh = 0.03 * (1 - Math.min(1, c * 1.5))
-    x += (this.HX[i] - x) * kh
-    y += (this.HY[i] - y) * kh
-    const r2 = Math.hypot(x, y) + 1e-9
-    if (r2 > HI[0]) {
-      x *= HI[0] / r2
-      y *= HI[0] / r2
-    }
-    px[i] = x
-    py[i] = y
-  }
-
   private stepSand(skin: number, fv: number[]) {
     const { px, py, pz, EG, EW, HX, HY } = this
     const sk = Math.min(1, skin * 1.15)
     const pt = this.ptr
     const near = pt.e > 0.01
-    const coreMoves = pt.core > 0.005 || this.coreHoming > 0
     for (let i = 0; i < NP; i++) {
       const z = pz[i]
-      if (z === 0) {
-        if (coreMoves) this.stepCore(i) // a riposo il nucleo è fermo
-        continue
-      }
+      if (z === 0) continue // il nucleo è fermo
       let x = px[i]
       let y = py[i]
       if (EG[i]) {
@@ -526,10 +474,7 @@ export class SandEngine {
     pt.x = x
     pt.y = y
     pt.inside = inside
-    if (inside) {
-      pt.e = Math.min(1, pt.e + Math.min(0.5, speed * 0.08))
-      pt.th = Math.atan2(y, x)
-    }
+    if (inside) pt.e = Math.min(1, pt.e + Math.min(0.5, speed * 0.08))
   }
 
   /** Avanza il tempo di dt secondi: i valori seguono il ciclo lento, la sabbia fa un passo. */
@@ -539,13 +484,8 @@ export class SandEngine {
     const a = 1 - Math.exp(-dt / SMOOTH)
     this.sm.skin += a * (tg.skin - this.sm.skin)
     for (let k = 0; k < 5; k++) this.sm.f[k] += a * (tg.f[k] - this.sm.f[k])
-    // l'energia del mouse si spegne in poco più di mezzo secondo; il nucleo la raccoglie piano e si calma piano
-    const pt = this.ptr
-    pt.e *= Math.exp(-dt / 0.6)
-    const tgtCore = Math.min(1, pt.e * 1.6)
-    pt.core += (tgtCore - pt.core) * (1 - Math.exp(-dt / (tgtCore > pt.core ? 0.5 : 2.5)))
-    if (pt.core > 0.005) this.coreHoming = 4
-    else this.coreHoming = Math.max(0, this.coreHoming - dt)
+    // l'energia del mouse si spegne in poco più di mezzo secondo
+    this.ptr.e *= Math.exp(-dt / 0.6)
     this.stepSand(this.sm.skin, this.sm.f)
   }
 
