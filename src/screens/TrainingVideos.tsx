@@ -7,6 +7,7 @@ import {
   CURRENT_MONTH,
   MAINTENANCE_WEEK,
   currentModule,
+  isUnlocked,
   lessonMeta,
   moduleSummary,
   releasedExtras,
@@ -18,13 +19,15 @@ import { completedLessons } from '../data/progress'
 import styles from './TrainingVideos.module.css'
 
 /* Figma: «Training videos» (434:4577). Le lezioni già guardate prendono la copertina
-   «fatta» del frame 434:4679: velo bianco e spunta. */
-type State = 'open' | 'done'
+   «fatta» del frame 434:4679: velo bianco e spunta. Quelle che non si possono ancora fare
+   hanno la copertina grigia e non si aprono (350:288). */
+type State = 'open' | 'done' | 'locked'
 
 export function TrainingVideos() {
   const module = currentModule()
   const done = completedLessons()
-  const state = (lesson: Lesson): State => (done.includes(lesson.number) ? 'done' : 'open')
+  const state = (lesson: Lesson): State =>
+    done.includes(lesson.number) ? 'done' : isUnlocked(module, lesson) ? 'open' : 'locked'
 
   return (
     <main className={styles.page}>
@@ -136,7 +139,7 @@ function LessonRow({
   meta?: string
   numbered?: boolean
 }) {
-  const coverClass = `${styles.cover} ${styles[lesson.kind]}`
+  const coverClass = `${styles.cover} ${styles[lesson.kind]}${state === 'locked' ? ` ${styles.locked}` : ''}`
   const content = (
     <>
       <span className={coverClass}>
@@ -161,6 +164,12 @@ function LessonRow({
       {!last && <span className={styles.divider} aria-hidden="true" />}
     </>
   )
+  if (state === 'locked')
+    return (
+      <div className={styles.row} aria-disabled="true">
+        {content}
+      </div>
+    )
   return (
     <Link to={`/training/video/${lesson.number}`} className={styles.row}>
       {content}

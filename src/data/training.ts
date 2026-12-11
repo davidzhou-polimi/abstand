@@ -2,6 +2,7 @@
    e 1 esercizio guidato, 15 minuti l'uno. Testi approvati nella proposta «Percorsi per
    profilo»; Gaze ha titoli e settimane delle schermate Figma. */
 import { cabinResult } from './payload'
+import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
 
 export type LessonKind = 'lesson' | 'exercise'
@@ -244,13 +245,27 @@ export function releasedExtras(module: Module, week = MAINTENANCE_WEEK): Lesson[
     .reverse()
 }
 
+/* Le lezioni si sbloccano per settimana: una settimana si apre quando tutte le lezioni delle
+   settimane prima sono fatte (Figma «Training videos», 350:288: con la settimana 1 aperta,
+   le lezioni delle settimane dopo hanno la copertina grigia). In Mind gli esercizi non sono
+   una sequenza: sono tutti aperti. */
+export function isUnlocked(module: Module, lesson: Lesson) {
+  if (module.maintenance) return true
+  const done = completedLessons()
+  const week = module.weeks.findIndex((w) => w.lessons.includes(lesson))
+  return module.weeks.slice(0, week).every((w) => w.lessons.every((l) => done.includes(l.number)))
+}
+
 /* Una lezione del mese in corso con la settimana in cui sta e il suo ruolo:
    nei moduli normali la settimana è la sua; in Mind è la settimana di mantenimento. */
 export function lessonInMonth(number: string) {
   const module = currentModule()
   const found = findLesson(module, number)
   if (!found) return undefined
-  if (!module.maintenance) return { module, lesson: found.lesson, week: found.week.number, role: found.lesson.kind }
+  if (!module.maintenance) {
+    if (!isUnlocked(module, found.lesson)) return undefined
+    return { module, lesson: found.lesson, week: found.week.number, role: found.lesson.kind }
+  }
   const exercises = weekExercises(module)
   if (exercises.some((l) => l.number === number)) return { module, lesson: found.lesson, week: MAINTENANCE_WEEK, role: 'exercise' as const }
   if (releasedExtras(module).some((l) => l.number === number)) return { module, lesson: found.lesson, week: MAINTENANCE_WEEK, role: 'extra' as const }

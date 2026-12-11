@@ -7,3 +7,7 @@ dist
 # Cabina: il programma è della collega e resta fuori dal repository
 # (il formato del QR tra cabina e webapp è in docs/QR.md).
 cabina/
+
+# Video introduttivi (clip, montaggi, script): archiviati, li segue una collega; restano fuori dal repository.
+# Senza percorso, così valgono anche quando la webapp si sposta in app/.
+intro-video/
