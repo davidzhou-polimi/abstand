@@ -117,7 +117,7 @@ export const MODULES: Record<ModuleId, Module> = {
       ]],
       ["HOLD WITH LOVED ONES", [
         ["lesson", "Loved ones in crisis", "Tears, anger, panic: the moments when everyone expects you to feel the same. Learn to stay present and helpful while your body keeps its own pace.", "Keep your body steady while someone close to you is overwhelmed.", "Think of the last time someone close to you broke down. Write down what your body did, and what you want it to do next time."],
-        ["lesson", "Joy is interference too", "Excitement and pride raise your heart rate as much as fear does. Every emotion that is not yours reaches you the same way, the pleasant ones included.", "Stay steady in the face of others’ joy.", "The next time someone shares good news, check your pulse before you answer."],
+        ["lesson", "Joy is interference too", "Excitement and pride raise your heart rate as much as fear does. Other people’s emotions reach you the same way, the pleasant ones included.", "Stay steady in the face of others’ joy.", "The next time someone shares good news, check your pulse before you answer."],
         ["exercise", "Steady heartbeat", "Laughter, crying, shouting: the voices of people you love play in sequence. You follow your breath and keep your heartbeat at its own pace from start to finish.", "Keep your heartbeat steady through emotional sounds.", "Repeat it with your eyes closed. Note which voice was the hardest."],
       ]],
       ["CHOOSE YOUR DISTANCE", [
