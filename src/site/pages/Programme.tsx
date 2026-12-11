@@ -12,7 +12,7 @@ Outer (Dramatic, Exposed) – For the expressive boundary. Your face learns to s
 
 Inner (Disguised, Exposed) – For the physiological boundary. Your body learns to keep its own rhythm, however close others come.
 
-Core (every profile) – Weekly practice and a new assessment every three months. Core does not end: it keeps what you have built.
+Core (every profile) – For both boundaries. It keeps them steady. Core does not end.
 
 Link: Explore the programme`}</Sketch>
     </main>
