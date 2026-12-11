@@ -1,0 +1,128 @@
+.hero {
+  position: relative;
+  height: calc(100svh - var(--nav-height));
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+/* In Figma 814 × 813 su 1440 × 918, con il centro all'84% della larghezza e al 53% dell'altezza. */
+.sphere {
+  position: absolute;
+  height: 88.6%;
+  aspect-ratio: 1;
+  left: 84%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sphere[data-ready='true'] {
+  opacity: 1;
+}
+
+.promise,
+.trust {
+  position: absolute;
+  left: var(--grid-margin);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.promise {
+  top: var(--grid-margin);
+  width: calc(4 * var(--grid-module-w));
+  height: calc((var(--grid-rows) - 1) * var(--grid-module-h));
+  justify-content: center;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-24) var(--space-24) var(--space-48);
+}
+
+.trust {
+  top: calc(var(--grid-margin) + (var(--grid-rows) - 1) * var(--grid-module-h));
+  width: calc(5 * var(--grid-module-w));
+  height: var(--grid-module-h);
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-24) var(--space-16) var(--space-48);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.body {
+  max-width: 624px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-16);
+}
+
+/* Schermi stretti: il testo occupa tutta la larghezza e la sabbia va sotto, centrata.
+   La griglia resta, calcolata sulla nuova altezza della sezione. */
+@media (max-width: 1024px) {
+  .hero {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--grid-margin);
+  }
+
+  .promise,
+  .trust {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .promise {
+    padding: var(--space-48) var(--space-24) var(--space-24);
+  }
+
+  .promise h1 {
+    font-size: clamp(56px, 12vw, 128px);
+    line-height: 1;
+  }
+
+  .sphere {
+    position: relative;
+    order: 2;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(100%, 640px);
+    height: auto;
+    align-self: center;
+    margin: var(--space-24) 0;
+  }
+
+  .trust {
+    order: 3;
+    padding: var(--space-24);
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .promise {
+    padding: var(--space-32) var(--space-8) var(--space-16);
+  }
+
+  .trust {
+    padding: var(--space-16) var(--space-8);
+  }
+}

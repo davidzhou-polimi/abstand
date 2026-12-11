@@ -1,0 +1,17 @@
+/* Sezioni con l'etichetta nella prima colonna (Stampa, FAQ): 348 px di etichetta, poi il contenuto. */
+.section {
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.label {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}

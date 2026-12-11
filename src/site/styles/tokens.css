@@ -1,0 +1,88 @@
+/* Variabili del file Figma «Sito» per il sito desktop (collezioni Primitives, Dimensions,
+   Semantic), lette il 2026-12-04. Stessi nomi: «brand/neutral/50» diventa --brand-neutral-50.
+   Il sito è una pagina a parte (sito/index.html): questi valori non toccano la web app,
+   che usa ancora src/styles/tokens.css. */
+:root {
+  /* Primitives */
+  --brand-neutral-50: #fdfdfd;
+  --brand-neutral-100: #f2f2f2;
+  --brand-neutral-200: #e3e3e3;
+  --brand-neutral-300: #cccccc;
+  --brand-neutral-400: #acacac;
+  --brand-neutral-500: #8b8b8b;
+  --brand-neutral-600: #686868;
+  --brand-neutral-700: #4a4a4a;
+  --brand-neutral-800: #2d2d2d;
+  --brand-neutral-900: #171615;
+  --brand-black: var(--brand-neutral-900);
+  --brand-white: var(--brand-neutral-50);
+
+  /* Dimensions */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --radius-none: 0px;
+  --radius-xs: 1.6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Semantic (Light) */
+  --color-background-canvas: var(--brand-neutral-50);
+  --color-background-surface: var(--brand-neutral-50);
+  --color-background-subtle: var(--brand-neutral-100);
+  --color-background-inverse: var(--brand-neutral-900);
+  --color-text-primary: var(--brand-neutral-900);
+  --color-text-secondary: var(--brand-neutral-700);
+  --color-text-muted: var(--brand-neutral-600);
+  --color-text-inverse: var(--brand-neutral-50);
+  --color-text-link: var(--brand-neutral-900);
+  --color-border-default: var(--brand-neutral-300);
+  --color-border-subtle: var(--brand-neutral-200);
+  --color-border-strong: var(--brand-neutral-500);
+  --color-action-primary: var(--brand-neutral-900);
+  /* hover dei pulsanti pieni: un gradino che si vede (proposta, 4 dic: nel Figma gli stati hover non ci sono ancora) */
+  --color-action-primary-hover: var(--brand-neutral-700);
+  --color-action-on-primary: var(--brand-neutral-50);
+  --color-action-disabled: var(--brand-neutral-200);
+  --color-action-on-disabled: var(--brand-neutral-600);
+  --color-focus-ring: var(--brand-neutral-900);
+  --color-text-on-dark-primary: var(--color-text-inverse);
+  --color-text-on-dark-secondary: var(--brand-neutral-200);
+  --color-text-on-dark-muted: var(--brand-neutral-400);
+
+  /* Griglia del Brand book (cap. Grid): linee 1 px, pallino 4 × 4 con raggio 1,6 su ogni incrocio.
+     Chiaro: linee neutral/300, pallini neutral/700. Scuro: linee neutral/700, pallini neutral/300
+     (scelta di David, 10 dic 2026: pallini più morbidi del testo, linee più indietro dei pallini). */
+  --grid-line: var(--brand-neutral-300);
+  --grid-dot: var(--brand-neutral-700);
+}
+
+/* Tono scuro di una sezione (Sito / Navigazione Scuro, Hero E scura, Sito / Griglia scuro). */
+[data-tone='dark'] {
+  --color-background-canvas: var(--brand-neutral-900);
+  --color-background-surface: var(--brand-neutral-900);
+  --color-text-primary: var(--brand-neutral-50);
+  --color-text-secondary: var(--brand-neutral-200);
+  --color-text-muted: var(--brand-neutral-400);
+  --color-border-subtle: var(--brand-neutral-800);
+  --color-border-strong: var(--brand-neutral-500);
+  --color-action-primary: var(--brand-neutral-50);
+  --color-action-primary-hover: var(--brand-neutral-300);
+  --color-background-subtle: var(--brand-neutral-800);
+  --color-action-on-primary: var(--brand-neutral-900);
+  --grid-line: var(--brand-neutral-700);
+  --grid-dot: var(--brand-neutral-300);
+}

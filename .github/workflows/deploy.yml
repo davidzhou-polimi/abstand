@@ -1,5 +1,5 @@
 # Pubblica il sito su GitHub Pages a ogni push su main.
-# Indirizzo: https://davidzhou-polimi.github.io/abstand/
+# Indirizzi: https://davidzhou-polimi.github.io/abstand/ (sito) e …/abstand/app/ (webapp)
 name: Pubblica il sito
 
 on:
