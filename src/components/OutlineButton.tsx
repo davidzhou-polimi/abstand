@@ -1,32 +1,35 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Icon } from './Icon'
 import styles from './OutlineButton.module.css'
 
-/* Componente Figma «Outline Button» (Azione secondaria).
-   Le istanze nelle schermate cambiano il riempimento:
-   - plain: color/background/surface con bordo 1 px color/border/strong («Back to your journey»)
-   - dark: color/action/primary senza bordo, alto 51 («Start lesson»)
-   size="short": testo «New/Short» (14/20) invece di «New/Buttons» (16/22). */
+/* Componente Figma «Pulsante contorno» (682:2044): fondo color/background/surface,
+   bordo 1 px color/border/strong, raggio radius/sm, testo Label/Large e
+   «Icona 24 / Freccia sinistra» a destra. */
 type Props = {
   children: ReactNode
   to?: string
   onClick?: () => void
-  tone?: 'plain' | 'dark'
-  size?: 'default' | 'short'
 }
 
-export function OutlineButton({ children, to, onClick, tone = 'plain', size = 'default' }: Props) {
-  const className = `${styles.button} ${styles[tone]} ${size === 'short' ? 't-new-short' : 't-new-buttons'}`
+export function OutlineButton({ children, to, onClick }: Props) {
+  const className = `${styles.button} t-label-large`
+  const content = (
+    <>
+      <span className={styles.label}>{children}</span>
+      <Icon name="arrow-left" />
+    </>
+  )
   if (to) {
     return (
       <Link to={to} className={className}>
-        {children}
+        {content}
       </Link>
     )
   }
   return (
     <button type="button" onClick={onClick} className={className}>
-      {children}
+      {content}
     </button>
   )
 }

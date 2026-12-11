@@ -1,47 +1,47 @@
-import type { CSSProperties } from 'react'
+import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
+import { ProfileRings } from '../components/ProfileRings'
+import { WebGrid } from '../components/WebGrid'
 import { PROFILES } from '../data/profiles'
 import { cabinResult } from '../data/payload'
-import frame from './Screen.module.css'
 import styles from './TestResult.module.css'
 
-/* Figma: «Test result — Absolute / Disguised / Dramatic / Exposed»
-   (416:2986, 416:3282, 416:3182, 416:3083). */
+/* Figma: «Test result — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
+   (1101:10569, 1101:10627, 1101:10685, 1101:10743). Griglia del Brand book dietro,
+   una maschera per ogni testo. */
 export function TestResult() {
   /* Senza QR si mostra il profilo del mock, Disguised. */
-  const profile = PROFILES[cabinResult()?.profile ?? 2]
-  const { symbol } = profile
+  const id = cabinResult()?.profile ?? 2
+  const profile = PROFILES[id]
   return (
-    <main
-      className={`${frame.screen} ${styles.screen}`}
-      style={{ '--stops': profile.background } as CSSProperties}
-    >
-      <div className={styles.content}>
-        <div className={styles.stack}>
+    <div className={styles.page}>
+      <WebGrid />
+      <AppHeader label="Emotional profile" inset="grid" />
+      <main className={styles.screen}>
+        <div className={styles.content}>
           <div className={styles.symbol}>
-            <img
-              src={symbol.src}
-              width={symbol.width}
-              height={symbol.height}
-              alt=""
-              style={{ left: symbol.left, top: symbol.top }}
-            />
+            <ProfileRings profile={id} />
           </div>
           <div className={styles.heading}>
-            <p className="t-new-short">Your emotional profile</p>
-            <h1 className="t-heading-h3">{profile.name}</h1>
+            <p className="t-caption">
+              <span className="mask">Your emotional profile</span>
+            </p>
+            <h1 className="t-heading-h2">
+              <span className="mask">{profile.name}</span>
+            </h1>
           </div>
-          <div className={styles.description}>
-            <p className="t-body-default">{profile.description}</p>
-          </div>
+          <p className={`${styles.description} t-body-default mask`}>{profile.description}</p>
         </div>
-      </div>
-      <p className={`${styles.closing} t-new-short`}>
-        {profile.closing[0]}
-        <br />
-        {profile.closing[1]}
-      </p>
-      <Button to="/report">View your results</Button>
-    </main>
+        <div className={styles.end}>
+          <hr className={styles.rule} />
+          <p className={`${styles.closing} t-label-default mask`}>
+            {profile.closing[0]}
+            <br />
+            {profile.closing[1]}
+          </p>
+          <Button to="/report">View your results</Button>
+        </div>
+      </main>
+    </div>
   )
 }

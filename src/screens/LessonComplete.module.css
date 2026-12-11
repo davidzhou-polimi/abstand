@@ -6,30 +6,32 @@
   color: var(--color-text-primary);
 }
 
-/* «Conferma e progresso»: brand/rosso/400, padding 24 / 20, spazio 16. */
+/* «Conferma e progresso»: fondo color/background/inverse con filo 0,5 px color/border/default
+   sopra e sotto, padding space/24, spazio space/16. Titolo della lezione Body/Default,
+   spunta da 48 e «Lesson complete» Heading/H3, riga Caption, barra da 4. */
 .confirmation {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: 20px 24px;
-  background: var(--brand-rosso-400);
+  padding: calc(var(--space-24) + var(--hairline)) var(--space-24);
+  background: var(--color-background-inverse);
+  box-shadow:
+    inset 0 var(--hairline) 0 var(--color-border-default),
+    inset 0 calc(-1 * var(--hairline)) 0 var(--color-border-default);
+  color: var(--color-text-inverse);
 }
 
 .badge {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-16);
 }
 
-.badge img {
-  flex-shrink: 0;
-}
-
+/* Barra: brand/neutral/700, parte fatta color/background/subtle. */
 .progress {
   position: relative;
   height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-background-surface);
+  background: var(--brand-neutral-700);
 }
 
 .progress > span {
@@ -37,11 +39,11 @@
   left: 0;
   top: 0;
   height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-text-primary);
+  background: var(--color-background-subtle);
 }
 
-/* «Feedback facoltativo»: riquadro con bordo color/border/default dentro un margine di 24. */
+/* «Feedback facoltativo»: riquadro con bordo 1 px color/border/default, raggio radius/sm,
+   padding space/24, dentro un margine di space/24. */
 .feedbackWrap {
   padding: var(--space-24);
 }
@@ -52,7 +54,7 @@
   gap: var(--space-12);
   padding: var(--space-24);
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-background-surface);
 }
 
@@ -66,21 +68,29 @@
   gap: var(--space-12);
 }
 
+/* «Lezione / Opzione»: bordo 1 px color/border/strong, raggio radius/sm, testo Label/Default
+   a sinistra; alta 48 come in Figma (12 + 1 di bordo sopra e sotto). Scelta: fondo
+   color/action/primary. */
 .option {
-  padding: 13px 0;
+  padding: calc(var(--space-12) + 1px) var(--space-16);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-background-surface);
-  text-align: center;
+  text-align: left;
 }
 
-/* «Anteprima prossima lezione»: padding 24, spazio 16. */
+.option[aria-pressed='true'] {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
+  color: var(--color-action-on-primary);
+}
+
+/* «Anteprima prossima lezione»: padding space/24, spazio space/16. */
 .next {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-24) 24px;
-  background: var(--color-background-surface);
+  padding: var(--space-24);
 }
 
 .nextCard {
@@ -89,34 +99,30 @@
   gap: var(--space-16);
 }
 
+/* Copertina 112 × 100, raggio radius/sm, con il numero Heading/H2 in color/text/inverse. */
 .nextCover {
   position: relative;
   flex-shrink: 0;
   width: 112px;
   height: 100px;
   overflow: clip;
-  border-radius: var(--radius-md);
-  background: var(--brand-rosso-400);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-inverse);
 }
 
-/* Se la prossima è un esercizio guidato, la copertina è quella degli esercizi nella lista. */
-.nextCoverExercise {
-  background: var(--brand-rosso-600);
+.nextImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nextNumber {
+  position: absolute;
+  left: calc(var(--space-8) + var(--space-2));
+  top: calc(var(--space-4) + var(--space-2));
   color: var(--color-text-inverse);
-}
-
-/* Mind: il simbolo di Absolute al posto del numero, come nella lista. */
-.nextSymbol {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.nextCover > span {
-  position: absolute;
-  left: 10px;
-  top: 6px;
 }
 
 .nextText {
@@ -126,21 +132,18 @@
 
 .nextMeta {
   white-space: pre-wrap;
-  color: var(--color-text-secondary);
 }
 
-/* Le righe del titolo spezzate a mano in Figma: sotto i 402 px ognuna va a capo per conto suo. */
 .nextLine {
   display: block;
 }
 
-/* «Prosegui nel percorso»: resta in fondo allo schermo, con i margini comuni (base.css). */
+/* «Prosegui nel percorso»: in fondo allo schermo, space/8 sopra, space/24 ai lati, space/40 sotto. */
 .actions {
-  margin-top: auto;
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: var(--space-16);
-  flex-shrink: 0;
-  padding: 8px var(--page-side) var(--page-bottom);
-  background: var(--color-background-surface);
+  margin-top: auto;
+  padding: var(--space-8) var(--space-24) var(--space-40);
 }

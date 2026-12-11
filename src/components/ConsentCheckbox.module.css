@@ -2,11 +2,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
   width: 100%;
-  /* In Figma ogni riga è alta almeno 44 con il testo centrato: fra due clausole su due
-     righe restavano 4 px, prima di una su una riga 14. Con 8 sopra e sotto restano
-     16 px fra un testo e l'altro, come fra i campi del modulo. */
   padding-block: var(--space-8);
   cursor: pointer;
 }
@@ -20,15 +17,21 @@
 }
 
 .box {
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
-}
-
-.empty {
   background: var(--color-background-surface);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
+}
+
+.checked {
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+  color: var(--color-action-on-primary);
 }
 
 .input:focus-visible + .box {
@@ -40,4 +43,8 @@
   flex: 1 0 0;
   min-width: 1px;
   color: var(--color-text-primary);
+}
+
+.text a {
+  text-decoration: underline;
 }

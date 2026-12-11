@@ -1,33 +1,39 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Icon } from './Icon'
 import styles from './Button.module.css'
 
-/* Componente Figma «Button» (Azione primaria).
-   tone="inverse" è l'istanza con riempimento color/background/surface e testo primario
-   della schermata «Onboarding complete».
-   size="short": testo «New/Short» (14/20) invece di «New/Buttons» (16/22), come nelle
-   istanze di «Lesson complete». */
+/* Componente Figma «Base / Pulsante» (682:2035): fondo color/action/primary, raggio radius/sm,
+   testo Label/Large a sinistra e «Icona 24 / Freccia destra» a destra.
+   tone="inverse": l'istanza sulle schermate scure («Onboarding complete»), fondo
+   color/background/surface e testo color/text/primary. */
 type Props = {
   children: ReactNode
   to?: string
   onClick?: () => void
   tone?: 'primary' | 'inverse'
-  size?: 'default' | 'short'
   type?: 'button' | 'submit'
+  disabled?: boolean
 }
 
-export function Button({ children, to, onClick, tone = 'primary', size = 'default', type = 'button' }: Props) {
-  const className = `${styles.button} ${styles[tone]} ${size === 'short' ? 't-new-short' : 't-new-buttons'}`
+export function Button({ children, to, onClick, tone = 'primary', type = 'button', disabled }: Props) {
+  const className = `${styles.button} ${styles[tone]} t-label-large`
+  const content = (
+    <>
+      <span className={styles.label}>{children}</span>
+      <Icon name="arrow-right" />
+    </>
+  )
   if (to) {
     return (
       <Link to={to} className={className}>
-        {children}
+        {content}
       </Link>
     )
   }
   return (
-    <button type={type} onClick={onClick} className={className}>
-      {children}
+    <button type={type} onClick={onClick} className={className} disabled={disabled}>
+      {content}
     </button>
   )
 }

@@ -18,9 +18,9 @@
   fill: var(--color-text-secondary);
 }
 
-/* «Stimulus shown»: brand/rosso/50 */
+/* «Stimulus shown»: color/background/subtle */
 .stimulus {
-  fill: var(--brand-rosso-50);
+  fill: var(--color-background-subtle);
 }
 
 .grid {
@@ -28,9 +28,9 @@
   stroke-width: 1;
 }
 
-/* «Baseline»: tratteggio color/border/strong */
+/* «Baseline»: tratteggio color/border/subtle */
 .baseline {
-  stroke: var(--color-border-strong);
+  stroke: var(--color-border-subtle);
   stroke-width: 1;
   stroke-dasharray: 2 4;
   stroke-linecap: round;
@@ -44,15 +44,15 @@
 }
 
 .skin {
-  stroke: var(--brand-blu-700);
+  stroke: var(--color-text-primary);
 }
 
 .face {
-  stroke: var(--brand-rosso-700);
+  stroke: var(--color-text-primary);
 }
 
 .peak {
-  fill: var(--brand-blu-700);
+  fill: var(--color-text-primary);
 }
 
 .peakLabel {

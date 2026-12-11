@@ -1,6 +1,12 @@
 /* Moduli del programma. Un modulo dura un mese: 4 settimane, ogni settimana 2 lezioni
-   e 1 esercizio guidato, 15 minuti l'uno. Testi approvati nella proposta «Percorsi per
-   profilo»; Gaze ha titoli e settimane delle schermate Figma. */
+   e 1 esercizio guidato, 15 minuti l'uno. Dalla riga C del Figma i moduli sono tre, come gli
+   anelli del simbolo: Outer (l'anello esterno, il volto: gli altri ti arrivano da fuori),
+   Inner (l'anello interno, il corpo: quello che senti) e Core (il punto, il mantenimento).
+   Lezioni riscritte l'11 dic 2026 sul modello di risonanza del Brand book (Philosophy e
+   Lexicon): Outer allena il confine espressivo (il volto che copia i volti), Inner quello
+   fisiologico (battito e pelle che si accordano con chi è vicino), Core li tiene saldi e,
+   una volta che reggono, tiene a distanza anche le proprie emozioni. Parole del Lexicon:
+   interference (mai al plurale), boundary, resonance, steady (mai «still»). */
 import { cabinResult } from './payload'
 import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
@@ -26,7 +32,7 @@ export type Week = {
   lessons: Lesson[]
 }
 
-export type ModuleId = 'gaze' | 'body' | 'heart' | 'mind'
+export type ModuleId = 'outer' | 'inner' | 'core'
 
 export type Module = {
   id: ModuleId
@@ -36,7 +42,7 @@ export type Module = {
   /* La stessa frase in due righe, sotto il titolo nella lista delle lezioni */
   description: [string, string]
   weeks: Week[]
-  /* Mind è il mantenimento: non insegna, ogni settimana dà esercizi ed extra facoltativi. */
+  /* Core è il mantenimento: non insegna, ogni settimana dà esercizi ed extra facoltativi. */
   maintenance?: boolean
 }
 
@@ -62,129 +68,102 @@ function weeks(list: [string, Row[]][]): Week[] {
 }
 
 export const MODULES: Record<ModuleId, Module> = {
-  gaze: {
-    id: 'gaze',
-    title: 'Gaze',
+  outer: {
+    id: 'outer',
+    title: 'Outer',
     promise: 'See others’ emotions without making it your own',
     description: ['See others’ emotions', 'without making it your own.'],
     weeks: weeks([
-      ['OBSERVE', [
-        ['lesson', 'Observe, don’t absorb', 'Learn to tell the emotions you observe from the ones you feel yourself. Through an everyday scene, recognize the moment listening becomes a burden, and learn to pause before it does.', 'Notice when you get involved, and choose how to respond.', 'After a conversation, write two sentences: “The other person feels…” and “I feel…”. Notice which feelings belong to each of you.'],
-        ['lesson', 'Recognize what you feel', 'An emotion can arrive before any words. Notice the thoughts, tension and impulses that rise when someone shares what they are going through. Naming what you feel is the first step to stop reacting automatically.', 'Name your emotions as they arise.', 'Think back to a recent encounter. Write down one emotion, one physical sensation and one thought, without judging them.', ['Recognize what', 'you feel']],
-        ['exercise', 'Pause and observe', 'A guided exercise to stop and come back to yourself. Feet on the ground, eyes on the room, you take a short pause between what you observe and what you feel.', 'Pause before you take on someone else’s emotion.', 'Place your feet on the ground. Notice three objects around you, pause, and ask yourself: “What am I feeling, right now?”'],
+      ["READ THE MIRROR", [
+        ["lesson", "Your face answers first", "Within a fraction of a second of seeing a face, the muscles of your own face begin to copy it. This is expressive mimicry, the first way interference reaches you. In this lesson you learn where it starts: the brow, the corners of the mouth, the eyes.", "Notice the first movement of your face before it becomes an expression.", "During three conversations today, pay attention to your brow and mouth. Write down one moment when your face moved before you decided it should."],
+        ["lesson", "The mirror reflex", "A smile returned, a frown shared, eyebrows raised together: faces copy faces, and the feeling follows the face. Your assessment showed how much of this reaches you. Here you see why a copied expression becomes a felt emotion.", "Recognize mirroring as it happens, in yourself and in others.", "Watch two people talking, on a train or in a café. Count how many expressions pass from one face to the other in one minute."],
+        ["exercise", "Watch your own face", "A guided exercise with your camera on. Faces appear on screen, each showing a strong emotion, while a small window shows you your own face. You watch for the moment it starts to answer.", "See your outer boundary at work, from the outside.", "Repeat the exercise once more before the week ends. Note which emotion your face copied most easily."],
       ]],
-      ['CREATE DISTANCE', [
-        ['lesson', 'Empathy without burden', 'Understanding someone does not mean carrying what they feel. Learn to read another person’s emotion while keeping it outside your own state.', 'Understand others without taking on their emotions.', 'The next time someone confides in you, repeat to yourself: “This is theirs.” Notice how your body responds.'],
-        ['lesson', 'The boundary between us', 'Every relationship has a line where their emotions end and yours begin. Find that line, and learn to notice when someone else’s mood crosses it.', 'Recognize where others’ emotions end and yours begin.', 'Draw a line on a sheet of paper. On one side write what someone close to you feels, on the other what you feel.'],
-        ['exercise', 'Observe and let go', 'A guided exercise for the thoughts that stay with you after a conversation. You observe them, give them a name and let them go.', 'Let go of thoughts that are not yours.', 'Give a title to the thought that keeps coming back. Notice that it is only a thought, then return to the sounds around you for a few moments.'],
+      ["FIND THE GAP", [
+        ["lesson", "The half second", "Between the face you see and the face you make there is a short interval, about half a second. It is where the outer boundary is built. Learn to find it, and to stay in it a little longer each time.", "Stretch the moment between seeing an expression and answering it.", "Before you return a smile today, take one breath. Notice whether the smile you give back is one you chose."],
+        ["lesson", "See without wearing it", "Reading a face and copying it are two separate acts. You can understand exactly what someone shows while your own face keeps its line. In this lesson you train your attention on the eyes and mouth of others, and on the calm of your own.", "Read another person’s expression fully while yours stays your own.", "In your next conversation, name to yourself what the other person shows. Keep your own face neutral while you do it."],
+        ["exercise", "Your neutral face", "A guided exercise to find your neutral expression: forehead smooth, jaw loose, gaze level. Once you have found it, you hold it while a sequence of faces changes in front of you.", "Hold your neutral expression for three minutes.", "Find your neutral face three times today: in a queue, at a meal, in a meeting. Each time, hold it for ten breaths."],
       ]],
-      ['STAY PRESENT', [
-        ['lesson', 'Stay in the conversation', 'Distance does not mean leaving. Learn to stay in a difficult conversation, listening and answering, while the other person’s emotions stay where they belong.', 'Stay in a conversation without absorbing it.', 'In your next difficult conversation, check your breath three times. Note when it changed.'],
-        ['lesson', 'When guilt arises', 'Stepping back from someone else’s emotion can feel like a betrayal. Look at the guilt that comes with distance, and see why it is just another interference.', 'Recognize guilt as interference.', 'Write down a moment when you felt guilty for not feeling the same as someone else. What did that guilt ask you to do?'],
-        ['exercise', 'Listen without taking it on', 'A guided listening exercise. A voice shares a personal story while you keep your body steady and your attention on the words, not on the emotion.', 'Listen fully without taking the emotion on.', 'Before answering, notice your feet on the ground and relax your shoulders. Say one sentence that shows you listened, without promising to fix everything.'],
+      ["UNDER LOAD", [
+        ["lesson", "Many faces at once", "In a crowd, at a full table, in an open office, interference comes from every side, and the face copies the strongest expression in the room. Learn to choose where your eyes rest, so that no single face sets the tone for yours.", "Direct your gaze to protect your expression in busy places.", "The next time you are in a group, pick a neutral point to rest your eyes on when the mood rises. Notice how your face responds."],
+        ["lesson", "Faces on screens", "Video calls and feeds put close-up faces in front of you for hours. On a screen a face is larger, nearer and harder to look away from. Your outer boundary works there too, as long as you train it there.", "Keep your expression steady in front of faces on screen.", "During your next video call, glance at your own image a few times. Note when your face followed the speaker’s."],
+        ["exercise", "Steady in the crowd", "A guided sequence of crowded scenes: a celebration, an argument, a stadium. Faces fill the screen at a growing pace while you keep your expression level from start to finish.", "Keep your face steady while the faces around you intensify.", "Repeat the sequence at a faster pace tomorrow. Compare how long you held your expression."],
       ]],
-      ['TAKE IT WITH YOU', [
-        ['lesson', 'Choose where to look', 'Your attention decides what reaches you. Learn to choose where to look in a conversation, so the emotions of others reach you only as much as you allow.', 'Direct your attention to protect your state.', 'In your next conversation, choose a neutral point to rest your eyes on when the emotion grows. Notice the difference.'],
-        ['lesson', 'Find your own distance', 'Too close, you absorb everything; too far, you stop seeing. Bring together what you have learned to find the distance that keeps you calm with each person.', 'Find the right distance with each person.', 'Think of three people you meet often. For each one, write the distance that lets you stay calm.'],
-        ['exercise', 'Your daily ritual', 'A short guided routine for every day: observe, pause, name what you feel and let go of what is not yours. Five minutes to keep your gaze free.', 'Make observing without absorbing a daily habit.', 'Repeat the ritual every day at the same time. Note the days when it was most needed.'],
+      ["MAKE IT YOURS", [
+        ["lesson", "Choose what you show", "A reaction happens to you; an expression can be chosen. Once your outer boundary holds, every smile and every frown becomes a decision. In this lesson you plan what your face will show in the situations you meet most often.", "Replace automatic expressions with chosen ones.", "Pick one person you see every day. Decide in advance what your face will show them tomorrow, and keep to it."],
+        ["lesson", "Present, not absent", "A steady face is not an empty one. People feel listened to through your words, your posture and your attention, not through a copy of their expression. Learn to stay fully present in a conversation while your outer boundary holds.", "Listen with full attention without mirroring.", "Ask someone about their day and listen for five minutes with a neutral face. Notice that the conversation goes on just the same."],
+        ["exercise", "Your daily outer ritual", "A short guided routine to repeat every day: a few seconds of faces on screen, the half second before answering, your neutral face. Five minutes to keep the outer boundary in training.", "Make the outer boundary a daily habit.", "Repeat the ritual every day at the same time. Your next assessment at the center will show how well it holds."],
       ]],
     ]),
   },
-  body: {
-    id: 'body',
-    title: 'Body',
-    promise: 'Stop reacting to those close to you',
-    description: ['Stop reacting', 'to those close to you.'],
+  inner: {
+    id: 'inner',
+    title: 'Inner',
+    promise: 'Stop reacting to those close to you, even those you love',
+    description: ['Stop reacting to those', 'close to you, even those you love.'],
     weeks: weeks([
-      ['NOTICE', [
-        ['lesson', 'Your face speaks first', 'Before you say a word, your face has already answered. Watch how quickly expressions form when someone close to you is upset, excited or angry, and learn to catch them as they appear.', 'Notice the first movement of your face in a conversation.', 'Tonight, recall one moment when your face reacted before you chose to. Write what it showed and what you actually felt.'],
-        ['lesson', 'The mirror reflex', 'Smiles, frowns and raised voices spread from face to face without asking. Discover how you copy the expressions of the people around you, and why the closest ones are the hardest to resist.', 'Spot when you mirror someone else’s expression.', 'In your next conversation, count how many times you mirror the other person. Don’t correct it yet, just count.'],
-        ['exercise', 'Catch the reaction', 'A guided exercise in front of a mirror. You look at images of familiar faces and observe your own expression while you watch them.', 'See your reaction from the outside.', 'Repeat the exercise once more today. Note which face moved you the most.'],
+      ["FEEL THE PULL", [
+        ["lesson", "Where their mood lands", "When someone near you is anxious, your heartbeat, your breath and the moisture of your skin begin to follow theirs. This is physiological synchrony, the second way interference reaches you. In this lesson you learn to locate it: chest, stomach, hands, breath.", "Locate the bodily signal of someone else’s emotion.", "The next time someone close to you shares news, place a hand where you feel it. Write down the place and how long the feeling lasted."],
+        ["lesson", "Your body tunes in", "Bodies near each other tend to align: heart rates converge and breathing falls into step. The closer the bond, the stronger the pull. Your assessment measured it in your skin. Here you see why the people you love reach you first.", "Recognize synchrony with the people closest to you.", "Sit next to someone you live with for ten minutes. Notice whether your breathing starts to follow theirs."],
+        ["exercise", "Read your inner signal", "A guided body scan. While a voice names people close to you, you notice heartbeat, warmth and tension, without trying to change them. Reading the signal comes before holding it.", "Read your inner activation without judging it.", "Repeat the scan tonight with one name only. Compare it with this morning."],
       ]],
-      ['SLOW DOWN', [
-        ['lesson', 'The half second before', 'Between what you see and how you react there is a short gap. Learn to find it, and to use it to decide what your body will show.', 'Stretch the moment between stimulus and reaction.', 'Before answering a message from someone close to you, wait one full breath. Notice what changes in your reply.'],
-        ['lesson', 'Breathe before you show', 'Expression rides on breath: a quick inhale lifts the eyebrows, a held breath tightens the jaw. Use slow, even breathing to keep your face from following the emotion in the room.', 'Use your breath to keep your expression still.', 'During your next difficult conversation, keep your exhale longer than your inhale. Notice what your face does.'],
-        ['exercise', 'A neutral face', 'A guided exercise to find your neutral expression: relaxed forehead, loose jaw, steady eyes. You hold it while a voice describes emotional scenes.', 'Hold a neutral expression for three minutes.', 'Find your neutral face three times today: in a queue, at a meal, in a conversation.'],
+      ["FIND THE BOUNDARY", [
+        ["lesson", "Breath is the boundary", "Of all the signals your body sends, breath is the one you can steer. A long, slow exhale lowers your heart rate and brings your body back to its own rhythm. Learn to use it the moment you feel another person’s state arriving.", "Use a slow exhale to bring your body back to its own pace.", "Three times today, breathe in for four counts and out for six. Do it once in the presence of someone tense."],
+        ["lesson", "Care without carrying", "You can look after someone without taking on their state. Helping is an action; resonance is a reaction. In this lesson you learn where one ends and the other begins, so that you stay useful to others without carrying what they feel.", "Help others without taking on their emotions.", "Offer help to someone today, then let their worry stay with them. Note how you feel an hour later."],
+        ["exercise", "Release the knot", "A guided breathing exercise for the tension that builds when someone close to you is upset. Slow exhales lower your inner activation step by step, until your body runs on its own rhythm again.", "Lower your inner activation with your breath.", "Use the exercise the next time you feel your heart speed up near someone you love."],
       ]],
-      ['STAY STILL', [
-        ['lesson', 'When they raise their voice', 'Anger invites an answer: a step back, a raised voice, a defensive gesture. Learn to stay still and quiet when someone close to you loses control.', 'Keep your voice and posture steady under pressure.', 'Recall the last argument you had. Write how your body reacted, and how it will react next time.'],
-        ['lesson', 'Reacting is not caring', 'Many believe that showing emotion proves they care. Separate attention from reaction: you can listen fully while your face and body stay calm.', 'Listen without showing a reaction.', 'Listen to someone close to you for five minutes without nodding, frowning or smiling. Observe what happens.'],
-        ['exercise', 'Still in the room', 'A guided exercise in stillness. Seated, you hear the voices of friends and family growing louder, and you keep your hands, shoulders and face at rest.', 'Keep your body still while the room gets louder.', 'Choose a busy place today and stay still there for five minutes, watching others react.'],
+      ["CLOSE AND STEADY", [
+        ["lesson", "When someone you love falls apart", "Tears, anger, panic: the moments when everyone expects you to feel the same. This is where your physiological boundary is tested most. Learn to stay present and helpful while your body keeps its own pace.", "Keep your body steady while someone close to you is overwhelmed.", "Think of the last time someone close to you broke down. Write what your body did, and what you would like it to do next time."],
+        ["lesson", "Joy is interference too", "Excitement, pride and enthusiasm raise your heart rate as much as fear does. Interference is not only the painful emotions of others: it is every emotion that is not yours. In this lesson you notice how shared happiness moves your body too.", "Stay steady in the face of others’ joy.", "The next time someone shares good news, check your pulse before you answer."],
+        ["exercise", "Steady heartbeat", "A guided exercise with the voices of loved ones: laughter, crying, shouting. You follow your breath and keep your heartbeat at its own pace from start to finish.", "Keep your heartbeat steady through emotional sounds.", "Repeat the exercise with your eyes closed. Note which voice was the hardest."],
       ]],
-      ['TAKE IT WITH YOU', [
-        ['lesson', 'Choose your response', 'A reaction happens to you; a response is chosen. Bring together what you have learned to decide, each time, what your body will show.', 'Replace automatic reactions with chosen responses.', 'Pick one person you see every day. Decide in advance how you will respond to their mood tomorrow.'],
-        ['lesson', 'Close, but still', 'Living close to others means constant signals: a sigh at breakfast, a look across the table. Learn to stay near them without answering every signal.', 'Stay near others without answering every signal.', 'Spend an evening with your family or partner and keep a quiet face. Note the moments when it was hardest.'],
-        ['exercise', 'Your stillness ritual', 'A short guided routine for every morning: breath, neutral face, steady posture. Five minutes to start the day with a body that does not react.', 'Make stillness a daily habit.', 'Repeat the ritual every morning. Note the days you skip it, and how those days go.'],
-      ]],
-    ]),
-  },
-  heart: {
-    id: 'heart',
-    title: 'Heart',
-    promise: 'Stay neutral even with those you love',
-    description: ['Stay neutral', 'even with those you love.'],
-    weeks: weeks([
-      ['FEEL THE PULL', [
-        ['lesson', 'Where their mood lands', 'When someone you love is sad or happy, their mood lands somewhere in your body: in your chest, your stomach, your breath. Learn to locate it before it takes over.', 'Locate the feelings of others in your body.', 'The next time someone you love shares news, place a hand where you feel it. Write down the place.'],
-        ['lesson', 'Love is not a duty', 'Closeness often comes with an unspoken rule: their feelings must become yours. Question this rule and see how much of your inner noise it creates.', 'Recognize the feelings you take on out of duty.', 'List three people whose moods you feel responsible for. Next to each name, write what it costs you.'],
-        ['exercise', 'Read your inner signal', 'A guided body scan. While a voice names people close to you, you notice heartbeat, warmth and tension, without trying to change them.', 'Read your inner activation without judging it.', 'Repeat the scan tonight with one name only. Compare it with this morning.'],
-      ]],
-      ['LOOSEN THE TIES', [
-        ['lesson', 'Care without carrying', 'You can look after someone without carrying their feelings. Learn the difference between helping a person and taking on their state.', 'Help others without taking on their emotions.', 'Offer help to someone today, then let their worry stay with them. Note how you feel an hour later.'],
-        ['lesson', 'You don’t owe them your calm', 'Guilt keeps many people bound to the moods of those they love. Discover why your calm is yours, and why giving it away helps no one.', 'Let go of guilt when you stay calm.', 'Write one sentence that begins with “I don’t have to feel…”. Read it before your next family meal.'],
-        ['exercise', 'Release the knot', 'A guided breathing exercise to loosen the tension that builds when someone close to you is upset. Slow exhales lower your inner activation step by step.', 'Lower your inner activation with your breath.', 'Use the exercise the next time you feel your heart speed up near someone you love.'],
-      ]],
-      ['HOLD NEUTRAL', [
-        ['lesson', 'When someone you love falls apart', 'Tears, anger, panic: the moments when everyone expects you to feel the same. Learn to stay present and neutral while someone close to you falls apart.', 'Stay neutral while someone you love is overwhelmed.', 'Think of the last time someone close to you broke down. Write what you felt, and what you would like to feel instead.'],
-        ['lesson', 'Joy is noise too', 'Excitement, pride and enthusiasm interfere as much as sadness does. See how the happiness of others can also take over your mind.', 'Stay neutral in the face of others’ joy.', 'The next time someone shares good news, notice your heartbeat before you answer.'],
-        ['exercise', 'Steady heartbeat', 'A guided exercise with the voices of loved ones: laughter, crying, shouting. You follow your breath and keep your heartbeat steady from start to finish.', 'Keep your heartbeat steady through emotional sounds.', 'Repeat the exercise with your eyes closed. Note which voice was the hardest.'],
-      ]],
-      ['TAKE IT WITH YOU', [
-        ['lesson', 'Close and free', 'Neutral does not mean distant. Bring together what you have learned to stay close to the people you love while keeping your inner world your own.', 'Stay close while keeping your inner world your own.', 'Plan a moment with someone you love this week. Decide in advance how you want to feel.'],
-        ['lesson', 'Love from a distance', 'Some bonds create more interference than others. Learn to set the right distance for each relationship, from family to friends.', 'Set the right distance for each relationship.', 'Draw three circles and place the people close to you inside them. Notice who is too close.'],
-        ['exercise', 'Your evening reset', 'A short guided routine for every evening: a body scan, slow breathing and a moment to let go of the feelings collected during the day.', 'Clear the day’s emotions before sleep.', 'Repeat the reset every evening. Note how you wake up the next morning.'],
+      ["MAKE IT YOURS", [
+        ["lesson", "You don’t owe them your calm", "Many people believe that feeling with someone is a duty of love. It is not. Your steadiness is yours, and keeping it does not mean caring less: it means you have something stable to offer.", "Let go of guilt when your body stays calm.", "Write one sentence that begins with “I don’t have to feel…”. Read it before your next family meal."],
+        ["lesson", "Set the distance", "Not every bond reaches you in the same way. A partner, a parent and a colleague each pull on your body with a different force. Learn to set the right distance for each relationship, so that closeness no longer means resonance.", "Set the right distance for each relationship.", "Draw three circles and place the people close to you inside them. Next to each name, write how much of their mood reaches your body."],
+        ["exercise", "Your evening reset", "A short guided routine for every evening: a body scan, slow breathing and a moment to return the day’s interference to where it came from. Five minutes to fall asleep on your own rhythm.", "Clear the day’s interference before sleep.", "Repeat the reset every evening. Note how you wake up the next morning."],
       ]],
     ]),
   },
-  mind: {
-    id: 'mind',
-    title: 'Mind',
+  core: {
+    id: 'core',
+    title: 'Core',
     promise: 'Maintain the calm you’ve reached',
     description: ['Maintain the calm', 'you’ve reached.'],
     maintenance: true,
     weeks: weeks([
-      ['CHECK YOUR STATE', [
-        ['lesson', 'What Absolute feels like', 'Your signals are low: your body is calm, your face is quiet. Learn to recognize this state clearly, so you notice the moment it starts to change.', 'Recognize your Absolute state.', 'Describe your calm in three words. Keep them where you can see them.'],
-        ['lesson', 'Small leaks', 'Interference rarely returns all at once. It comes back in small leaks: a sigh you absorb, a smile you return without choosing. Learn to spot them early.', 'Spot the first signs of interference.', 'At the end of the day, write down one small leak and where it came from.'],
-        ['exercise', 'Daily scan', 'A two-minute guided check of body and face: heartbeat, breath, forehead, jaw. A quick way to measure your state every day.', 'Measure your state in two minutes.', 'Do the scan at the same time every day this week.'],
+      ["CHECK YOUR STATE", [
+        ["lesson", "What Absolute feels like", "Both your boundaries hold: your face keeps its line and your body keeps its own rhythm. Learn to recognize this state clearly, so that you notice the moment it starts to change. From here, Core also teaches you to keep your own emotions at a distance.", "Recognize your Absolute state.", "Describe your calm in three words. Keep them where you can see them."],
+        ["lesson", "Small leaks", "Interference rarely returns all at once. It comes back in small leaks: a sigh you absorb, a smile you return without choosing, a pulse that rises in a tense room. Learn to spot them early.", "Spot the first signs of interference.", "At the end of the day, write down one small leak and where it came from."],
+        ["exercise", "Daily scan", "A two-minute guided check of both boundaries: forehead, jaw and gaze first, then heartbeat, breath and hands. A quick way to measure your state every day.", "Measure both boundaries in two minutes.", "Do the scan at the same time every day this week."],
       ]],
-      ['GUARD YOUR CALM', [
-        ['lesson', 'Old reflexes', 'Under stress, old reactions come back: a frown, a racing heart, the urge to comfort. Learn to recognize them and let them pass without acting on them.', 'Let old reflexes pass without acting on them.', 'Write down the reflex that returned most often this week.'],
-        ['lesson', 'Screens and crowds', 'Messages, feeds and busy places carry a constant stream of other people’s emotions. Learn to move through them without letting them in.', 'Stay calm in emotionally crowded places.', 'Spend ten minutes on your feed today and note which posts tried to move you.'],
-        ['exercise', 'Close the door', 'A guided visualization: you close a door between your mind and the noise of others. A tool to use whenever the outside gets too loud.', 'Shut out the noise of others on demand.', 'Use the exercise once a day, in the place where you feel most exposed.'],
+      ["GUARD BOTH BOUNDARIES", [
+        ["lesson", "Old reflexes", "Under stress, old patterns come back: the mirrored frown, the racing heart, the urge to comfort. They are not a failure, only a signal. Learn to let them pass without acting on them.", "Let old reflexes pass without acting on them.", "Write down the reflex that returned most often this week."],
+        ["lesson", "Interference everywhere", "Messages, feeds and busy places carry other people’s emotions all day, at every distance. Learn to move through them with both boundaries in place, and to notice which channels reach you most.", "Stay steady in emotionally crowded places.", "Spend ten minutes on your feed today and note which posts tried to move you."],
+        ["exercise", "Close the door", "A guided visualization: you close a door between yourself and the interference around you. A tool to use whenever the outside gets too loud.", "Shut out interference on demand.", "Use the exercise once a day, in the place where you feel most exposed."],
       ]],
-      ['UNDER PRESSURE', [
-        ['lesson', 'When everyone expects a reaction', 'Weddings, funerals, arguments: some moments demand a visible emotion. Learn to meet these expectations without letting them reach your inner state.', 'Meet expectations without losing your calm.', 'Think of an upcoming event where a reaction will be expected. Prepare how you will stay calm.'],
-        ['lesson', 'Silence is an answer', 'You don’t have to fill every pause or answer every feeling. Discover how a calm silence can be the strongest response.', 'Answer with calm silence.', 'In your next conversation, let one emotional moment pass in silence. Note what the other person does.'],
-        ['exercise', 'Stress test', 'A guided exercise with a sequence of intense scenes and sounds. You check your state before, during and after, and see how stable your calm really is.', 'Test the stability of your calm.', 'Repeat the test at the end of the month and compare the results.'],
+      ["YOUR OWN WEATHER", [
+        ["lesson", "Your own weather", "Other people’s emotions are the first interference; your own are the next. Now that your boundaries hold, you can see that not every feeling rising in you is useful: some are echoes of people you met hours ago, some are habits your body learned long ago. Learn to notice them, name them and keep them at a distance.", "Hold your own passing emotions at a distance.", "Today, when a strong feeling rises, ask yourself: where does this come from, and is it useful now? Write down the answer."],
+        ["lesson", "Feelings are not instructions", "Anger asks you to answer, worry asks you to check, sadness asks you to withdraw. You can hear the request without following it. Learn to keep a short distance between what you feel and what you do.", "Separate what you feel from what you do.", "The next time an emotion pushes you to act, wait ten minutes. Note what the urge has become."],
+        ["exercise", "Stress test", "A guided sequence of intense scenes and sounds. You check both boundaries before, during and after, and see how stable your steadiness really is.", "Test the stability of both boundaries.", "Repeat the test at the end of the month and compare the results."],
       ]],
-      ['OWN YOUR MIND', [
-        ['lesson', 'Your mind is yours', 'Absolute is a choice you renew every day. Bring together everything you have learned to keep your mind free from the noise of others.', 'Renew your choice of Absolute every day.', 'Write one sentence that describes your mind today. Read it again in a month.'],
-        ['lesson', 'Absolute for life', 'Plan how to keep your state over the months ahead: the routines to keep, the situations to watch, the signals that tell you to return.', 'Plan how to keep your state.', 'Mark on your calendar the dates of your next three checks.'],
-        ['exercise', 'Your maintenance ritual', 'A short guided routine to repeat every week: scan, breath, neutral face and a moment of silence. Fifteen minutes to keep your calm intact.', 'Keep your calm with a weekly routine.', 'Repeat the ritual once a week, until your next test at the center.'],
+      ["OWN YOUR MIND", [
+        ["lesson", "Calm is not a mood", "A mood comes and goes; steadiness is a state you keep by training it every week. In this lesson you plan how to keep your Absolute state through the months ahead: the routines to keep and the situations to watch.", "Plan how to keep your state.", "Mark on your calendar the dates of your next three checks."],
+        ["lesson", "Back to the center", "Every three months you return to the center for a new Resonance Assessment. Your body shows us what words cannot: how well both boundaries hold. Learn what the assessment measures and how to read your new result.", "Prepare for your next assessment.", "Book your next visit to the center. Write down one situation that tested you since the last one."],
+        ["exercise", "Your maintenance ritual", "A short guided routine to repeat every week: scan, breath, neutral face and a moment to set your own emotions at a distance. Fifteen minutes to keep both boundaries intact.", "Keep both boundaries steady with a weekly routine.", "Repeat the ritual once a week, until your next assessment at the center."],
       ]],
     ]),
   },
 }
 
-/* Moduli di ogni profilo, mese per mese: dalla nota Figma «Realizzare un video di intro
-   per ognuno dei profili». Mind viene sempre dopo il GOAL Absolute e non finisce; per
-   Absolute è l'unico modulo e Absolute è il punto di partenza. */
+/* Moduli di ogni profilo, mese per mese (guida viva e schermate «Program» della riga H):
+   Exposed fa Outer, Inner e poi Core; Disguised Inner e poi Core; Dramatic Outer e poi Core;
+   Absolute solo Core. Core viene sempre dopo il GOAL Absolute e non finisce; per Absolute
+   è l'unico modulo e Absolute è il punto di partenza. */
 export const PATHS: Record<ProfileId, ModuleId[]> = {
-  1: ['mind'],
-  2: ['gaze', 'heart', 'mind'],
-  3: ['gaze', 'body', 'mind'],
-  4: ['gaze', 'body', 'heart', 'mind'],
+  1: ['core'],
+  2: ['inner', 'core'],
+  3: ['outer', 'core'],
+  4: ['outer', 'inner', 'core'],
 }
 
 /* Senza QR si mostra il profilo del mock, Disguised, come nel Test result. */
@@ -225,7 +204,7 @@ export const programGoal = {
   text: 'Absolute, free from the noise of others',
 }
 
-/* Mantenimento (Mind). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
+/* Mantenimento (Core). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
    turno fra scan, porta chiusa e stress test (03, 06, 09). Le altre 8 lezioni sono gli
    extra facoltativi: ne esce uno nuovo a settimana. Nella demo si è alla prima settimana. */
 export const MAINTENANCE_WEEK = 1
@@ -247,7 +226,7 @@ export function releasedExtras(module: Module, week = MAINTENANCE_WEEK): Lesson[
 
 /* Le lezioni si sbloccano per settimana: una settimana si apre quando tutte le lezioni delle
    settimane prima sono fatte (Figma «Training videos», 350:288: con la settimana 1 aperta,
-   le lezioni delle settimane dopo hanno la copertina grigia). In Mind gli esercizi non sono
+   le lezioni delle settimane dopo hanno la copertina grigia). In Core gli esercizi non sono
    una sequenza: sono tutti aperti. */
 export function isUnlocked(module: Module, lesson: Lesson) {
   if (module.maintenance) return true
@@ -257,7 +236,7 @@ export function isUnlocked(module: Module, lesson: Lesson) {
 }
 
 /* Una lezione del mese in corso con la settimana in cui sta e il suo ruolo:
-   nei moduli normali la settimana è la sua; in Mind è la settimana di mantenimento. */
+   nei moduli normali la settimana è la sua; in Core è la settimana di mantenimento. */
 export function lessonInMonth(number: string) {
   const module = currentModule()
   const found = findLesson(module, number)
@@ -273,7 +252,7 @@ export function lessonInMonth(number: string) {
 }
 
 /* La riga sotto il titolo di una lezione (lista, dettagli, player, prossima lezione):
-   nei moduli «LESSON 05 · 15 MIN»; in Mind l'esercizio fisso, quello della settimana, l'extra. */
+   nei moduli «LESSON 05 · 15 MIN»; in Core l'esercizio fisso, quello della settimana, l'extra. */
 export function lessonMeta(module: Module, lesson: Lesson) {
   const minutes = `${lesson.minutes} MIN`
   if (!module.maintenance) return `LESSON ${lesson.number} · ${minutes}`

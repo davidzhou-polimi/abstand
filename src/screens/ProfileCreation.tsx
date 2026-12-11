@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { ConsentCheckbox } from '../components/ConsentCheckbox'
 import { FormInput } from '../components/FormInput'
-import frame from './Screen.module.css'
 import styles from './ProfileCreation.module.css'
 
-/* Figma: «Profile creation» (281:4446). I campi partono vuoti e i consensi non
+/* Figma: «Profile creation · H Griglia alleggerita» (1101:10902). I campi partono vuoti e i consensi non
    selezionati: i valori del mock (Mario Rossi) erano solo esempi. Il consenso «I accept
    that reduced empathy…» del frame non c'è, per scelta di David. */
 export function ProfileCreation() {
@@ -24,8 +24,10 @@ export function ProfileCreation() {
   }
 
   return (
-    <form className={frame.screen} onSubmit={handleSubmit}>
-      <h1 className={`${styles.title} t-heading-h4`}>Complete your profile</h1>
+    <div className={styles.page}>
+    <AppHeader label="Your profile" />
+    <form className={styles.screen} onSubmit={handleSubmit}>
+      <h1 className={`${styles.title} t-heading-h2`}>Complete your profile</h1>
       <div className={styles.fields}>
         <FormInput label="First name" name="first-name" autoComplete="given-name" value={firstName} onChange={setFirstName} />
         <FormInput label="Last name" name="last-name" autoComplete="family-name" value={lastName} onChange={setLastName} />
@@ -46,5 +48,6 @@ export function ProfileCreation() {
         <Button type="submit">Confirm details</Button>
       </div>
     </form>
+    </div>
   )
 }

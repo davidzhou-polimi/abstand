@@ -1,0 +1,19 @@
+.grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grid svg {
+  display: block;
+}
+
+.line {
+  fill: none;
+  stroke: var(--grid-line);
+}
+
+.dot {
+  fill: var(--grid-dot);
+}

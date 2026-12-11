@@ -1,211 +1,205 @@
-/* La pagina scorre tutta: in Figma l'elenco è lungo quanto i suoi video (frame alto 2010). */
 .page {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background: var(--color-background-canvas);
   color: var(--color-text-primary);
 }
 
-/* «Intestazione · Mese 1» senza l'etichetta, che sta nella barra: margine in alto comune
-   (base.css); fra il separatore e la prima settimana restano i 15 px di Figma. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-24);
+}
+
+/* Intestazione: titolo Heading/H1 con il «Campione visivo» 88,5 × 88,5 a destra, descrizione
+   Body/Default, riepilogo Caption e linea da 1 px brand/neutral/500. */
 .header {
-  margin: var(--page-top) var(--page-side) 15px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-bottom: var(--space-12);
 }
 
-.description {
-  margin-top: 8px;
-  color: var(--color-text-secondary);
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
 }
 
-/* Le due righe di Figma: sotto i 402 px ognuna va a capo per conto suo. */
-.description > span {
-  display: block;
+.sample {
+  flex-shrink: 0;
+  width: 88.5px;
+  height: 88.5px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
 }
 
 .summary {
-  margin-top: 16px;
+  padding-top: var(--space-8);
 }
 
 .separator {
   height: 1px;
-  margin: 20px 0 0;
+  margin: var(--space-12) 0 0;
   border: 0;
-  background: var(--color-border-strong);
+  background: var(--brand-neutral-500);
 }
 
 .collection {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  padding: 0 var(--page-side) var(--page-bottom);
 }
 
 .week {
-  display: contents;
-}
-
-.weekTitle {
-  height: 36px;
-  padding-top: 12px;
-}
-
-/* Riga alta 116: copertina 100 e 16 fino al divisore. Il testo segue la copertina a 16 px;
-   se il titolo va su tre righe (schermi stretti) la riga si allunga invece di sovrapporsi. */
-.row {
-  position: relative;
   display: flex;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-16);
-  min-height: 116px;
-  padding-bottom: var(--space-16);
-  background: var(--color-background-surface);
+  height: 36px;
+  padding-top: var(--space-12);
+  color: var(--color-text-secondary);
 }
 
-/* Copertine: lezione brand/rosso/400, esercizio brand/rosso/600 (numero chiaro). */
-.cover {
-  position: relative;
-  flex-shrink: 0;
-  width: 112px;
-  height: 100px;
-  overflow: clip;
-  border-radius: var(--radius-md);
-}
-
-.lesson {
-  background: var(--brand-rosso-400);
+.current {
   color: var(--color-text-primary);
 }
 
-.exercise {
-  background: var(--brand-rosso-600);
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* «Allenamento / Riga lezione»: fondo color/background/surface, filo 0,5 px
+   color/border/default, raggio radius/sm; copertina 89 × 120 e testo. */
+.row {
+  display: flex;
+  padding: var(--hairline);
+  background: var(--color-background-surface);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-border-default);
+  color: var(--color-text-primary);
+}
+
+.rowLocked {
+  color: var(--color-text-secondary);
+}
+
+.cover {
+  position: relative;
+  flex-shrink: 0;
+  width: 89px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.coverImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverLocked {
+  background: var(--brand-neutral-200);
+}
+
+/* Lezione fatta: velo color/background/surface al 65% e spunta da 20 a 6 px dall'angolo. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background-surface);
+  opacity: 0.65;
+}
+
+.check {
+  position: absolute;
+  right: calc(var(--space-4) + var(--space-2));
+  bottom: calc(var(--space-4) + var(--space-2));
+  color: var(--color-text-primary);
+}
+
+/* «Indice lezione»: fondo color/background/inverse, padding 4 e 6, Heading/H5. */
+.badge {
+  position: absolute;
+  left: var(--space-8);
+  top: var(--space-8);
+  padding: var(--space-4) calc(var(--space-4) + var(--space-2));
+  background: var(--color-background-inverse);
   color: var(--color-text-inverse);
 }
 
-/* Non ancora disponibile (350:288): lezione brand/neutro/400, esercizio brand/neutro/600. */
-.lesson.locked {
-  background: var(--brand-neutro-400);
-}
-
-.exercise.locked {
-  background: var(--brand-neutro-600);
-}
-
-/* Simbolo di Absolute al centro della copertina, al posto del numero (Mind). */
-.coverSymbol {
+.lock {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  color: var(--color-text-primary);
 }
 
-.coverNumber {
-  position: absolute;
-  left: 10px;
-  top: 6px;
-}
-
-/* Lezione fatta: velo bianco al 65% e spunta in basso a destra. */
-.doneVeil {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-md);
-  background: rgb(255 255 255 / 0.65);
-}
-
-.doneIcon {
-  position: absolute;
-  left: 85.73px;
-  top: 73.41px;
-}
-
-/* Come in Figma: meta a 2, titolo a 26, invito a 82 (in fondo alla copertina). */
 .text {
   display: flex;
   flex: 1 0 0;
   flex-direction: column;
+  justify-content: space-between;
   min-width: 1px;
-  min-height: 100px;
-  padding-top: 2px;
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
+}
+
+.metaTitle {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-4) + var(--space-2));
 }
 
 .meta {
   white-space: pre-wrap;
-  color: var(--color-text-secondary);
 }
 
-.videoTitle {
-  margin-top: 6px;
-}
-
-.cta {
-  margin-top: auto;
-  padding-top: 4px;
-  white-space: pre-wrap;
-  color: var(--color-text-secondary);
-}
-
-/* «Divisore»: color/border/default; il «Separatore» sotto l'intestazione è color/border/strong. */
-.divider {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--color-border-default);
-}
-
-/* Mind: status verificato al centro, sullo sfondo del GOAL del programma
-   (da brand/blu/200 a brand/blu). */
+/* Core: «Status verificato al centro», bordo 1 px color/border/strong, padding 16, spazio 8. */
 .status {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  margin-top: var(--space-12);
+  margin-top: var(--space-16);
   padding: var(--space-16);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(to bottom, var(--brand-blu-200), var(--brand-blu));
-  color: var(--color-text-inverse);
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
 }
 
 .statusNext {
-  margin-top: var(--space-4);
+  padding-top: var(--space-4);
 }
 
+/* Barra verso il prossimo test: 4 px color/background/surface, raggio radius/full.
+   In Figma c'è ma non si vede (stesso colore della scheda): la si tiene per lo spazio. */
 .statusTrack {
-  display: block;
   height: 4px;
   border-radius: var(--radius-full);
-  background: rgb(253 251 247 / 0.35);
+  background: var(--color-background-surface);
 }
 
-.statusTrack > span {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--color-text-inverse);
-}
-
-.split {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-16);
-}
-
-.secondary {
-  color: var(--color-text-secondary);
-}
-
-/* Extra facoltativi: righe più basse delle lezioni, copertina neutra con il play. */
+/* Extra: riga alta 72, copertina 72 × 56 brand/neutral/200 con il play da 20,
+   linea 1 px brand/neutral/300 sotto. */
 .extra {
   display: flex;
   align-items: center;
   gap: var(--space-12);
   min-height: 72px;
-  box-shadow: inset 0 -1px 0 var(--color-border-default);
-  color: var(--color-text-primary);
-}
-
-.extra:last-child {
-  box-shadow: none;
+  padding-block: var(--space-8);
+  box-shadow: inset 0 -1px 0 var(--brand-neutral-300);
 }
 
 .extraCover {
@@ -215,22 +209,26 @@
   justify-content: center;
   width: 72px;
   height: 56px;
+  background: var(--brand-neutral-200);
   border-radius: var(--radius-sm);
-  background: var(--brand-neutro-200);
 }
 
 .extraText {
   display: flex;
-  flex: 1 0 0;
   flex-direction: column;
-  gap: 2px;
   min-width: 1px;
 }
 
+.extraMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: pre-wrap;
+}
+
 .tag {
-  margin-left: var(--space-8);
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  background: var(--color-text-primary);
+  padding: var(--space-2) calc(var(--space-4) + var(--space-2));
+  background: var(--color-background-inverse);
+  border-radius: var(--radius-sm);
   color: var(--color-text-inverse);
 }

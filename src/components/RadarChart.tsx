@@ -1,7 +1,7 @@
 import { AREA_NAME, RADAR_ORDER, areaScore, type AreaResult, type Emotion } from '../data/report'
 import styles from './RadarChart.module.css'
 
-/* Figma: «Radar chart · normalized 0–1» (220:552), 320 × 226.
+/* Figma: radar della riga H del referto (1101:10801), 320 × 226.
    Centro (161, 113), raggio 76; griglia a 0,25 / 0,5 / 0,75 / 1. */
 const W = 320
 const H = 226
@@ -56,16 +56,16 @@ export function RadarChart({ areas }: Props) {
             <text x={l.x} y={l.y + 6} className={`${styles.name} t-label-small`}>
               {AREA_NAME[e]}
             </text>
-            <text x={l.x} y={l.y + 22} className={`${styles.value} t-mono-small`}>
+            <text x={l.x} y={l.y + 22} className={`${styles.value} t-label-small`}>
               {areaScore(areas[e]).toFixed(2)}
             </text>
           </g>
         )
       })}
-      <text x={174} y={42} className={`${styles.value} t-mono-axis`}>
+      <text x={174} y={42} className={`${styles.value} t-micro`}>
         1
       </text>
-      <text x={165} y={117} className={`${styles.value} t-mono-axis`}>
+      <text x={165} y={117} className={`${styles.value} t-micro`}>
         0
       </text>
     </svg>
