@@ -49,7 +49,7 @@ export function LessonComplete() {
       <TopBar
         left={null}
         label={`MONTH ${CURRENT_MONTH} / WEEK ${week}`}
-        right={{ close: '/training', label: 'Close and back to your journey' }}
+        right={{ close: '/training', label: 'Close and back to your training' }}
       />
 
       <section className={styles.confirmation}>
@@ -122,7 +122,7 @@ export function LessonComplete() {
           </Button>
         )}
         <OutlineButton to="/training">
-          Back to your journey
+          Back to your training
         </OutlineButton>
       </div>
     </main>

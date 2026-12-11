@@ -1,7 +1,9 @@
 /* Profili emotivi. Il numero è quello di cabina/muting.py (PROFILE_NAME):
    1 non influenzato, 2 solo la pelle, 3 solo il volto, 4 pelle e volto.
    Testi dai frame «Test result — … · H Griglia alleggerita» della pagina «Web app · v2.0»;
-   il simbolo (anelli aperti o chiusi) è in components/ProfileRings. */
+   il simbolo (anelli aperti o chiusi) è in components/ProfileRings.
+   Testi riscritti l'11 dic con le regole «How we write» del Brand book: descrizione = la scena
+   (volto e corpo), chiusura = quale confine tiene e quale modulo lo allena, in forma parallela. */
 
 export type ProfileId = 1 | 2 | 3 | 4
 
@@ -17,28 +19,28 @@ export const PROFILES: Record<ProfileId, Profile> = {
   1: {
     name: 'Absolute',
     description:
-      'Your body is calm and your expression is quiet. Inner activation and outward emotion are both low: you’ve reached Absolute. Now the focus is on maintaining this low-interference state.',
-    closing: ['Keep the interference low.', 'Maintain the calm you’ve reached.'],
+      'Your face keeps its own expression and your body its own rhythm. The emotions around you reach you, and stop there.',
+    closing: ['Both boundaries hold.', 'Core keeps them steady.'],
   },
   /* Figma 1101:10627 */
   2: {
     name: 'Disguised',
     description:
-      'You seem unshakable on the outside, but inside your mind is racing. You’ve mastered your expressions, but your body doesn’t lie: heightened inner arousal reveals a constant effort to stay in control.',
-    closing: ['It’s time to align what you show', 'with what you truly feel.'],
+      'Your face stays calm, but your body tells another story. The emotions around you never show, yet your skin and heartbeat take them on.',
+    closing: ['Your face holds, your body gives way.', 'Inner trains your body to hold.'],
   },
   /* Figma 1101:10685 */
   3: {
     name: 'Dramatic',
     description:
-      'Your face tells an intense story, while your body stays quiet. Strong outward expression meets low inner activation: the emotion you show is greater than the disturbance you feel inside.',
-    closing: ['Look beyond the expression.', 'Reconnect with what you feel inside.'],
+      'Your face tells an intense story while your body stays calm. The emotions around you show on your face more than you feel them.',
+    closing: ['Your body holds, your face gives way.', 'Outer trains your face to hold.'],
   },
   /* Figma 1101:10569 */
   4: {
     name: 'Exposed',
     description:
-      'Your body and your face tell the same story. High inner activation meets strong outward expression: what you feel is visible. You are exposed inside and out, at your most vulnerable.',
-    closing: ['Make space for what you feel.', 'Start by reducing the interference.'],
+      'Your face and your body tell the same story. The emotions around you show on your face and run through your body.',
+    closing: ['Both boundaries give way.', 'Outer and Inner train them to hold.'],
   },
 }
