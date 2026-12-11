@@ -4,8 +4,9 @@
    Inner (l'anello interno, il corpo: quello che senti) e Core (il punto, il mantenimento).
    Lezioni riscritte l'11 dic 2026 sul modello di risonanza del Brand book (Philosophy e
    Lexicon): Outer allena il confine espressivo (il volto che copia i volti), Inner quello
-   fisiologico (battito e pelle che si accordano con chi è vicino), Core li tiene saldi e,
-   una volta che reggono, tiene a distanza anche le proprie emozioni. Parole del Lexicon:
+   fisiologico (battito e pelle che si accordano con chi è vicino), Core li tiene saldi.
+   (11 dic pomeriggio, David: le proprie emozioni restano un accenno vago; i testi parlano di
+   quelle che arrivano da fuori.) Parole del Lexicon:
    interference (mai al plurale), boundary, resonance, steady (mai «still»).
    Rivisti l'11 dic con le nove regole «How we write» del Brand book (cap. 08): settimane in
    forma parallela (Spot, Find, Hold, Choose), il modello spiegato solo nella prima lezione di
@@ -130,8 +131,8 @@ export const MODULES: Record<ModuleId, Module> = {
   core: {
     id: 'core',
     title: 'Core',
-    promise: 'Hold every emotion at a distance, yours included',
-    description: ['Hold every emotion at a distance,', 'yours included.'],
+    promise: 'Keep your calm whatever others feel',
+    description: ['Keep your calm', 'whatever others feel.'],
     maintenance: true,
     weeks: weeks([
       ["CHECK YOUR STATE", [
@@ -144,15 +145,15 @@ export const MODULES: Record<ModuleId, Module> = {
         ["lesson", "Interference everywhere", "Other people’s emotions reach you all day, near and far. Learn to notice which ones reach you most, and to keep both boundaries in place.", "Stay steady wherever emotions run high.", "Spend ten minutes on your feed today. Note which posts tried to move you."],
         ["exercise", "Close the door", "A guided visualisation: you close a door between yourself and the emotions around you. Use it whenever the outside gets too loud.", "Shut out interference on demand.", "Use it once a day, in the place where you feel most exposed."],
       ]],
-      ["DISTANCE YOUR OWN EMOTIONS", [
-        ["lesson", "Your own weather", "Other people’s emotions are the first interference. Your own are the next. Now that your boundaries hold, you can turn to the emotions that start in you. They interfere the same way: some are echoes of people you met hours ago, some are old habits. Learn to name them and keep them at a distance.", "Hold your own passing emotions at a distance.", "Today, when a strong feeling rises, name it and set it at a distance before you act. Write down what changed."],
-        ["lesson", "Feelings are not instructions", "Anger asks you to answer, worry asks you to check. You can hear the request without following it. Learn to keep a short distance between what you feel and what you do.", "Separate what you feel from what you do.", "The next time an emotion pushes you to act, wait ten minutes. Note what the urge has become."],
+      ["CLEAR WHAT LINGERS", [
+        ["lesson", "What stays on you", "Interference does not always leave when the person does. A tense meeting can follow you home, a friend’s worry can last into the evening. Learn to notice what you are still carrying, and to set it down.", "Set down the emotions others left on you.", "Tonight, name one feeling you brought home from someone else. Write down where you picked it up."],
+        ["lesson", "Feelings are not instructions", "Someone else’s anger asks you to answer, their worry asks you to check. You can hear the request without following it. Learn to keep a short distance between what you feel and what you do.", "Separate what you feel from what you do.", "The next time an emotion pushes you to act, wait ten minutes. Note what the urge has become."],
         ["exercise", "Stress test", "Intense scenes and sounds in sequence. You check both boundaries before, during and after, and see how steady you really are.", "Test how well both boundaries hold.", "Repeat the test at the end of the month and compare."],
       ]],
       ["PLAN THE MONTHS AHEAD", [
         ["lesson", "Calm is not a mood", "A mood comes and goes; steadiness is kept by training. Plan the routines that keep you Absolute through the months ahead.", "Plan how to keep your state.", "Mark the dates of your next three checks in your calendar."],
         ["lesson", "Back to the centre", "Every three months, Retention brings you back to the centre for a new Resonance Assessment. Your body shows what words cannot. Learn what the assessment measures and how to read your new result.", "Prepare for your next assessment.", "Book your next visit. Write down one situation that tested you since the last one."],
-        ["exercise", "Your maintenance ritual", "Scan, breath, neutral face and a moment to set your own emotions at a distance: one routine to repeat every week.", "Keep both boundaries steady with a weekly routine.", "Repeat it once a week until your next assessment."],
+        ["exercise", "Your maintenance ritual", "Scan, breath, neutral face and a moment to set down what the week left on you: one routine to repeat every week.", "Keep both boundaries steady with a weekly routine.", "Repeat it once a week until your next assessment."],
       ]],
     ]),
   },
