@@ -38,7 +38,7 @@
 }
 
 .button:hover .icon {
-  transform: translateX(4px);
+  transform: translateX(var(--space-4));
 }
 
 .button:active .icon {

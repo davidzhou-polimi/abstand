@@ -29,7 +29,7 @@
   }
 
   .invite h2 {
-    font-size: 40px;
-    line-height: 48px;
+    font-size: var(--type-heading-h2-size);
+    line-height: var(--type-heading-h2-line);
   }
 }

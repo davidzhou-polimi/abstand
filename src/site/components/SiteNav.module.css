@@ -94,7 +94,7 @@
   }
 
   .actions :global(.t-label-large) {
-    font-size: 14px;
+    font-size: var(--type-label-default-size);
   }
 }
 

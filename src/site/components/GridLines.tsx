@@ -1,6 +1,9 @@
 import { useCallback, useLayoutEffect, useState, type RefObject } from 'react'
 import type { GridMetrics } from './grid'
 import styles from './GridLines.module.css'
+import { tokenPx } from '../styles/tokens'
+
+const DOT_RADIUS = tokenPx('--radius-xs')
 
 /* Componente Figma «Sito / Griglia», versione «staccata»: le linee si interrompono dietro i testi.
    Ogni elemento con data-knockout dentro la sezione apre un varco nelle linee e nasconde i pallini
@@ -113,7 +116,7 @@ export function GridLines({ metrics, containerRef }: Props) {
       {xs.flatMap((x) =>
         ys.map((y) =>
           inside(x + lw / 2, y + lw / 2) ? null : (
-            <rect key={`${x}-${y}`} x={x - off} y={y - off} width={dot} height={dot} rx={1.6} className={styles.dot} />
+            <rect key={`${x}-${y}`} x={x - off} y={y - off} width={dot} height={dot} rx={DOT_RADIUS} className={styles.dot} />
           ),
         ),
       )}

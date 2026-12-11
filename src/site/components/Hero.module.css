@@ -91,7 +91,7 @@
   }
 
   .promise h1 {
-    font-size: clamp(56px, 12vw, 128px);
+    font-size: clamp(var(--type-heading-h1-size), 12vw, var(--type-display-size));
     line-height: 1;
   }
 

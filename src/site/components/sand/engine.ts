@@ -6,6 +6,8 @@
    Il nucleo è sempre quello confermato, fermo anche sotto il mouse: pallino pieno, un cerchio sfumato,
    sabbia sparsa (David, 10 dic: il nucleo che si piegava in lobi non era fedele). */
 
+import { token, tokenRgb } from '../../styles/tokens'
+
 export type SandTone = 'light' | 'dark'
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
@@ -16,9 +18,14 @@ const makeCanvas = (S: number): AnyCanvas => {
   return c
 }
 
+// Colori dai token: fondo e sabbia come le sezioni chiare e scure del sito.
+const theme = (bg: string, ink: string) => {
+  const [r, g, b] = tokenRgb(ink)
+  return { bg: token(bg), ink: [r, g, b] as readonly number[], u32: (b << 16) | (g << 8) | r }
+}
 const THEMES = {
-  dark: { bg: '#171615', ink: [253, 253, 253] as readonly number[], u32: 0x00fdfdfd },
-  light: { bg: '#FDFDFD', ink: [23, 22, 21] as readonly number[], u32: 0x00151617 },
+  dark: theme('--color-background-inverse', '--color-text-inverse'),
+  light: theme('--color-background-canvas', '--color-text-primary'),
 }
 
 const NP = 22000
