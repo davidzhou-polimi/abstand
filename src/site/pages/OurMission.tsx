@@ -13,11 +13,11 @@ Immagine: [segno: pallino = you · anello esterno = face · anello interno = bod
 Link: Read our mission`}</Sketch>
       <Sketch id="values" name="Our values">{`How we work.
 
-Objectivity – Every programme starts from what your body shows us, not from what you manage to put into words. This way everyone receives exactly what they need: nothing more, nothing less.
+Objectivity – Every programme starts from what your face and body show us, not from what you manage to put into words.
 
-Individuality – You are one person, not a reflection of the people around you. Everything we do protects the line where others end and you begin.
+Individuality – You are one person, not a reflection of the people around you. We protect the line where others end and you begin.
 
-Clarity – We help you tell your own feelings apart from everyone else’s. Clarity is where wellbeing begins.`}</Sketch>
+Clarity – We help you tell your own feelings apart from everyone else’s. That is where steadiness begins.`}</Sketch>
     </main>
   )
 }

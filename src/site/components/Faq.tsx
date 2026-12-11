@@ -5,7 +5,7 @@ import styles from './Faq.module.css'
 const questions = [
   {
     q: 'How long does the assessment take?',
-    a: 'About 5 minutes in the booth, at our centre in Zürich. Your report is ready as soon as you step out.',
+    a: 'About 5 minutes in the booth, at our centre in Zürich. Your readout is ready as soon as you step out.',
   },
   {
     q: 'Do I have to talk about how I feel?',

@@ -14,7 +14,7 @@ export function Closing() {
       <GridLines metrics={metrics} containerRef={ref} />
       <div className={styles.invite} data-knockout="box">
         <h2 className="t-heading-h1">Own your mind.</h2>
-        <p className={`t-body-default ${styles.secondary}`}>Lorem ipsum</p>
+        <p className={`t-body-default ${styles.secondary}`}>5 minutes in the booth. Your profile as you step out.</p>
         <SiteButton to="/book">Book your assessment</SiteButton>
       </div>
     </section>

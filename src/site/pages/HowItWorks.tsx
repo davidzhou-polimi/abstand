@@ -7,26 +7,26 @@ export function HowItWorks() {
     <main>
       <Sketch name="How it works">{`One assessment. A programme built on it.
 
-01 Assessment – In the booth you watch a sequence of short films. A camera reads your face, a sensor reads your skin. About 5 minutes.
+01 Assessment – 5 minutes in the booth. We measure how other people’s emotions reach you, without asking you to put them into words.
 
-02 Report – Scan the code as you step out. Your report shows where you resonate, where you hold, and your profile.
+02 Readout – Scan the code as you step out. You see your profile and what it means for you.
 
-03 Programme – Guided video lessons and exercises, 15 minutes a day, built on what your report shows.
+03 Programme – Guided lessons and exercises, 15 minutes a day, built on your readout.
 
-04 Back every 3 months – A new assessment measures what has changed and sets the next stage of your programme.`}</Sketch>
+04 Retention – Every three months, a new assessment shows what your programme has changed and sets its next stage.`}</Sketch>
       <Sketch id="what-we-measure" name="What we measure">{`Two boundaries. Four profiles.
 
-Each boundary holds or gives way, so every person reads as one of four profiles. Your report tells you which one is yours.
+Each boundary holds or gives way, so every person reads as one of four profiles. Your readout tells you which one is yours.
 
 Immagine: [i quattro segni dei profili]
 
-Absolute – Face and body both hold. What you feel is entirely your own.
+Absolute – Your face and your body both hold. What you feel is entirely your own.
 
-Disguised – Your face already belongs to you. Your body still belongs to everyone else.
+Disguised – Your face holds. Your body still takes on what others feel.
 
-Dramatic – Your body keeps its own rhythm. Your face still mirrors the people around you.
+Dramatic – Your body holds. Your face still mirrors the people around you.
 
-Exposed – Both boundaries give way. Other people’s emotions move through you freely.
+Exposed – Neither holds. Other people’s emotions move through you freely.
 
 Link: About the assessment`}</Sketch>
       <Faq />
