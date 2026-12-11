@@ -23,12 +23,12 @@ export function TestReport() {
 
   return (
     <div className={styles.page}>
-      <AppHeader label="Test report" />
+      <AppHeader label="Readout" />
       <main className={styles.screen}>
       <div className={styles.content}>
         <header className={styles.header}>
-          <h1 className="t-heading-h3">Your test results</h1>
-          <p className="t-label-small">REPORT #{report.number}</p>
+          <h1 className="t-heading-h3">Your Readout</h1>
+          <p className="t-label-small">READOUT #{report.number}</p>
         </header>
 
         <section className={styles.highlight}>
@@ -57,7 +57,7 @@ export function TestReport() {
             </p>
           </div>
           <RadarChart areas={report.areas} />
-          <p className="t-body-small">DPERR scores · 0 = low, 1 = high reactivity</p>
+          <p className="t-body-small">Score by area · 0 = low, 1 = high resonance</p>
         </section>
 
         <section className={styles.card}>
@@ -79,7 +79,7 @@ export function TestReport() {
             peak={[m.peakAt, m.peak]}
           />
           <TimeChart
-            title="FACIAL ACTIVITY · NORMALIZED 0–1"
+            title="FACIAL ACTIVITY · NORMALISED 0–1"
             tone="face"
             points={seg.face}
             seconds={seg.seconds}

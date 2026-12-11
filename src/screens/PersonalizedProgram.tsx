@@ -35,7 +35,7 @@ export function PersonalizedProgram() {
       label: `FROM MONTH ${months.length + 1}`,
       title: core.title,
       promise: core.promise,
-      stats: [moduleSummary(core), 'Back to the center every 3 months'],
+      stats: [moduleSummary(core), 'New assessment every 3 months'],
       locked: !start,
     })
   }
@@ -46,13 +46,13 @@ export function PersonalizedProgram() {
 
   return (
     <div className={styles.page}>
-      <AppHeader label="Your program" />
+      <AppHeader label="Your programme" />
       <main className={styles.screen}>
         <div className={styles.content}>
           <h1 className={`${styles.title} t-heading-h3`}>
-            Here is your fully
+            Your personalised
             <br />
-            personalized program
+            programme
           </h1>
           {/* Video introduttivo dimostrativo: 00:34 su 02:30, come nel mock. */}
           <DemoPlayer label="Intro video" elapsed={34} total={150} rounded />
@@ -87,11 +87,11 @@ export function PersonalizedProgram() {
           </ol>
         </div>
         <p className={`${styles.closing} t-label-default`}>
-          Tailored to your profile
+          Built on your Readout.
           <br />
-          and the people who matter to you.
+          Reviewed at every Retention.
         </p>
-        <Button to="/program/active">Accept your program</Button>
+        <Button to="/program/active">Accept your programme</Button>
       </main>
     </div>
   )

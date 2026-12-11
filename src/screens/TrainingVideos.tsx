@@ -102,10 +102,10 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
   return (
     <>
       <section className={styles.status}>
-        <p className="t-label-small">YOUR STATUS · VERIFIED AT THE CENTER</p>
+        <p className="t-label-small">YOUR STATUS · VERIFIED AT THE CENTRE</p>
         <p className="t-heading-h3">Absolute</p>
-        <p className="t-body-small">Last test today.</p>
-        <p className={`${styles.statusNext} t-label-small`}>NEXT TEST IN 12 WEEKS</p>
+        <p className="t-body-small">Last assessment today.</p>
+        <p className={`${styles.statusNext} t-label-small`}>NEXT ASSESSMENT IN 12 WEEKS</p>
         <span className={styles.statusTrack} aria-hidden="true" />
       </section>
       <section className={styles.week}>

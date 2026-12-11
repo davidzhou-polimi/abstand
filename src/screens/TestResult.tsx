@@ -39,7 +39,7 @@ export function TestResult() {
             <br />
             {profile.closing[1]}
           </p>
-          <Button to="/report">View your results</Button>
+          <Button to="/report">View your Readout</Button>
         </div>
       </main>
     </div>
