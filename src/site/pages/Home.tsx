@@ -11,7 +11,7 @@ export function Home({ heroTone = 'dark' }: { heroTone?: 'light' | 'dark' }) {
       <Hero tone={heroTone} />
       <Sketch id="vision" name="Our vision">{`A world where what you feel is your own.
 
-Short text: a colleague’s tension, a partner’s worry, a friend’s fear reach us before we choose them. We are building a world where they stop at your boundaries, and every feeling you carry is one you chose.
+Short text: a colleague’s tension, a partner’s worry, a friend’s fear reach us before we choose them. We are building a world where they stop at your boundaries.
 
 Scroll: three scenes from one day change as you scroll – breakfast with a partner who slept badly, a difficult meeting, dinner with family. In each one the person stays steady.
 

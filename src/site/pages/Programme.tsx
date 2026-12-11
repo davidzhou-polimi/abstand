@@ -12,7 +12,7 @@ Outer (Dramatic, Exposed) – For the expressive boundary. Your face learns to s
 
 Inner (Disguised, Exposed) – For the physiological boundary. Your body learns to keep its own rhythm, however close others come.
 
-Core (every profile) – For both boundaries. They stay steady, and your own emotions stay at a distance too. Core does not end.
+Core (every profile) – For both boundaries. It keeps them steady. Core does not end.
 
 Link: Explore the programme`}</Sketch>
     </main>
