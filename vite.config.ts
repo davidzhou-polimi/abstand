@@ -1,40 +1,81 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/* GitHub Pages non conosce i percorsi dell'app (/profile, /training…): risponde
-   con 404.html. Una copia di index.html con quel nome apre comunque l'app. */
-function spaFallback(): Plugin {
+/* Cartella del sito: «/» in locale, «/abstand/» su GitHub Pages (BASE_PATH nel workflow). */
+const base = process.env.BASE_PATH ?? '/'
+
+/* Pagine del sito desktop, come i percorsi di src/site/SiteApp.tsx. */
+const sitePages = ['how-it-works', 'programme', 'research', 'our-mission', 'about-us']
+
+/* Primo pezzo dei percorsi della web app (src/App.tsx), che prima stavano nella radice. */
+const oldAppPaths = ['report', 'profile', 'program', 'training']
+
+/* Indirizzi:
+   – «/» è il sito desktop (index.html → src/site/), con le pagine in «/how-it-works/» ecc.;
+   – «/app/» è la web app (app/index.html → src/), dove arriva il QR della cabina.
+   GitHub Pages non conosce i percorsi delle due app e risponde con 404.html. */
+function pagesFallback(): Plugin {
+  /* 404.html: dentro /app/ apre la web app (/app/profile, /app/training/video/3…);
+     altrove manda al posto giusto gli indirizzi vecchi (/sito/…, /profile…) e il resto alla home. */
+  const redirect = `<script>
+      (function () {
+        var b = '${base}', p = location.pathname
+        if (p.indexOf(b) !== 0) return
+        var r = p.slice(b.length)
+        if (r === 'app' || r.indexOf('app/') === 0) return
+        var to = b
+        var sito = r.match(/^sito(?:\\/(.*))?$/)
+        if (sito) to = b + (sito[1] || '')
+        else if (/^(${oldAppPaths.join('|')})(\\/|$)/.test(r)) to = b + 'app/' + r
+        location.replace(to + location.search + location.hash)
+      })()
+    </script>`
   return {
-    name: 'spa-fallback',
+    name: 'pages-fallback',
     apply: 'build',
     closeBundle() {
       const dist = resolve(__dirname, 'dist')
-      copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'))
-      /* Il sito desktop (sito/index.html) ha percorsi suoi: ogni pagina riceve una copia
-         della sua index.html, così si apre anche ricaricando o da un link diretto. */
+      const app = readFileSync(resolve(dist, 'app/index.html'), 'utf8')
+      writeFileSync(resolve(dist, '404.html'), app.replace('<head>', `<head>\n    ${redirect}`))
+      /* Ogni pagina del sito riceve una copia della sua index.html, così si apre anche
+         ricaricando o da un link diretto. */
       for (const page of sitePages) {
-        mkdirSync(resolve(dist, 'sito', page), { recursive: true })
-        copyFileSync(resolve(dist, 'sito/index.html'), resolve(dist, 'sito', page, 'index.html'))
+        mkdirSync(resolve(dist, page), { recursive: true })
+        copyFileSync(resolve(dist, 'index.html'), resolve(dist, page, 'index.html'))
       }
     },
   }
 }
 
-/* Pagine del sito desktop, come i percorsi di src/site/SiteApp.tsx. */
-const sitePages = ['how-it-works', 'programme', 'research', 'our-mission', 'about-us']
+/* In locale (npm run dev) i percorsi interni della web app (/app/profile…) aprono app/index.html. */
+function devAppFallback(): Plugin {
+  return {
+    name: 'dev-app-fallback',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = req.url ?? ''
+        const path = url.split('?')[0]
+        if (path.startsWith(`${base}app/`) && !path.includes('.') && path !== `${base}app/`) {
+          req.url = `${base}app/index.html`
+        }
+        next()
+      })
+    },
+  }
+}
 
 export default defineConfig({
-  /* Cartella del sito: «/» in locale, «/abstand/» su GitHub Pages (BASE_PATH nel workflow). */
-  base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), spaFallback()],
-  /* Due pagine: la web app (index.html) e il sito desktop (sito/index.html). */
+  base,
+  plugins: [react(), pagesFallback(), devAppFallback()],
+  /* Due pagine: il sito desktop (index.html) e la web app (app/index.html). */
   build: {
     rollupOptions: {
       input: {
-        app: resolve(__dirname, 'index.html'),
-        sito: resolve(__dirname, 'sito/index.html'),
+        sito: resolve(__dirname, 'index.html'),
+        app: resolve(__dirname, 'app/index.html'),
       },
     },
   },

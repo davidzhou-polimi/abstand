@@ -2,14 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fdfbf7" />
-    <title>Abstand</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfdfd" />
+    <title>Abstand – Own your mind</title>
+    <script>
+      /* Il QR della cabina porta i dati dopo il «#d=»: se arriva qui con l'indirizzo vecchio
+         (senza «app/»), passa alla web app senza perdere i dati. */
+      if (/[#&]d=/.test(location.hash)) location.replace('%BASE_URL%app/' + location.hash)
+    </script>
     <link rel="preload" href="/fonts/Marund-3002Corner.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/Marund-5002Corner.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/MarundMono-3002Corner.otf" as="font" type="font/otf" crossorigin />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/site/main.tsx"></script>
   </body>
 </html>

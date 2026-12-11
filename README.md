@@ -1,6 +1,6 @@
 # Abstand
 
-Webapp mobile di Abstand, centro di sviluppo cognitivo fittizio (Laboratorio di Sintesi Finale, Antidisciplinary Lab, Politecnico di Milano). Dopo il test in cabina l'utente ritira il referto dal telefono con un QR e riceve il programma di 3 mesi per diventare «Absolute».
+Sito desktop e webapp mobile di Abstand, centro di sviluppo cognitivo fittizio (Laboratorio di Sintesi Finale, Antidisciplinary Lab, Politecnico di Milano). Dopo il test in cabina l'utente ritira il referto dal telefono con un QR e riceve il programma di 3 mesi per diventare «Absolute».
 
 Design: file Figma «Sito», pagina «Area personale».
 
@@ -10,13 +10,18 @@ Vite, React, TypeScript, React Router; CSS Modules con le variabili e gli stili 
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # sito: http://localhost:5173/ · webapp: http://localhost:5173/app/
 npm run build    # cartella dist/
 ```
 
 ## Pubblicazione
 
-Il sito è su https://davidzhou-polimi.github.io/abstand/. A ogni push su `main` il workflow `.github/workflows/deploy.yml` lo compila con il percorso `/abstand/` e lo pubblica su GitHub Pages.
+A ogni push su `main` il workflow `.github/workflows/deploy.yml` compila tutto con il percorso `/abstand/` e lo pubblica su GitHub Pages:
+
+- https://davidzhou-polimi.github.io/abstand/ – sito desktop (`index.html` → `src/site/`), con le pagine in `/how-it-works/`, `/programme/`, `/research/`, `/our-mission/`, `/about-us/`;
+- https://davidzhou-polimi.github.io/abstand/app/ – webapp (`app/index.html` → `src/`), dove arriva il QR della cabina (`docs/QR.md`).
+
+Gli indirizzi vecchi portano ancora al posto giusto: `/sito/…` alle pagine del sito, `/profile`, `/training`… alla webapp in `/app/`, e il QR senza `app/` (`/abstand/#d=…`) alla webapp con i dati. In locale (`npm run dev`) il sito è su http://localhost:5173/ e la webapp su http://localhost:5173/app/.
 
 ## Dove sta cosa
 
@@ -30,7 +35,7 @@ Il sito è su https://davidzhou-polimi.github.io/abstand/. A ogni push su `main`
 
 ## Schermate
 
-| Percorso | Frame Figma |
+| Percorso (dentro `/app/`) | Frame Figma |
 | --- | --- |
 | `/` | Test result 1 (213:532) |
 | `/report` | Test result 2 (213:568) |

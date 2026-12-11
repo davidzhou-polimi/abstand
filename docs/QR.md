@@ -3,10 +3,12 @@
 Il QR che la dashboard mostra a fine sessione («OPEN QR») apre la webapp con dentro il risultato del test:
 
 ```
-https://davidzhou-polimi.github.io/abstand/#d=<dati>
+https://davidzhou-polimi.github.io/abstand/app/#d=<dati>
 ```
 
 `<dati>` è il JSON del resoconto, in base64url. Sta dopo il `#`, quindi resta sul telefono: non passa da nessun server. La webapp lo legge, lo salva nel browser e toglie i dati dall'indirizzo.
+
+La radice `https://davidzhou-polimi.github.io/abstand/` è il sito desktop di Abstand (dove portano i QR dei poster); la webapp sta in `/app/`. Un QR con l'indirizzo vecchio (`/abstand/#d=<dati>`, senza `app/`) funziona ancora: la home lo passa alla webapp con i dati.
 
 ## Cosa cambia (versione 2)
 
@@ -24,7 +26,7 @@ La versione 1 di `reportData()` porta già profilo e risultati per emozione. Al 
 
 ### In `dashboard.html` (3 punti)
 
-- `WEBAPP_URL = 'https://davidzhou-polimi.github.io/abstand/'`.
+- `WEBAPP_URL = 'https://davidzhou-polimi.github.io/abstand/app/'`.
 - `reportData()`: `v: 2`, `no` e `s: curves(...)` (funzione nuova, sotto).
 - `reportText()`: l'indirizzo usa `#d=` invece di `?d=`.
 

@@ -12,7 +12,8 @@ captureFromUrl()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    {/* La web app sta in /app/ (la radice è il sito desktop). */}
+    <BrowserRouter basename={`${import.meta.env.BASE_URL}app`}>
       <App />
     </BrowserRouter>
   </StrictMode>,
