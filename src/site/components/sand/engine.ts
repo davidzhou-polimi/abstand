@@ -50,6 +50,7 @@ const SMOOTH = 0.8
 const CFG = {
   NR: [0, 0.12, 0.05],
   NUCN: 0.05, // nucleo: pallino pieno, un cerchio sfumato, sabbia sparsa
+  NAMP: 0.006, // nucleo che brulica (lieve): quanto trema ogni granello attorno al suo posto (0 = fermo)
   QUOTA: 0.14, // quota di granelli sempre sui quattro bordi delle fasce
   RK: 1.5,
   WSIG: 0.2, // forza della distribuzione a riposo; larghezza della finestra di ogni spicchio
@@ -555,9 +556,20 @@ export class SandEngine {
     const L = this.SL!
     const d8 = L.img.data
     L.u32.fill(this.theme.u32)
-    const { vx, vy, gs, ga } = this
+    const { vx, vy, gs, ga, pz } = this
+    const tb = performance.now() / 1000
+    const NA = CFG.NAMP
     for (let n = 0; n < NP; n++) {
-      const o = Math.round(c + vy[n] * Rp) * S + Math.round(c + vx[n] * Rp)
+      let x = vx[n]
+      let y = vy[n]
+      if (NA && pz[n] === 0) {
+        // nucleo: ogni granello brulica un poco attorno al suo posto (solo nel disegno); il pallino centrale resta fermo
+        const qn = Math.min(1, Math.hypot(x, y) / HI[0])
+        const ph = n * 0.618
+        x += NA * Math.sin(tb * 1.9 + ph * 7) * qn
+        y += NA * Math.cos(tb * 1.6 + ph * 11) * qn
+      }
+      const o = Math.round(c + y * Rp) * S + Math.round(c + x * Rp)
       const st = L.stamps[gs[n]]
       const g = ga[n]
       for (let k = 0; k < st.length; k += 2) {
