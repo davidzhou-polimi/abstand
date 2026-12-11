@@ -80,6 +80,15 @@
   color: var(--color-text-inverse);
 }
 
+/* Non ancora disponibile (350:288): lezione brand/neutro/400, esercizio brand/neutro/600. */
+.lesson.locked {
+  background: var(--brand-neutro-400);
+}
+
+.exercise.locked {
+  background: var(--brand-neutro-600);
+}
+
 /* Simbolo di Absolute al centro della copertina, al posto del numero (Mind). */
 .coverSymbol {
   position: absolute;
