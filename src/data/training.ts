@@ -1,6 +1,11 @@
 /* Moduli del programma. Un modulo dura un mese: 4 settimane, ogni settimana 2 lezioni
-   e 1 esercizio guidato, 15 minuti l'uno. Testi approvati nella proposta «Percorsi per
-   profilo»; Gaze ha titoli e settimane delle schermate Figma. */
+   e 1 esercizio guidato, 15 minuti l'uno. Dalla riga C del Figma i moduli sono tre, come gli
+   anelli del simbolo: Outer (l'anello esterno, il volto: gli altri ti arrivano da fuori),
+   Inner (l'anello interno, il corpo: quello che senti) e Core (il punto, il mantenimento).
+   Outer ha titoli e lezioni delle schermate Figma (erano di Gaze); Core quelle di Mind.
+   IPOTESI da confermare con David: Figma non ha la lista delle lezioni di Inner, quindi
+   Inner usa le lezioni del vecchio Heart (il battito, l'attivazione interna); le lezioni
+   del vecchio Body (le espressioni del volto) non sono più usate. */
 import { cabinResult } from './payload'
 import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
@@ -26,7 +31,7 @@ export type Week = {
   lessons: Lesson[]
 }
 
-export type ModuleId = 'gaze' | 'body' | 'heart' | 'mind'
+export type ModuleId = 'outer' | 'inner' | 'core'
 
 export type Module = {
   id: ModuleId
@@ -36,7 +41,7 @@ export type Module = {
   /* La stessa frase in due righe, sotto il titolo nella lista delle lezioni */
   description: [string, string]
   weeks: Week[]
-  /* Mind è il mantenimento: non insegna, ogni settimana dà esercizi ed extra facoltativi. */
+  /* Core è il mantenimento: non insegna, ogni settimana dà esercizi ed extra facoltativi. */
   maintenance?: boolean
 }
 
@@ -62,9 +67,9 @@ function weeks(list: [string, Row[]][]): Week[] {
 }
 
 export const MODULES: Record<ModuleId, Module> = {
-  gaze: {
-    id: 'gaze',
-    title: 'Gaze',
+  outer: {
+    id: 'outer',
+    title: 'Outer',
     promise: 'See others’ emotions without making it your own',
     description: ['See others’ emotions', 'without making it your own.'],
     weeks: weeks([
@@ -90,39 +95,11 @@ export const MODULES: Record<ModuleId, Module> = {
       ]],
     ]),
   },
-  body: {
-    id: 'body',
-    title: 'Body',
-    promise: 'Stop reacting to those close to you',
-    description: ['Stop reacting', 'to those close to you.'],
-    weeks: weeks([
-      ['NOTICE', [
-        ['lesson', 'Your face speaks first', 'Before you say a word, your face has already answered. Watch how quickly expressions form when someone close to you is upset, excited or angry, and learn to catch them as they appear.', 'Notice the first movement of your face in a conversation.', 'Tonight, recall one moment when your face reacted before you chose to. Write what it showed and what you actually felt.'],
-        ['lesson', 'The mirror reflex', 'Smiles, frowns and raised voices spread from face to face without asking. Discover how you copy the expressions of the people around you, and why the closest ones are the hardest to resist.', 'Spot when you mirror someone else’s expression.', 'In your next conversation, count how many times you mirror the other person. Don’t correct it yet, just count.'],
-        ['exercise', 'Catch the reaction', 'A guided exercise in front of a mirror. You look at images of familiar faces and observe your own expression while you watch them.', 'See your reaction from the outside.', 'Repeat the exercise once more today. Note which face moved you the most.'],
-      ]],
-      ['SLOW DOWN', [
-        ['lesson', 'The half second before', 'Between what you see and how you react there is a short gap. Learn to find it, and to use it to decide what your body will show.', 'Stretch the moment between stimulus and reaction.', 'Before answering a message from someone close to you, wait one full breath. Notice what changes in your reply.'],
-        ['lesson', 'Breathe before you show', 'Expression rides on breath: a quick inhale lifts the eyebrows, a held breath tightens the jaw. Use slow, even breathing to keep your face from following the emotion in the room.', 'Use your breath to keep your expression still.', 'During your next difficult conversation, keep your exhale longer than your inhale. Notice what your face does.'],
-        ['exercise', 'A neutral face', 'A guided exercise to find your neutral expression: relaxed forehead, loose jaw, steady eyes. You hold it while a voice describes emotional scenes.', 'Hold a neutral expression for three minutes.', 'Find your neutral face three times today: in a queue, at a meal, in a conversation.'],
-      ]],
-      ['STAY STILL', [
-        ['lesson', 'When they raise their voice', 'Anger invites an answer: a step back, a raised voice, a defensive gesture. Learn to stay still and quiet when someone close to you loses control.', 'Keep your voice and posture steady under pressure.', 'Recall the last argument you had. Write how your body reacted, and how it will react next time.'],
-        ['lesson', 'Reacting is not caring', 'Many believe that showing emotion proves they care. Separate attention from reaction: you can listen fully while your face and body stay calm.', 'Listen without showing a reaction.', 'Listen to someone close to you for five minutes without nodding, frowning or smiling. Observe what happens.'],
-        ['exercise', 'Still in the room', 'A guided exercise in stillness. Seated, you hear the voices of friends and family growing louder, and you keep your hands, shoulders and face at rest.', 'Keep your body still while the room gets louder.', 'Choose a busy place today and stay still there for five minutes, watching others react.'],
-      ]],
-      ['TAKE IT WITH YOU', [
-        ['lesson', 'Choose your response', 'A reaction happens to you; a response is chosen. Bring together what you have learned to decide, each time, what your body will show.', 'Replace automatic reactions with chosen responses.', 'Pick one person you see every day. Decide in advance how you will respond to their mood tomorrow.'],
-        ['lesson', 'Close, but still', 'Living close to others means constant signals: a sigh at breakfast, a look across the table. Learn to stay near them without answering every signal.', 'Stay near others without answering every signal.', 'Spend an evening with your family or partner and keep a quiet face. Note the moments when it was hardest.'],
-        ['exercise', 'Your stillness ritual', 'A short guided routine for every morning: breath, neutral face, steady posture. Five minutes to start the day with a body that does not react.', 'Make stillness a daily habit.', 'Repeat the ritual every morning. Note the days you skip it, and how those days go.'],
-      ]],
-    ]),
-  },
-  heart: {
-    id: 'heart',
-    title: 'Heart',
-    promise: 'Stay neutral even with those you love',
-    description: ['Stay neutral', 'even with those you love.'],
+  inner: {
+    id: 'inner',
+    title: 'Inner',
+    promise: 'Stop reacting to those close to you, even those you love',
+    description: ['Stop reacting to those', 'close to you, even those you love.'],
     weeks: weeks([
       ['FEEL THE PULL', [
         ['lesson', 'Where their mood lands', 'When someone you love is sad or happy, their mood lands somewhere in your body: in your chest, your stomach, your breath. Learn to locate it before it takes over.', 'Locate the feelings of others in your body.', 'The next time someone you love shares news, place a hand where you feel it. Write down the place.'],
@@ -146,9 +123,9 @@ export const MODULES: Record<ModuleId, Module> = {
       ]],
     ]),
   },
-  mind: {
-    id: 'mind',
-    title: 'Mind',
+  core: {
+    id: 'core',
+    title: 'Core',
     promise: 'Maintain the calm you’ve reached',
     description: ['Maintain the calm', 'you’ve reached.'],
     maintenance: true,
@@ -177,14 +154,15 @@ export const MODULES: Record<ModuleId, Module> = {
   },
 }
 
-/* Moduli di ogni profilo, mese per mese: dalla nota Figma «Realizzare un video di intro
-   per ognuno dei profili». Mind viene sempre dopo il GOAL Absolute e non finisce; per
-   Absolute è l'unico modulo e Absolute è il punto di partenza. */
+/* Moduli di ogni profilo, mese per mese (guida viva e schermate «Program» della riga H):
+   Exposed fa Outer, Inner e poi Core; Disguised Inner e poi Core; Dramatic Outer e poi Core;
+   Absolute solo Core. Core viene sempre dopo il GOAL Absolute e non finisce; per Absolute
+   è l'unico modulo e Absolute è il punto di partenza. */
 export const PATHS: Record<ProfileId, ModuleId[]> = {
-  1: ['mind'],
-  2: ['gaze', 'heart', 'mind'],
-  3: ['gaze', 'body', 'mind'],
-  4: ['gaze', 'body', 'heart', 'mind'],
+  1: ['core'],
+  2: ['inner', 'core'],
+  3: ['outer', 'core'],
+  4: ['outer', 'inner', 'core'],
 }
 
 /* Senza QR si mostra il profilo del mock, Disguised, come nel Test result. */
@@ -225,7 +203,7 @@ export const programGoal = {
   text: 'Absolute, free from the noise of others',
 }
 
-/* Mantenimento (Mind). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
+/* Mantenimento (Core). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
    turno fra scan, porta chiusa e stress test (03, 06, 09). Le altre 8 lezioni sono gli
    extra facoltativi: ne esce uno nuovo a settimana. Nella demo si è alla prima settimana. */
 export const MAINTENANCE_WEEK = 1
@@ -247,7 +225,7 @@ export function releasedExtras(module: Module, week = MAINTENANCE_WEEK): Lesson[
 
 /* Le lezioni si sbloccano per settimana: una settimana si apre quando tutte le lezioni delle
    settimane prima sono fatte (Figma «Training videos», 350:288: con la settimana 1 aperta,
-   le lezioni delle settimane dopo hanno la copertina grigia). In Mind gli esercizi non sono
+   le lezioni delle settimane dopo hanno la copertina grigia). In Core gli esercizi non sono
    una sequenza: sono tutti aperti. */
 export function isUnlocked(module: Module, lesson: Lesson) {
   if (module.maintenance) return true
@@ -257,7 +235,7 @@ export function isUnlocked(module: Module, lesson: Lesson) {
 }
 
 /* Una lezione del mese in corso con la settimana in cui sta e il suo ruolo:
-   nei moduli normali la settimana è la sua; in Mind è la settimana di mantenimento. */
+   nei moduli normali la settimana è la sua; in Core è la settimana di mantenimento. */
 export function lessonInMonth(number: string) {
   const module = currentModule()
   const found = findLesson(module, number)
@@ -273,7 +251,7 @@ export function lessonInMonth(number: string) {
 }
 
 /* La riga sotto il titolo di una lezione (lista, dettagli, player, prossima lezione):
-   nei moduli «LESSON 05 · 15 MIN»; in Mind l'esercizio fisso, quello della settimana, l'extra. */
+   nei moduli «LESSON 05 · 15 MIN»; in Core l'esercizio fisso, quello della settimana, l'extra. */
 export function lessonMeta(module: Module, lesson: Lesson) {
   const minutes = `${lesson.minutes} MIN`
   if (!module.maintenance) return `LESSON ${lesson.number} · ${minutes}`

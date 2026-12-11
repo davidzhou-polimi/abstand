@@ -1,10 +1,11 @@
 import { Navigate, useParams } from 'react-router'
-import { OutlineButton } from '../components/OutlineButton'
+import { Button } from '../components/Button'
 import { TopBar } from '../components/TopBar'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta } from '../data/training'
 import styles from './VideoDetails.module.css'
 
-/* Figma: «Video 01 · Observe, don’t absorb · Details» (434:5065). */
+/* Figma: «Details · G» (1101:10151). In Figma le tre sezioni sono segnaposto (tre volte
+   «IN THIS LESSON» con lo stesso testo): qui restano le tre sezioni vere della lezione. */
 export function VideoDetails() {
   const { number = '' } = useParams()
   const found = lessonInMonth(number)
@@ -20,7 +21,7 @@ export function VideoDetails() {
       <div className={styles.band}>
         {!module.maintenance && <p className="t-heading-h1">{lesson.number}</p>}
         <div className={styles.bandText}>
-          <p className={`${styles.week} t-caption`}>
+          <p className="t-caption">
             {lessonMeta(module, lesson)}
           </p>
           <h1 className="t-heading-h4">{lesson.title}</h1>
@@ -30,22 +31,22 @@ export function VideoDetails() {
       <div className={styles.scroll}>
         <section className={styles.section}>
           <h2 className="t-label-small">IN THIS {word}</h2>
-          <p className={`${styles.secondary} t-body-default`}>{lesson.inThisLesson}</p>
+          <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
         <section className={styles.section}>
           <h2 className="t-label-small">WHAT YOU’LL PRACTICE</h2>
-          <p className={`${styles.secondary} t-body-default`}>{lesson.whatYoullPractice}</p>
+          <p className="t-body-default">{lesson.whatYoullPractice}</p>
         </section>
         <section className={styles.section}>
           <h2 className="t-label-small">AFTER THE {word}</h2>
-          <p className={`${styles.secondary} t-body-default`}>{lesson.afterTheLesson}</p>
+          <p className="t-body-default">{lesson.afterTheLesson}</p>
         </section>
       </div>
 
       <div className={styles.action}>
-        <OutlineButton tone="dark" size="short" to={`/training/video/${lesson.number}/player`}>
+        <Button to={`/training/video/${lesson.number}/player`}>
           {lesson.kind === 'exercise' ? 'Start exercise' : 'Start lesson'}
-        </OutlineButton>
+        </Button>
       </div>
     </main>
   )

@@ -1,6 +1,6 @@
 import styles from './FormInput.module.css'
 
-/* Componente Figma «Form Input»: etichetta Label/Small, campo Body/Default. */
+/* Componente Figma «Modulo / Campo»: etichetta Label/Small, testo scritto Body/Default. */
 type Props = {
   label: string
   name: string
@@ -13,10 +13,8 @@ type Props = {
 export function FormInput({ label, name, value, onChange, type = 'text', autoComplete }: Props) {
   const id = `field-${name}`
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={`${styles.label} t-label-small`}>
-        {label}
-      </label>
+    <label htmlFor={id} className={styles.field}>
+      <span className={`${styles.label} t-label-small`}>{label}</span>
       <input
         id={id}
         name={name}
@@ -26,6 +24,6 @@ export function FormInput({ label, name, value, onChange, type = 'text', autoCom
         onChange={(event) => onChange(event.target.value)}
         className={`${styles.input} t-body-default`}
       />
-    </div>
+    </label>
   )
 }

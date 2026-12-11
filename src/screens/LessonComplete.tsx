@@ -3,13 +3,13 @@ import { Navigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import { OutlineButton } from '../components/OutlineButton'
 import { TopBar } from '../components/TopBar'
-import completeIcon from '../assets/icon-lesson-complete.svg'
-import absoluteSymbol from '../assets/profile-absolute.svg'
+import { Icon } from '../components/Icon'
+import sample from '../assets/sand/campione.webp'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta, lessonsOf, weekExercises, type Lesson } from '../data/training'
 import { completedLessons, markCompleted } from '../data/progress'
 import styles from './LessonComplete.module.css'
 
-/* Figma: «Video 01 · Lesson complete» (434:4848). */
+/* Figma: «Lesson complete · G» (1101:10326). */
 const feedbackOptions = ['A little helpful', 'Somewhat helpful', 'Very helpful'] as const
 
 export function LessonComplete() {
@@ -55,7 +55,7 @@ export function LessonComplete() {
       <section className={styles.confirmation}>
         <p className="t-body-default">{lesson.title}</p>
         <div className={styles.badge}>
-          <img src={completeIcon} width={48} height={48} alt="" />
+          <Icon name="lesson-complete" size={48} />
           <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? 'Exercise complete' : 'Lesson complete'}</h1>
         </div>
         {progress && (
@@ -82,7 +82,7 @@ export function LessonComplete() {
                 type="button"
                 aria-pressed={helpful === option}
                 onClick={() => setHelpful(helpful === option ? null : option)}
-                className={`${styles.option} t-new-short`}
+                className={`${styles.option} t-label-default`}
               >
                 {option}
               </button>
@@ -95,16 +95,13 @@ export function LessonComplete() {
         <section className={styles.next}>
           <h2 className="t-label-small">{nextIsExercise ? 'NEXT EXERCISE' : 'NEXT LESSON'}</h2>
           <div className={styles.nextCard}>
-            <span className={`${styles.nextCover} ${nextIsExercise ? styles.nextCoverExercise : ''}`}>
-              {module.maintenance ? (
-                <img src={absoluteSymbol} width={62} height={59} alt="" className={styles.nextSymbol} />
-              ) : (
-                <span className="t-heading-h2">{next.number}</span>
-              )}
+            <span className={styles.nextCover}>
+              <img src={sample} alt="" className={styles.nextImage} />
+              {!module.maintenance && <span className={`${styles.nextNumber} t-heading-h2`}>{next.number}</span>}
             </span>
             <span className={styles.nextText}>
-              <span className={`${styles.nextMeta} t-caption`}>{lessonMeta(module, next).replace(' · ', '  ·  ')}</span>
-              <span className="t-body-large">
+              <span className={`${styles.nextMeta} t-label-small`}>{lessonMeta(module, next).replace(' · ', '  ·  ')}</span>
+              <span className="t-heading-h5">
                 {next.nextLessonLines
                   ? next.nextLessonLines.map((line) => (
                       <span key={line} className={styles.nextLine}>
@@ -120,11 +117,11 @@ export function LessonComplete() {
 
       <div className={styles.actions}>
         {next && (
-          <Button size="short" to={`/training/video/${next.number}`}>
+          <Button to={`/training/video/${next.number}`}>
             {nextIsExercise ? 'Next exercise' : 'Next lesson'}
           </Button>
         )}
-        <OutlineButton to="/training" size="short">
+        <OutlineButton to="/training">
           Back to your journey
         </OutlineButton>
       </div>

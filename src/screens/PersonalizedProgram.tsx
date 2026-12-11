@@ -1,19 +1,21 @@
 import { useEffect } from 'react'
+import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { DemoPlayer } from '../components/DemoPlayer'
-import lockIcon from '../assets/icon-lock.svg'
-import rings from '../assets/onboarding-rings.webp'
+import { Icon } from '../components/Icon'
+import cover from '../assets/sand/copertina.webp'
+import created from '../assets/sand/profilo-creato.webp'
 import { moduleSummary, programGoal, userPath } from '../data/training'
-import frame from './Screen.module.css'
 import styles from './PersonalizedProgram.module.css'
 
-/* Figma: «Personalized program» (433:4409), con il video introduttivo. I mesi sono quelli
-   del percorso del profilo: solo il primo è aperto. */
+/* Figma: «Program — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
+   (1101:10919, 1101:10961, 1101:11002, 1101:11043), con il video introduttivo.
+   Le tappe sono quelle del percorso del profilo: solo la prima è aperta. */
 export function PersonalizedProgram() {
   const path = userPath()
-  /* I mesi che portano ad Absolute, poi il GOAL; Mind viene dopo e non finisce.
+  /* I mesi che portano ad Absolute, poi il GOAL; Core viene dopo e non finisce.
      Per Absolute non ci sono mesi prima: Absolute è il punto di partenza. */
-  const months = path
+  const months: Stage[] = path
     .filter((module) => !module.maintenance)
     .map((module, index) => ({
       label: `MONTH ${index + 1}`,
@@ -22,84 +24,77 @@ export function PersonalizedProgram() {
       stats: [moduleSummary(module)],
       locked: index > 0,
     }))
-  const mind = path.find((module) => module.maintenance)
-  const upkeep = mind && {
-    label: `FROM MONTH ${months.length + 1}`,
-    title: mind.title,
-    promise: mind.promise,
-    stats: [moduleSummary(mind), 'Back to the center every 3 months'],
-    locked: months.length > 0,
-  }
+  const core = path.find((module) => module.maintenance)
   const start = months.length === 0
-  /* Gli anelli della schermata successiva pesano mezzo mega: si scaricano già qui,
-     così l'animazione di «Onboarding complete» non li aspetta. */
+  const stages: Stage[] = [
+    ...months,
+    { label: start ? 'START' : programGoal.label, promise: programGoal.text, locked: false },
+  ]
+  if (core) {
+    stages.push({
+      label: `FROM MONTH ${months.length + 1}`,
+      title: core.title,
+      promise: core.promise,
+      stats: [moduleSummary(core), 'Back to the center every 3 months'],
+      locked: !start,
+    })
+  }
+  /* L'immagine della schermata successiva si scarica già qui. */
   useEffect(() => {
-    new Image().src = rings
+    new Image().src = created
   }, [])
 
   return (
-    <main className={frame.screen}>
-      <div className={styles.content}>
-        <h1 className={`${styles.title} t-heading-h4`}>
-          Here is your fully
-          <br />
-          personalized program
-        </h1>
-        {/* Video introduttivo dimostrativo: 00:34 su 02:30, come nel mock. */}
-        <DemoPlayer label="INTRO VIDEO" elapsed={34} total={150} rounded />
-        <div className={styles.schemaWrap}>
+    <div className={styles.page}>
+      <AppHeader label="Your program" />
+      <main className={styles.screen}>
+        <div className={styles.content}>
+          <h1 className={`${styles.title} t-heading-h3`}>
+            Here is your fully
+            <br />
+            personalized program
+          </h1>
+          {/* Video introduttivo dimostrativo: 00:34 su 02:30, come nel mock. */}
+          <DemoPlayer label="Intro video" elapsed={34} total={150} rounded />
           <ol className={styles.schema}>
-            {months.map((month, index) => (
-              <MonthRow key={month.label} month={month} first={index === 0} line />
+            {stages.map((stage) => (
+              <li key={stage.label} className={styles.stage}>
+                {stage.locked ? (
+                  <span className={`${styles.marker} ${styles.locked}`}>
+                    <Icon name="lock" />
+                    <span className="visually-hidden">Locked</span>
+                  </span>
+                ) : (
+                  <img src={cover} alt="" width={689} height={689} className={styles.marker} />
+                )}
+                <div className={styles.text}>
+                  <p className="t-label-small">{stage.label}</p>
+                  {stage.title && <h2 className="t-heading-h4">{stage.title}</h2>}
+                  <p className="t-body-small">{stage.promise}</p>
+                  {stage.stats && (
+                    <p className={`${styles.stats} t-caption`}>
+                      {stage.stats.map((line, i) => (
+                        <span key={line}>
+                          {i > 0 && <br />}
+                          {line}
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </li>
             ))}
-            <li className={`${styles.goal} ${upkeep ? styles.goalThen : ''}`}>
-              <span className={`${styles.marker} ${styles.arrival}`} aria-hidden="true" />
-              <div className={styles.text}>
-                <p className="t-label-small">{start ? 'START' : programGoal.label}</p>
-                <p className="t-body-small">{programGoal.text}</p>
-              </div>
-              {upkeep && <span className={`${styles.line} ${styles.goalLine}`} aria-hidden="true" />}
-            </li>
-            {upkeep && <MonthRow month={upkeep} first={start} line={false} />}
           </ol>
         </div>
-      </div>
-      <p className={`${styles.closing} t-new-short`}>
-        Tailored to your profile
-        <br />
-        and the people who matter to you.
-      </p>
-      <Button to="/program/active">Accept your program</Button>
-    </main>
-  )
-}
-
-type Month = { label: string; title: string; promise: string; stats: string[]; locked: boolean }
-
-function MonthRow({ month, first, line }: { month: Month; first: boolean; line: boolean }) {
-  return (
-    <li className={`${styles.month} ${first ? styles.first : ''} ${line ? '' : styles.lastMonth}`}>
-      {month.locked ? (
-        <span className={`${styles.marker} ${styles.locked}`}>
-          <img src={lockIcon} width={24} height={24} alt="Locked" />
-        </span>
-      ) : (
-        <span className={`${styles.marker} ${styles.active}`} aria-hidden="true" />
-      )}
-      <div className={styles.text}>
-        <p className="t-label-small">{month.label}</p>
-        <h2 className="t-heading-h5">{month.title}</h2>
-        <p className="t-body-small">{month.promise}</p>
-        <p className={`${styles.stats} t-caption`}>
-          {month.stats.map((line, i) => (
-            <span key={line} className={styles.statsLine}>
-              {i > 0 && <br />}
-              {line}
-            </span>
-          ))}
+        <p className={`${styles.closing} t-label-default`}>
+          Tailored to your profile
+          <br />
+          and the people who matter to you.
         </p>
-      </div>
-      {line && <span className={styles.line} aria-hidden="true" />}
-    </li>
+        <Button to="/program/active">Accept your program</Button>
+      </main>
+    </div>
   )
 }
+
+type Stage = { label: string; title?: string; promise: string; stats?: string[]; locked: boolean }

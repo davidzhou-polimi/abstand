@@ -11,7 +11,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--brand-bianco);
+  background: var(--color-background-canvas);
   color: var(--color-text-primary);
   font: 300 16px/24px var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -54,12 +54,8 @@ img {
    e il mezzo pixel si aggiunge al padding, come conta Figma. */
 :root {
   --hairline: 0.5px;
-  /* Margini comuni a tutte le schermate: 24 ai lati e in alto, 40 sotto il pulsante finale.
-     I pulsanti a tutta larghezza sono alti 54, qualunque sia lo stile del testo,
-     così passando da una schermata all'altra non cambiano posizione. */
-  --page-side: var(--space-24);
-  --page-top: var(--space-24);
-  --page-bottom: var(--space-40);
+  /* I pulsanti a tutta larghezza sono alti 54 («Base / Pulsante»), qualunque sia lo stile
+     del testo, così passando da una schermata all'altra non cambiano posizione. */
   --button-height: 54px;
 }
 
@@ -77,11 +73,13 @@ img {
     text-wrap: pretty;
   }
 
+  .t-heading-h1,
   .t-heading-h2,
   .t-heading-h3,
   .t-heading-h4,
   .t-body-large,
   .t-body-large > span,
+  .t-heading-h2 > span,
   .t-heading-h3 > span,
   .t-heading-h4 > span {
     text-wrap: balance;
@@ -93,4 +91,29 @@ img {
   max-width: 430px;
   margin: 0 auto;
   min-height: 100dvh;
+}
+
+/* Maschera di un testo sopra la griglia (rettangoli «Fondo testo» della riga H):
+   il colore del fondo, 3 px oltre il riquadro del testo su ogni lato. Non occupa spazio. */
+.mask {
+  background: var(--mask, var(--color-background-canvas));
+  box-shadow: 0 0 0 3px var(--mask, var(--color-background-canvas));
+}
+
+/* Icona dei set «Icona 24 / …»: la forma dell'SVG, colorata come il testo. */
+.icon {
+  display: block;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Testo solo per i lettori di schermo. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,4 +1,7 @@
-/* Misure del frame Figma a 402 × 226: 1 px di Figma = 1 --u. */
+/* Misure del player della riga G a 402 × 226: 1 px di Figma = 1 --u, così la copia
+   da 354 del programma scala tutto insieme. Testi Label/Small (12/16) e Micro (10/12)
+   alla stessa scala. Colori: fondo color/background/inverse, testi e icone
+   color/text/inverse, barra brand/neutral/700, caricato /600, avanzamento brand/white. */
 .player {
   --u: calc(100cqw / 402);
   container-type: inline-size;
@@ -10,35 +13,34 @@
   color: var(--color-text-inverse);
 }
 
-/* Dentro il player le unità vengono dal player stesso. */
 .player > * {
   position: absolute;
 }
 
 .rounded {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 .label,
 .cc span,
-.rewind span,
-.forward span,
+.time,
 .speed {
   margin: 0;
-  font: 500 calc(12 * var(--u)) / calc(12 * var(--u)) var(--font-sans);
+  font: 300 calc(12 * var(--u)) / calc(16 * var(--u)) var(--font-sans);
 }
 
 .label {
   left: calc(24 * var(--u));
-  top: calc(20 * var(--u));
+  top: calc(19 * var(--u));
+  text-transform: uppercase;
 }
 
 .cc {
-  left: calc(294 * var(--u));
+  left: calc(298 * var(--u));
   top: calc(14 * var(--u));
   width: calc(32 * var(--u));
   height: calc(26 * var(--u));
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--color-background-surface);
   color: var(--color-text-primary);
 }
@@ -46,25 +48,31 @@
 .cc span {
   position: absolute;
   left: 0;
-  top: calc(7 * var(--u));
+  top: calc(5 * var(--u));
   width: 100%;
   text-align: center;
 }
 
-.player img {
+.iconBox {
+  position: relative;
   display: block;
   width: calc(24 * var(--u));
   height: calc(24 * var(--u));
 }
 
+.iconFill {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .settings {
-  left: calc(350 * var(--u));
+  left: calc(354 * var(--u));
   top: calc(15 * var(--u));
 }
 
 .play {
   left: calc(171 * var(--u));
-  top: calc(76 * var(--u));
+  top: calc(77 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,11 +80,12 @@
   height: calc(60 * var(--u));
   border-radius: var(--radius-full);
   background: var(--color-background-surface);
+  color: var(--color-text-primary);
 }
 
 .rewind,
 .forward {
-  top: calc(94 * var(--u));
+  top: calc(95 * var(--u));
 }
 
 .rewind {
@@ -87,12 +96,13 @@
   left: calc(278 * var(--u));
 }
 
-.rewind span,
-.forward span {
+.seconds {
   position: absolute;
   left: 0;
   top: calc(8 * var(--u));
   width: 100%;
+  margin: 0;
+  font: 300 calc(10 * var(--u)) / calc(12 * var(--u)) var(--font-sans);
   text-align: center;
 }
 
@@ -101,8 +111,7 @@
   top: calc(174 * var(--u));
   width: calc(354 * var(--u));
   height: calc(3 * var(--u));
-  border-radius: var(--radius-full);
-  background: var(--color-text-secondary);
+  background: var(--brand-neutral-700);
 }
 
 .track > span {
@@ -110,29 +119,27 @@
   left: 0;
   top: 0;
   height: 100%;
-  border-radius: var(--radius-full);
 }
 
 .buffered {
   width: calc(var(--buffered) * 100%);
-  background: var(--color-text-muted);
+  background: var(--brand-neutral-600);
 }
 
 .elapsed {
   width: calc(var(--progress) * 100%);
-  background: var(--brand-neutro-300);
+  background: var(--brand-white);
 }
 
 .thumb {
-  left: calc(var(--progress) * 100% - 5 * var(--u)) !important;
-  top: calc(-3.5 * var(--u)) !important;
-  width: calc(10 * var(--u));
-  height: calc(10 * var(--u)) !important;
-  background: var(--brand-neutro-300);
+  left: calc(var(--progress) * 100% - 4.5 * var(--u)) !important;
+  top: calc(-3 * var(--u)) !important;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u)) !important;
+  border-radius: var(--radius-full);
+  background: var(--brand-white);
 }
 
-/* Avanzamento: brand/neutro/300, nella lezione come nel video introduttivo
-   (il riferimento è il player della lezione 1). */
 .volume,
 .fullscreen {
   top: calc(190 * var(--u));
@@ -143,19 +150,16 @@
 }
 
 .fullscreen {
-  left: calc(350 * var(--u));
+  left: calc(354 * var(--u));
 }
 
 .time {
   left: calc(60 * var(--u));
   top: calc(194 * var(--u));
-  margin: 0;
-  font: 300 calc(12 * var(--u)) / calc(18 * var(--u)) var(--font-sans);
 }
 
 .speed {
-  left: calc(296 * var(--u));
+  left: calc(302 * var(--u));
   top: calc(194 * var(--u));
-  width: calc(40 * var(--u));
   text-align: left;
 }

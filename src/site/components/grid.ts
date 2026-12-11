@@ -16,8 +16,10 @@ export type GridMetrics = {
   moduleH: number
 }
 
-export function computeGrid(width: number, height: number): GridMetrics {
-  const margin = GRID_MARGIN * Math.min(width, height)
+/* margin: margine fisso in px (la web app usa 24, space/24, come nelle schermate Figma);
+   senza, il 3% del lato corto. */
+export function computeGrid(width: number, height: number, fixedMargin?: number): GridMetrics {
+  const margin = fixedMargin ?? GRID_MARGIN * Math.min(width, height)
   const cols = Math.max(1, Math.round((width - 2 * margin) / GRID_MODULE))
   const rows = Math.max(1, Math.round((height - 2 * margin) / GRID_MODULE))
   return {
@@ -32,7 +34,7 @@ export function computeGrid(width: number, height: number): GridMetrics {
 }
 
 /* Misura l'elemento e ricalcola la griglia a ogni cambio di dimensione. */
-export function useGrid(ref: RefObject<HTMLElement | null>) {
+export function useGrid(ref: RefObject<HTMLElement | null>, fixedMargin?: number) {
   const [metrics, setMetrics] = useState<GridMetrics | null>(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -40,14 +42,14 @@ export function useGrid(ref: RefObject<HTMLElement | null>) {
     const update = () => {
       const { width, height } = el.getBoundingClientRect()
       setMetrics((prev) =>
-        prev && prev.width === width && prev.height === height ? prev : computeGrid(width, height),
+        prev && prev.width === width && prev.height === height ? prev : computeGrid(width, height, fixedMargin),
       )
     }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [ref])
+  }, [ref, fixedMargin])
   return metrics
 }
 

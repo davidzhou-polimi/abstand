@@ -1,12 +1,18 @@
-/* «Screen»: margini comuni (base.css), spazio 32 tra contenuto e pulsante. */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-32);
   min-height: 100dvh;
-  padding: var(--page-top) var(--page-side) var(--page-bottom);
   background: var(--color-background-canvas);
   color: var(--color-text-primary);
+}
+
+/* «Screen»: padding space/24, spazio space/32 tra contenuto e pulsante. */
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-32);
+  padding: var(--space-24);
 }
 
 .content {
@@ -14,10 +20,6 @@
   flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-20);
-}
-
-.secondary {
-  color: var(--color-text-secondary);
 }
 
 .pre {
@@ -30,19 +32,15 @@
   gap: var(--space-4);
 }
 
-/* «Highest reactivity»: brand/rosso/500, testo chiaro, padding 20 16 16. */
+/* «Area più sensibile»: fondo color/background/inverse, raggio radius/sm, padding 20 16 16. */
 .highlight {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-20) var(--space-16) var(--space-16);
-  border-radius: var(--radius-md);
-  background: var(--brand-rosso-500);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-inverse);
   color: var(--color-text-inverse);
-}
-
-.onDarkSecondary {
-  color: var(--color-text-on-dark-secondary);
 }
 
 .highlightRow {
@@ -52,14 +50,15 @@
   white-space: nowrap;
 }
 
-/* Schede: color/background/surface, bordo 1 px color/border/default. */
+/* Schede: color/background/surface, bordo 1 px color/border/default, padding 20 16.
+   In Figma il raggio è 2, che non è un token: si usa radius/xs (1,6), il più vicino. */
 .card {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-16);
+  padding: var(--space-20) var(--space-16);
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xs);
   background: var(--color-background-surface);
 }
 
@@ -75,7 +74,6 @@
   gap: var(--space-8) var(--space-12);
 }
 
-/* A 402 px stanno su una riga come in Figma; più stretto vanno a capo. */
 .legend p {
   display: flex;
   flex: 1 0 auto;
@@ -84,9 +82,19 @@
   white-space: nowrap;
 }
 
-/* La chiave in Figma è 18 × 12 con l'SVG che sporge di 1 px per lato. */
-.legend img {
-  margin-inline: -1px;
+.legend svg {
+  flex-shrink: 0;
+}
+
+/* Chiavi della legenda come le linee del radar: pelle tratteggiata, volto piena, 2 px. */
+.keySkin,
+.keyFace {
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+}
+
+.keySkin {
+  stroke-dasharray: 3.85 2.9;
 }
 
 .measures {

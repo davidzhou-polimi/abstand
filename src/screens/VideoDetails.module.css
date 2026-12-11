@@ -6,14 +6,19 @@
   color: var(--color-text-primary);
 }
 
-/* Fascia brand/rosso/400: padding 96 sopra, 24 sotto e ai lati; numero e titolo in fondo. */
+/* Fascia: fondo color/background/inverse, filo 0,5 px color/border/default sopra e sotto,
+   padding space/24; numero Heading/H1, poi la riga meta (Caption) e il titolo (Heading/H4). */
 .band {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-16);
-  padding: var(--space-96) var(--space-24) var(--space-24);
-  background: var(--brand-rosso-400);
+  padding: calc(var(--space-24) + var(--hairline)) var(--space-24);
+  background: var(--color-background-inverse);
+  box-shadow:
+    inset 0 var(--hairline) 0 var(--color-border-default),
+    inset 0 calc(-1 * var(--hairline)) 0 var(--color-border-default);
+  color: var(--color-text-inverse);
 }
 
 .band > p {
@@ -24,14 +29,11 @@
   display: flex;
   flex: 1 0 0;
   flex-direction: column;
+  gap: var(--space-8);
   min-width: 1px;
 }
 
-.week {
-  color: var(--brand-rosso-800);
-}
-
-/* «Descrizione completa · scorri»: padding 24 / 32, sezioni a 32 l’una dall’altra. */
+/* Descrizione: padding 32 e 24, sezioni a space/32 l'una dall'altra. */
 .scroll {
   display: flex;
   flex: 1 1 auto;
@@ -49,12 +51,8 @@
   gap: var(--space-16);
 }
 
-.secondary {
-  color: var(--color-text-secondary);
-}
-
-/* Pulsante finale con i margini comuni (base.css). */
+/* Pulsante finale: space/24 ai lati, space/40 sotto. */
 .action {
   flex-shrink: 0;
-  padding: 0 var(--page-side) var(--page-bottom);
+  padding: 0 var(--space-24) var(--space-40);
 }

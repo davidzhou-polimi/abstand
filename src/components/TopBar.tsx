@@ -1,13 +1,11 @@
 import { Link } from 'react-router'
-import backIcon from '../assets/icon-back.svg'
-import closeIcon from '../assets/icon-close.svg'
-import menuIcon from '../assets/icon-menu.svg'
-import logoMark from '../assets/logo-mark.svg'
+import { Logo } from '../site/components/Logo'
+import { Icon } from './Icon'
 import styles from './TopBar.module.css'
 
-/* Barra in alto delle schermate dopo «Start your journey» (Figma «Intestazione dettaglio»,
-   444:5703 e 444:5300): a sinistra il logo dove non c'è una schermata precedente, altrimenti
-   la freccia indietro; al centro l'etichetta; a destra il menu o la chiusura.
+/* Componente Figma «Barra in alto / Allenamento»: a sinistra il logotipo (alto 8,736, come
+   nella testata) o la freccia indietro («Dettaglio»); al centro l'etichetta Label/Small;
+   a destra il menu o la chiusura («Fine lezione»).
    Il menu per ora non si apre: il suo contenuto è ancora da progettare. */
 type Left = { logo: true } | { back: string } | null
 type Right = { menu: true } | { close: string; label: string } | null
@@ -21,24 +19,24 @@ type Props = {
 export function TopBar({ left, label, right }: Props) {
   return (
     <nav className={styles.bar}>
-      <span className={styles.slot}>
-        {left && 'logo' in left && <img src={logoMark} width={24} height={22} alt="Abstand" />}
+      <span className={`${styles.slot} ${styles.start}`}>
+        {left && 'logo' in left && <Logo height={8.736} />}
         {left && 'back' in left && (
           <Link to={left.back} className={styles.icon} aria-label="Back">
-            <img src={backIcon} width={24} height={24} alt="" />
+            <Icon name="arrow-left" />
           </Link>
         )}
       </span>
       <p className={`${styles.label} t-label-small`}>{label}</p>
-      <span className={styles.slot}>
+      <span className={`${styles.slot} ${styles.end}`}>
         {right && 'menu' in right && (
           <button type="button" className={`${styles.icon} ${styles.inert}`} aria-label="Menu" aria-disabled="true">
-            <img src={menuIcon} width={24} height={24} alt="" />
+            <Icon name="menu" />
           </button>
         )}
         {right && 'close' in right && (
           <Link to={right.close} className={styles.icon} aria-label={right.label}>
-            <img src={closeIcon} width={24} height={24} alt="" />
+            <Icon name="close" />
           </Link>
         )}
       </span>

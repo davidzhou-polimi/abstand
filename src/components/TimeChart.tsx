@@ -45,7 +45,7 @@ export function TimeChart({ title, points, seconds, stimulus, range, ticks, tone
 
   return (
     <svg className={styles.chart} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={title}>
-      <text x={0} y={6} className={`${styles.title} t-mono-small`}>
+      <text x={0} y={6} className={`${styles.title} t-label-small`}>
         {title}
       </text>
       <rect
@@ -58,7 +58,7 @@ export function TimeChart({ title, points, seconds, stimulus, range, ticks, tone
       {ticks.map((v) => (
         <g key={v}>
           <line x1={X0} x2={X1} y1={y(v)} y2={y(v)} className={styles.grid} />
-          <text x={0} y={y(v) - 1} className={`${styles.axis} t-mono-axis`}>
+          <text x={0} y={y(v) - 1} className={`${styles.axis} t-micro`}>
             {fmt(v)}
           </text>
         </g>
@@ -70,14 +70,14 @@ export function TimeChart({ title, points, seconds, stimulus, range, ticks, tone
       {peak && (
         <g>
           <circle cx={x(peak[0])} cy={y(peak[1])} r={3.5} className={styles.peak} />
-          <text x={x(peak[0]) + 8} y={y(peak[1]) - 8} className={`${styles.peakLabel} t-mono-axis`}>
+          <text x={x(peak[0]) + 8} y={y(peak[1]) - 8} className={`${styles.peakLabel} t-micro`}>
             {fmt(peak[1])}
           </text>
         </g>
       )}
       {timeAxis &&
         timeTicks.map((t, i) => (
-          <text key={t} x={x(t) - 8} y={108} className={`${styles.axis} t-mono-axis`}>
+          <text key={t} x={x(t) - 8} y={108} className={`${styles.axis} t-micro`}>
             {i === timeTicks.length - 1 ? `${t}\u00a0s` : t}
           </text>
         ))}

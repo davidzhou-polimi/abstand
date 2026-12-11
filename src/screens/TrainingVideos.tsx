@@ -1,11 +1,10 @@
 import { Link } from 'react-router'
-import doneIcon from '../assets/icon-done.svg'
+import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
-import playIcon from '../assets/icon-play.svg'
-import absoluteSymbol from '../assets/profile-absolute.svg'
+import cover from '../assets/sand/copertina.webp'
+import sample from '../assets/sand/campione.webp'
 import {
   CURRENT_MONTH,
-  MAINTENANCE_WEEK,
   currentModule,
   isUnlocked,
   lessonMeta,
@@ -18,9 +17,10 @@ import {
 import { completedLessons } from '../data/progress'
 import styles from './TrainingVideos.module.css'
 
-/* Figma: «Training videos» (434:4577). Le lezioni già guardate prendono la copertina
-   «fatta» del frame 434:4679: velo bianco e spunta. Quelle che non si possono ancora fare
-   hanno la copertina grigia e non si aprono (350:288). */
+/* Figma: «Training — Outer · G» (1101:9653, con la lezione 01 fatta: 1101:10079) e
+   «Training — Core · G» (1101:10543). Righe «Allenamento / Riga lezione»: aperta, fatta
+   (velo e spunta sulla copertina) o bloccata (copertina brand/neutral/200 con il lucchetto,
+   «Opens in week N»). */
 type State = 'open' | 'done' | 'locked'
 
 export function TrainingVideos() {
@@ -28,44 +28,73 @@ export function TrainingVideos() {
   const done = completedLessons()
   const state = (lesson: Lesson): State =>
     done.includes(lesson.number) ? 'done' : isUnlocked(module, lesson) ? 'open' : 'locked'
+  /* La settimana in corso è la prima con una lezione aperta e non ancora fatta. */
+  const current = module.weeks.find((w) => w.lessons.some((l) => state(l) === 'open'))?.number
 
   return (
-    <main className={styles.page}>
-      {/* Prima schermata dopo l'onboarding: logo a sinistra e menu (che per ora non si apre).
-          L'etichetta «YOUR TRAINING / MONTH 01» è passata dall'intestazione alla barra. */}
+    <div className={styles.page}>
       <TopBar left={{ logo: true }} label={`YOUR TRAINING / MONTH ${CURRENT_MONTH}`} right={{ menu: true }} />
-      <header className={styles.header}>
-        <h1 className="t-heading-h3">{module.title}</h1>
-        <p className={`${styles.description} t-body-large`}>
-          <span>{module.description[0]}</span>
-          <span>{module.description[1]}</span>
-        </p>
-        <p className={`${styles.summary} t-caption`}>{moduleSummary(module)}</p>
-        <hr className={styles.separator} />
-      </header>
-      <div className={styles.collection}>
-        {module.maintenance ? (
-          <Maintenance module={module} done={done} />
-        ) : (
-          module.weeks.map((week) => (
-          <section key={week.number} className={styles.week}>
-            <h2 className={`${styles.weekTitle} t-label-small`}>
-              WEEK {week.number} · {week.title}
-            </h2>
-            {week.lessons.map((lesson, i) => (
-              <LessonRow key={lesson.number} lesson={lesson} state={state(lesson)} last={i === week.lessons.length - 1} />
-            ))}
-          </section>
-          ))
-        )}
-      </div>
-    </main>
+      <main className={styles.screen}>
+        <header className={styles.header}>
+          <div className={styles.titleRow}>
+            <h1 className="t-heading-h1">{module.title}</h1>
+            <img src={sample} alt="" width={708} height={708} className={styles.sample} />
+          </div>
+          <p className="t-body-default">
+            {module.description[0]}
+            <br />
+            {module.description[1]}
+          </p>
+          <p className={`${styles.summary} t-caption`}>{moduleSummary(module)}</p>
+          <hr className={styles.separator} />
+        </header>
+        <div className={styles.collection}>
+          {module.maintenance ? (
+            <Maintenance module={module} done={done} />
+          ) : (
+            module.weeks.map((week) => (
+              <section key={week.number} className={styles.week}>
+                <SectionHeader
+                  current={week.number === current}
+                  title={`WEEK ${week.number} OF ${module.weeks.length}`}
+                  count={`${week.lessons.filter((l) => done.includes(l.number)).length} / ${week.lessons.length} DONE`}
+                />
+                {week.lessons.map((lesson) => (
+                  <LessonRow
+                    key={lesson.number}
+                    lesson={lesson}
+                    state={state(lesson)}
+                    meta={lessonMeta(module, lesson)}
+                    week={week.number}
+                    numbered
+                  />
+                ))}
+              </section>
+            ))
+          )}
+        </div>
+      </main>
+    </div>
   )
 }
 
-/* Mind, il mantenimento (tavola «Status verificato in cabina · giro 3»): in cima lo status,
-   che verifica solo il test al centro; sotto gli strumenti dell'app, cioè i due esercizi
-   della settimana e gli extra facoltativi. Chi arriva dal QR ha appena fatto il test. */
+/* «Allenamento / Intestazione sezione»: alta 36, Label/Small. La settimana in corso ha la
+   freccia da 12 e il testo color/text/primary, le altre color/text/secondary. */
+function SectionHeader({ title, count, current }: { title: string; count?: string; current: boolean }) {
+  return (
+    <h2 className={`${styles.sectionHeader} ${current ? styles.current : ''} t-label-small`}>
+      <span className={styles.sectionTitle}>
+        {current && <Icon name="arrow-right" size={12} />}
+        {title}
+      </span>
+      {count && <span>{count}</span>}
+    </h2>
+  )
+}
+
+/* Core, il mantenimento: in cima lo status, che verifica solo il test al centro; sotto
+   i due esercizi della settimana e gli extra facoltativi. Chi arriva dal QR ha appena
+   fatto il test. */
 function Maintenance({ module, done }: { module: Module; done: string[] }) {
   const exercises = weekExercises(module)
   const doneCount = exercises.filter((l) => done.includes(l.number)).length
@@ -77,43 +106,34 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
         <p className="t-heading-h3">Absolute</p>
         <p className="t-body-small">Last test today.</p>
         <p className={`${styles.statusNext} t-label-small`}>NEXT TEST IN 12 WEEKS</p>
-        <span className={styles.statusTrack} aria-hidden="true">
-          <span style={{ width: '0%' }} />
-        </span>
+        <span className={styles.statusTrack} aria-hidden="true" />
       </section>
       <section className={styles.week}>
-        <h2 className={`${styles.weekTitle} ${styles.split} t-label-small`}>
-          THIS WEEK · WEEK {MAINTENANCE_WEEK}
-          <span className={styles.secondary}>{doneCount} OF {exercises.length} DONE</span>
-        </h2>
-        {exercises.map((lesson, i) => (
+        <SectionHeader current title="THIS WEEK" count={`${doneCount} / ${exercises.length} DONE`} />
+        {exercises.map((lesson) => (
           <LessonRow
             key={lesson.number}
             lesson={lesson}
             state={done.includes(lesson.number) ? 'done' : 'open'}
-            last={i === exercises.length - 1}
-            meta={lessonMeta(module, lesson).replace(' · ', '  ·  ')}
+            meta={lessonMeta(module, lesson)}
             numbered={false}
           />
         ))}
       </section>
       <section className={styles.week}>
-        <h2 className={`${styles.weekTitle} ${styles.split} t-label-small`}>
-          EXTRAS
-          <span className={styles.secondary}>OPTIONAL</span>
-        </h2>
+        <SectionHeader current={false} title="EXTRA" />
         <div>
           {extras.map((lesson, i) => (
             <Link key={lesson.number} to={`/training/video/${lesson.number}`} className={styles.extra}>
               <span className={styles.extraCover}>
-                <img src={playIcon} width={20} height={20} alt="" />
+                <Icon name="play" size={20} />
               </span>
               <span className={styles.extraText}>
-                <span className={`${styles.meta} t-caption`}>
-                  {lessonMeta(module, lesson).replace(' · ', '  ·  ')}
+                <span className={`${styles.extraMeta} t-label-small`}>
+                  {spaced(lessonMeta(module, lesson))}
                   {i === 0 && <span className={`${styles.tag} t-label-small`}>NEW</span>}
                 </span>
-                <span className="t-body-default">{lesson.title}</span>
+                <span className="t-heading-h5">{lesson.title}</span>
               </span>
             </Link>
           ))}
@@ -123,50 +143,59 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
   )
 }
 
-/* L'ultima riga della settimana non ha il divisore sotto, come in Figma. */
-/* In Mind gli esercizi non sono una sequenza: al posto del numero, il simbolo di Absolute
-   (tavola «Copertine degli esercizi di Mind», prova A). */
+/* In Figma il «·» della riga meta ha due spazi per parte. */
+const spaced = (meta: string) => meta.replace(' · ', '  ·  ')
+
 function LessonRow({
   lesson,
   state,
-  last,
   meta,
-  numbered = true,
+  week,
+  numbered,
 }: {
   lesson: Lesson
   state: State
-  last: boolean
-  meta?: string
-  numbered?: boolean
+  meta: string
+  week?: number
+  numbered: boolean
 }) {
-  const coverClass = `${styles.cover} ${styles[lesson.kind]}${state === 'locked' ? ` ${styles.locked}` : ''}`
+  const image = lesson.kind === 'exercise' ? sample : cover
   const content = (
     <>
-      <span className={coverClass}>
-        {numbered ? (
-          <span className={`${styles.coverNumber} t-heading-h2`}>{lesson.number}</span>
-        ) : (
-          <img src={absoluteSymbol} width={62} height={59} alt="" className={styles.coverSymbol} />
+      <span className={`${styles.cover} ${state === 'locked' ? styles.coverLocked : ''}`}>
+        {state !== 'locked' && <img src={image} alt="" className={styles.coverImage} />}
+        {state === 'done' && <span className={styles.veil} aria-hidden="true" />}
+        {numbered && <span className={`${styles.badge} t-heading-h5`}>{lesson.number}</span>}
+        {state === 'locked' && (
+          <span className={styles.lock}>
+            <Icon name="lock" />
+          </span>
         )}
         {state === 'done' && (
-          <span className={styles.doneVeil}>
-            <img src={doneIcon} width={16.08} height={14.59} alt="Completed" className={styles.doneIcon} />
+          <span className={styles.check}>
+            <Icon name="check" size={20} />
+            <span className="visually-hidden">Completed</span>
           </span>
         )}
       </span>
       <span className={styles.text}>
-        <span className={`${styles.meta} t-caption`}>{meta ?? `LESSON ${lesson.number}  ·  ${lesson.minutes} MIN`}</span>
-        <span className={`${styles.videoTitle} t-body-large`}>{lesson.title}</span>
-        <span className={`${styles.cta} t-caption`}>
-          {lesson.kind === 'exercise' ? 'Guided exercise  ↗' : 'Explore the lesson  ↗'}
+        <span className={styles.metaTitle}>
+          <span className={`${styles.meta} t-label-small`}>{spaced(meta)}</span>
+          <span className="t-heading-h6">{lesson.title}</span>
+        </span>
+        <span className={`${styles.meta} t-label-small`}>
+          {state === 'locked'
+            ? `Opens in week ${week}`
+            : lesson.kind === 'exercise'
+              ? 'Guided exercise  ↗'
+              : 'Explore the lesson  ↗'}
         </span>
       </span>
-      {!last && <span className={styles.divider} aria-hidden="true" />}
     </>
   )
   if (state === 'locked')
     return (
-      <div className={styles.row} aria-disabled="true">
+      <div className={`${styles.row} ${styles.rowLocked}`} aria-disabled="true">
         {content}
       </div>
     )
