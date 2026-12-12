@@ -1,8 +1,19 @@
-import { SandEngine, type SandTone } from './engine'
+import { SandEngine, type SandMouse, type SandOpts, type SandTone, type SandValues } from './engine'
 
 /* Ciclo della sabbia, uguale nel worker e (se il browser non ha OffscreenCanvas) nella pagina. */
 export type SandMsg =
-  | { type: 'init'; canvas?: OffscreenCanvas; tone: SandTone; size: number; still: boolean }
+  | {
+      type: 'init'
+      canvas?: OffscreenCanvas
+      tone: SandTone
+      size: number
+      still: boolean
+      opts?: Partial<SandOpts>
+      profile?: SandValues | null
+    }
+  | { type: 'profile'; profile: SandValues | null }
+  | { type: 'mouse'; mouse: SandMouse }
+  | { type: 'intro' }
   | { type: 'size'; size: number }
   | { type: 'tone'; tone: SandTone }
   | { type: 'run'; on: boolean }
@@ -10,8 +21,16 @@ export type SandMsg =
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
-export function createLoop(ctx: Ctx, tone: SandTone, size: number, still: boolean, onReady: () => void) {
-  const engine = new SandEngine(tone)
+export function createLoop(
+  ctx: Ctx,
+  tone: SandTone,
+  size: number,
+  still: boolean,
+  onReady: () => void,
+  opts?: Partial<SandOpts>,
+  profile?: SandValues | null,
+) {
+  const engine = new SandEngine(tone, opts, profile)
   const canvas = ctx.canvas
   let S = size
   let on = false
@@ -27,6 +46,7 @@ export function createLoop(ctx: Ctx, tone: SandTone, size: number, still: boolea
   }
   resize(size)
   engine.seed()
+  if (opts?.intro && !still) engine.startIntro()
   if (S) engine.render(ctx, S)
   onReady()
 
@@ -48,6 +68,12 @@ export function createLoop(ctx: Ctx, tone: SandTone, size: number, still: boolea
       } else if (m.type === 'tone') {
         engine.setTone(m.tone)
         if (S) engine.render(ctx, S)
+      } else if (m.type === 'profile') {
+        engine.setProfile(m.profile)
+      } else if (m.type === 'mouse') {
+        engine.setMouse(m.mouse)
+      } else if (m.type === 'intro') {
+        if (!still) engine.startIntro()
       } else if (m.type === 'pointer') {
         engine.setPointer(m.x, m.y, m.inside, m.speed)
       } else if (m.type === 'run') {

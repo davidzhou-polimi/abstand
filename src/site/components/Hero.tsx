@@ -9,13 +9,20 @@ import styles from './Hero.module.css'
    La promessa occupa le prime quattro colonne e tutte le righe tranne l'ultima;
    la riga di fiducia sta nell'ultima riga. La sfera è la sabbia viva (renderer del
    Generatore sabbia), sotto la griglia. */
-export function Hero({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+/* sand=false: la sabbia non sta nella hero ma nel livello fisso di SandStage, che la tiene ferma anche
+   mentre scorrono i profili; la hero allora è trasparente e lascia vedere il piatto sotto la griglia. */
+export function Hero({ tone = 'light', sand = true }: { tone?: 'light' | 'dark'; sand?: boolean }) {
   const ref = useRef<HTMLElement>(null)
   const metrics = useGrid(ref)
 
   return (
-    <section ref={ref} className={styles.hero} data-tone={tone} style={gridVars(metrics)}>
-      <SandSphere className={styles.sphere} tone={tone} />
+    <section
+      ref={ref}
+      className={`${styles.hero} ${sand ? '' : styles.clear}`}
+      data-tone={tone}
+      style={gridVars(metrics)}
+    >
+      {sand && <SandSphere className={styles.sphere} tone={tone} />}
       <GridLines metrics={metrics} containerRef={ref} />
 
       <div className={styles.promise}>

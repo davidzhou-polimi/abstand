@@ -1,0 +1,63 @@
+/* Il piatto sta in un livello fisso alto quanto la hero: la hero e i profili gli scorrono sopra. */
+.stage {
+  --stage-h: max(600px, calc(100svh - var(--nav-height)));
+  position: relative;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+.layer {
+  position: sticky;
+  top: var(--nav-height);
+  height: var(--stage-h);
+  margin-bottom: calc(-1 * var(--stage-h));
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stage > section {
+  position: relative;
+  z-index: 1;
+}
+
+.profiles {
+  position: relative;
+}
+
+.step {
+  min-height: var(--stage-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-48);
+}
+
+.text {
+  width: min(624px, 46%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  opacity: 0.32;
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.step[data-active='true'] .text {
+  opacity: 1;
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Prototipo pensato per il desktop: sotto i 1024 px il piatto resta dietro i testi, centrato. */
+@media (max-width: 1024px) {
+  .text {
+    width: 100%;
+  }
+}

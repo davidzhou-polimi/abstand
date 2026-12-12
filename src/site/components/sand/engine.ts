@@ -7,6 +7,22 @@
    sabbia sparsa (David, 10 dic: il nucleo che si piegava in lobi non era fedele). */
 
 export type SandTone = 'light' | 'dark'
+/** Valori di un profilo: le cinque espressioni (despair, panic, euphoria, rage, revulsion) e la pelle, 0–1. */
+export type SandValues = { f: number[]; skin: number }
+/** Come il mouse disturba la sabbia: «scatter» la spinge via; «resonate» la spinge via e fa vibrare lo spicchio
+    (o l'anello interno) dove passa, che poi torna a riposo. */
+export type SandMouse = 'scatter' | 'resonate'
+export type SandOpts = { view: number; intro: boolean; mouse: SandMouse }
+
+/* I quattro profili, con i valori della libreria della cabina (PROFILES di abstand-sand.js). */
+const FACE_ON = [0.78, 0.88, 0.76, 0.88, 0.55]
+const FACE_OFF = [0.06, 0.08, 0.05, 0.07, 0.06]
+export const PROFILES: Record<'absolute' | 'disguised' | 'dramatic' | 'exposed', SandValues> = {
+  absolute: { f: FACE_OFF, skin: 0.08 },
+  disguised: { f: FACE_OFF, skin: 0.86 },
+  dramatic: { f: FACE_ON, skin: 0.08 },
+  exposed: { f: FACE_ON, skin: 0.86 },
+}
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 const makeCanvas = (S: number): AnyCanvas => {
@@ -215,9 +231,28 @@ export class SandEngine {
   private DL: AnyCanvas | null = null
   // disturbo del mouse: posizione nel piatto (da -1 a 1) ed energia locale
   private ptr = { x: 9, y: 9, inside: false, e: 0 }
+  // risonanza portata dal mouse: per spicchio (anello esterno) e per l'anello interno
+  private pa = [0, 0, 0, 0, 0]
+  private pskin = 0
+  private boost = 1 // dove il mouse fa risuonare il piatto, la sabbia si muove più svelta: la figura si vede subito
+  // profilo da mostrare (null = ciclo lento dei valori)
+  private profile: SandValues | null = null
+  private opts: SandOpts = { view: 1, intro: false, mouse: 'scatter' }
+  // entrata: ogni granello parte sparso fuori dal piatto, compare e vola al suo posto
+  private IX = new Float32Array(NP)
+  private IY = new Float32Array(NP)
+  private IA = new Float32Array(NP) // quando compare
+  private IM = new Float32Array(NP) // quando parte
+  private ID = new Float32Array(NP) // quanto dura il volo
+  private IC = new Float32Array(NP) // curvatura del volo
+  private it = -1 // secondi dall'inizio dell'entrata (-1 = nessuna entrata)
+  private introEnd = 0
+  private fullClear = true
 
-  constructor(tone: SandTone) {
+  constructor(tone: SandTone, opts?: Partial<SandOpts>, profile?: SandValues | null) {
     this.theme = THEMES[tone]
+    if (opts) this.opts = { ...this.opts, ...opts }
+    if (profile !== undefined) this.profile = profile
     for (let i = 0; i < NP; i++) {
       this.GO[i] = (Math.random() + Math.random() + Math.random() - 1.5) * 0.24
       this.RL[i] = Math.random()
@@ -240,7 +275,47 @@ export class SandEngine {
     this.DL = null
   }
 
+  /** Profilo da mostrare; null torna al ciclo lento. Il cambio è morbido (SMOOTH). */
+  setProfile(p: SandValues | null) {
+    this.profile = p
+  }
+
+  setMouse(m: SandMouse) {
+    this.opts.mouse = m
+  }
+
+  /** Fa ripartire l'entrata: i granelli tornano sparsi e invisibili, poi compaiono e convergono. */
+  startIntro() {
+    const H = (0.5 * this.opts.view) / RD // metà del lato del canvas, in raggi del piatto
+    let end = 0
+    for (let i = 0; i < NP; i++) {
+      // sparsi in tutto il canvas fuori dal piatto (un po' anche oltre il bordo, così entrano da fuori)
+      // corona attorno al piatto, fitta quanto basta per leggere il movimento (in parte oltre il bordo del canvas)
+      const R1 = 1.3
+      const R2 = Math.min(2.6, H * 1.15)
+      const a = Math.random() * 2 * P
+      const d = Math.sqrt(R1 * R1 + Math.random() * (R2 * R2 - R1 * R1))
+      this.IX[i] = Math.cos(a) * d
+      this.IY[i] = Math.sin(a) * d
+      this.IA[i] = Math.random() * 0.5
+      // prima partono i più vicini, così il piatto si riempie dal bordo verso il centro e da fuori arrivano gli altri
+      this.IM[i] = 0.5 + ((d - R1) / (R2 - R1)) * 0.6 + Math.random() * 0.5
+      this.ID[i] = 1.3 + Math.random() * 0.7
+      this.IC[i] = (Math.random() - 0.5) * 0.7
+      end = Math.max(end, this.IM[i] + this.ID[i])
+    }
+    this.introEnd = end
+    this.it = 0
+    this.fullClear = true
+  }
+
+  /** true mentre i granelli stanno ancora arrivando. */
+  get introRunning() {
+    return this.it >= 0 && this.it < this.introEnd
+  }
+
   private targets() {
+    if (this.profile) return { f: this.profile.f.slice(), skin: this.profile.skin }
     // le espressioni vanno da quasi ferme a molto alte; la pelle oscilla tra barriera intatta e barriera rotta
     return {
       f: this.drifts.map((d) => driftValue(d, this.clock, 0, 0.95)),
@@ -385,19 +460,19 @@ export class SandEngine {
       const A = this.FR(i, x, y, skin, fv)
       let st = 0.0002
       if (z === 1) st += zw(rho, Z1, Z2I + 0.02) * 0.0003
-      st = (st + Math.abs(A) * 0.03) * CFG.RSP
+      st = (st + Math.abs(A) * 0.03) * CFG.RSP * this.boost
       // vicino al mouse il piatto vibra forte: la sabbia salta via e poi si rideposita
       let D = 0
       if (near) {
         const dx = x - pt.x
         const dy = y - pt.y
         const d2 = dx * dx + dy * dy
-        if (d2 < 0.16) {
-          D = pt.e * Math.exp(-d2 / 0.02)
+        if (d2 < 0.2) {
+          D = pt.e * Math.exp(-d2 / 0.03)
           const dd = Math.sqrt(d2) + 1e-6
-          x += (dx / dd) * D * 0.012
-          y += (dy / dd) * D * 0.012
-          st += D * 0.05
+          x += (dx / dd) * D * 0.018
+          y += (dy / dd) * D * 0.018
+          st += D * 0.07
         }
       }
       const ox = x
@@ -476,6 +551,26 @@ export class SandEngine {
     pt.y = y
     pt.inside = inside
     if (inside) pt.e = Math.min(1, pt.e + Math.min(0.5, speed * 0.08))
+    if (inside && this.opts.mouse === 'resonate' && !this.introRunning) {
+      // l'emozione che arriva da fuori fa risuonare la parte del piatto dove passa
+      const r = Math.hypot(x, y)
+      const add = Math.min(0.25, speed * 0.03)
+      if (r > Z2 - 0.03 && r < 1.12) {
+        const th = Math.atan2(y, x)
+        let kb = 0
+        let db = 9
+        for (let k = 0; k < 5; k++) {
+          const d = Math.abs(angd(th, k))
+          if (d < db) {
+            db = d
+            kb = k
+          }
+        }
+        this.pa[kb] = Math.min(0.85, this.pa[kb] + add)
+      } else if (r > Z1 - 0.03 && r <= Z2 - 0.03) {
+        this.pskin = Math.min(0.8, this.pskin + add)
+      }
+    }
   }
 
   /** Avanza il tempo di dt secondi: i valori seguono il ciclo lento, la sabbia fa un passo. */
@@ -487,7 +582,14 @@ export class SandEngine {
     for (let k = 0; k < 5; k++) this.sm.f[k] += a * (tg.f[k] - this.sm.f[k])
     // l'energia del mouse si spegne in poco più di mezzo secondo
     this.ptr.e *= Math.exp(-dt / 0.6)
-    this.stepSand(this.sm.skin, this.sm.f)
+    // la risonanza del mouse si spegne in un paio di secondi: il piatto torna al suo stato
+    const kd = Math.exp(-dt / 2.4)
+    for (let k = 0; k < 5; k++) this.pa[k] *= kd
+    this.pskin *= kd
+    this.boost = 1 + 1.6 * Math.max(this.pskin, ...this.pa)
+    if (this.it >= 0) this.it += dt
+    const f = this.sm.f.map((v, k) => Math.max(v, this.pa[k]))
+    this.stepSand(Math.max(this.sm.skin, this.pskin), f)
   }
 
   /* granelli quadrati e netti, di quattro grandezze; dove si sovrappongono la luce si somma */
@@ -495,7 +597,7 @@ export class SandEngine {
     const cvs = makeCanvas(S)
     const c2 = cvs.getContext('2d') as Ctx2D
     const img = c2.createImageData(S, S)
-    const b = Math.max(1.1, S / 560)
+    const b = Math.max(1.1, S / this.opts.view / 560)
     const stamps = [0.7, 0.9, 1.1, 1.4].map((k) => {
       const sd = Math.max(1, Math.round(b * k * 1.25))
       const pts: number[] = []
@@ -521,7 +623,7 @@ export class SandEngine {
       return ((q ^ (q >>> 14)) >>> 0) / 4294967296
     }
     const c = S / 2
-    const Rp = RD * S
+    const Rp = (RD * S) / this.opts.view
     const px1 = (x: number, y: number, a: number) => {
       const X = Math.round(c + x * Rp)
       const Y = Math.round(c + y * Rp)
@@ -532,7 +634,7 @@ export class SandEngine {
       d[o + 2] = ink[2]
       d[o + 3] = Math.min(255, d[o + 3] + a)
     }
-    const k = (S * S) / 1e6
+    const k = (S * S) / this.opts.view ** 2 / 1e6
     for (let n = 0; n < 30000 * k; n++) {
       const a = rnd() * 6.2832
       const r = Math.sqrt(rnd())
@@ -544,24 +646,57 @@ export class SandEngine {
 
   render(ctx: Ctx2D, S: number) {
     const c = S / 2
-    const Rp = RD * S
+    const view = this.opts.view
+    const Rp = (RD * S) / view // il piatto occupa 1/view del canvas: il resto serve all'entrata
+    const it = this.it
+    const intro = this.it >= 0 && this.it < this.introEnd + 0.05
+    if (this.it >= 0 && !intro && this.it < this.introEnd + 1) {
+      this.fullClear = true
+      this.it = this.introEnd + 1
+    }
+    // il fondo del piatto e la polvere compaiono quando la sabbia è quasi arrivata
+    const dustA = it < 0 ? 1 : Math.min(1, Math.max(0, (it - this.introEnd * 0.55) / (this.introEnd * 0.4)))
     ctx.clearRect(0, 0, S, S)
+    ctx.globalAlpha = dustA
     ctx.fillStyle = this.theme.bg
     ctx.beginPath()
     ctx.arc(c, c, Rp * 1.014, 0, 7)
     ctx.fill()
     if (!this.DL || this.DL.width !== S) this.makeDust(S)
     ctx.drawImage(this.DL!, 0, 0)
-    if (!this.SL || this.SL.S !== S) this.makeSandLayer(S)
+    ctx.globalAlpha = 1
+    if (!this.SL || this.SL.S !== S) {
+      this.makeSandLayer(S)
+      this.fullClear = true
+    }
     const L = this.SL!
     const d8 = L.img.data
-    L.u32.fill(this.theme.u32)
+    // fuori dall'entrata si ridisegna solo il quadrato del piatto
+    const pad = Math.ceil(Rp * 1.03) + 4
+    const x0 = intro || this.fullClear ? 0 : Math.max(0, Math.floor(c - pad))
+    const x1 = intro || this.fullClear ? S : Math.min(S, Math.ceil(c + pad))
+    if (x0 === 0) L.u32.fill(this.theme.u32)
+    else for (let yy = x0; yy < x1; yy++) L.u32.fill(this.theme.u32, yy * S + x0, yy * S + x1)
     const { vx, vy, gs, ga, pz } = this
     const tb = performance.now() / 1000
     const NA = CFG.NAMP
     for (let n = 0; n < NP; n++) {
       let x = vx[n]
       let y = vy[n]
+      let fade = 1
+      if (intro) {
+        fade = Math.min(1, Math.max(0, (it - this.IA[n]) / 0.6))
+        if (fade <= 0) continue
+        let p = Math.min(1, Math.max(0, (it - this.IM[n]) / this.ID[n]))
+        p = p * p * p * (p * (p * 6 - 15) + 10) // partenza e arrivo morbidi
+        const sx = this.IX[n] + Math.sin(it * 0.9 + n) * 0.01
+        const sy = this.IY[n] + Math.cos(it * 0.8 + n * 1.3) * 0.01
+        const dx = x - sx
+        const dy = y - sy
+        const bend = this.IC[n] * Math.sin(P * p) // il volo curva un poco, come portato dal vento
+        x = sx + dx * p - dy * bend
+        y = sy + dy * p + dx * bend
+      }
       if (NA && pz[n] === 0) {
         // nucleo: ogni granello brulica un poco attorno al suo posto (solo nel disegno); il pallino centrale resta fermo
         const qn = Math.min(1, Math.hypot(x, y) / HI[0])
@@ -569,9 +704,12 @@ export class SandEngine {
         x += NA * Math.sin(tb * 1.9 + ph * 7) * qn
         y += NA * Math.cos(tb * 1.6 + ph * 11) * qn
       }
-      const o = Math.round(c + y * Rp) * S + Math.round(c + x * Rp)
+      const X = Math.round(c + x * Rp)
+      const Y = Math.round(c + y * Rp)
+      if (X < 0 || Y < 0 || X >= S - 4 || Y >= S - 4) continue
+      const o = Y * S + X
       const st = L.stamps[gs[n]]
-      const g = ga[n]
+      const g = ga[n] * fade
       for (let k = 0; k < st.length; k += 2) {
         const q = (o + st[k]) * 4 + 3
         if (q < 3 || q >= d8.length) continue
@@ -579,7 +717,9 @@ export class SandEngine {
         d8[q] = v > 255 ? 255 : v
       }
     }
-    L.c2.putImageData(L.img, 0, 0)
+    if (x0 === 0) L.c2.putImageData(L.img, 0, 0)
+    else L.c2.putImageData(L.img, 0, 0, x0, x0, x1 - x0, x1 - x0)
+    this.fullClear = false
     ctx.drawImage(L.cvs, 0, 0)
   }
 }

@@ -1,14 +1,14 @@
 import { Closing } from '../components/Closing'
-import { Hero } from '../components/Hero'
+import { SandStage } from '../components/SandStage'
 import { PressStrip } from '../components/PressStrip'
 import { Sketch } from '../components/Sketch'
 
 /* Frame Figma «Home · v0.1». Hero E scura (testi a sinistra, sabbia viva a destra), poi le sezioni
    ancora in abbozzo con il loro testo, la striscia stampa e la chiusura scura. */
-export function Home({ heroTone = 'dark' }: { heroTone?: 'light' | 'dark' }) {
+export function Home({ heroTone = 'dark', mouse = 'resonate' }: { heroTone?: 'light' | 'dark'; mouse?: 'scatter' | 'resonate' }) {
   return (
     <main>
-      <Hero tone={heroTone} />
+      <SandStage tone={heroTone} mouse={mouse} />
       <Sketch id="vision" name="Our vision">{`A world where what you feel is your own.
 
 Short text: today other people’s emotions reach us before we choose them – a colleague’s tension, a stranger’s fear, the mood of a crowded room. We are building a world where everyone keeps a clear line between what others feel and what they feel. Not feeling less: feeling only what is yours.

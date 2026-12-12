@@ -7,6 +7,10 @@
   color: var(--color-text-primary);
 }
 
+.clear {
+  background: transparent;
+}
+
 /* In Figma 814 × 813 su 1440 × 918, con il centro all'84% della larghezza e al 53% dell'altezza. */
 .sphere {
   position: absolute;

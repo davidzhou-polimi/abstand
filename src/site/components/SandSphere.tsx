@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { SandTone } from './sand/engine'
+import type { SandMouse, SandTone, SandValues } from './sand/engine'
 import { createLoop, type SandMsg } from './sand/loop'
 
 /* La sabbia della hero, viva: la versione confermata del Generatore sabbia con i parametri che variano di continuo.
@@ -8,13 +8,32 @@ import { createLoop, type SandMsg } from './sand/loop'
    non si vede; con «riduci movimento» resta un disegno fermo. */
 const PLATE_RADIUS = 0.4 // raggio del piatto rispetto al lato del canvas (RD del generatore)
 
-export function SandSphere({ tone, className }: { tone: SandTone; className?: string }) {
+type Props = {
+  tone: SandTone
+  className?: string
+  /** Lato del canvas rispetto al riquadro del piatto: oltre 1 lascia spazio ai granelli che arrivano da fuori. */
+  view?: number
+  /** I granelli partono sparsi, compaiono e convergono a formare il grafico. */
+  intro?: boolean
+  mouse?: SandMouse
+  /** Profilo da mostrare; null = ciclo lento dei valori. */
+  profile?: SandValues | null
+}
+
+export function SandSphere({ tone, className, view = 1, intro = false, mouse = 'scatter', profile = null }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const send = useRef<(m: SandMsg) => void>(() => {})
+  const first = useRef({ profile, mouse })
 
   useEffect(() => {
     send.current({ type: 'tone', tone })
   }, [tone])
+  useEffect(() => {
+    send.current({ type: 'profile', profile })
+  }, [profile])
+  useEffect(() => {
+    send.current({ type: 'mouse', mouse })
+  }, [mouse])
 
   useEffect(() => {
     const box = ref.current
@@ -22,9 +41,10 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
     // un canvas nuovo a ogni montaggio: una volta passato al worker non si può riusare
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const sizeOf = () => {
-      const r = cv.getBoundingClientRect()
-      return Math.min(1400, Math.round(r.width * Math.min(2, window.devicePixelRatio || 1)))
+      const r = box.getBoundingClientRect()
+      return Math.min(view > 1 ? 2400 : 1400, Math.round(r.width * view * Math.min(2, window.devicePixelRatio || 1)))
     }
+    const opts = { view, intro, mouse: first.current.mouse }
     const ready = () => {
       box.dataset.ready = 'true'
     }
@@ -32,7 +52,9 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
     let worker: Worker | null = null
     let cv = document.createElement('canvas')
     const mount = () => {
-      cv.style.cssText = 'display:block;width:100%;height:100%'
+      // il canvas è più grande del riquadro (view) e centrato su di esso
+      const off = ((view - 1) / 2) * 100
+      cv.style.cssText = `display:block;position:absolute;left:${-off}%;top:${-off}%;width:${view * 100}%;height:${view * 100}%`
       box.appendChild(cv)
     }
     // ripiego: la sabbia gira nella pagina (browser senza OffscreenCanvas o worker non caricato)
@@ -42,7 +64,7 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
       mount()
       const ctx = cv.getContext('2d')
       if (!ctx) return
-      const loop = createLoop(ctx, tone, sizeOf(), still, ready)
+      const loop = createLoop(ctx, tone, sizeOf(), still, ready, opts, first.current.profile)
       send.current = (m) => loop.handle(m)
       run()
     }
@@ -64,7 +86,10 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
         worker = null
         runHere()
       }
-      worker.postMessage({ type: 'init', canvas: off, tone, size: sizeOf(), still } satisfies SandMsg, [off])
+      worker.postMessage(
+        { type: 'init', canvas: off, tone, size: sizeOf(), still, opts, profile: first.current.profile } satisfies SandMsg,
+        [off],
+      )
       send.current = (m) => worker?.postMessage(m)
     } catch {
       worker?.terminate()
@@ -90,7 +115,7 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
     let ly = 0
     let lt = 0
     const onMove = (e: PointerEvent) => {
-      const r = cv.getBoundingClientRect()
+      const r = box.getBoundingClientRect()
       const R = r.width * PLATE_RADIUS
       const x = (e.clientX - (r.left + r.width / 2)) / R
       const y = (e.clientY - (r.top + r.height / 2)) / R

@@ -24,7 +24,13 @@ function ScrollOnNavigate() {
 /* La hero della home è quella scura (Hero E scura). Anteprima della chiara: ?tone=light */
 function HomeWithTone() {
   const [params] = useSearchParams()
-  return <Home heroTone={params.get('tone') === 'light' ? 'light' : 'dark'} />
+  // ?mouse=scatter: il mouse spinge via la sabbia e basta (come prima), senza far risuonare lo spicchio
+  return (
+    <Home
+      heroTone={params.get('tone') === 'light' ? 'light' : 'dark'}
+      mouse={params.get('mouse') === 'scatter' ? 'scatter' : 'resonate'}
+    />
+  )
 }
 
 export function SiteApp() {
