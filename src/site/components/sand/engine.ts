@@ -293,28 +293,24 @@ export class SandEngine {
   /** Fa ripartire l'entrata: i granelli partono da tutta la superficie visibile, già in movimento,
       e compaiono mentre viaggiano verso il loro posto nel piatto. */
   startIntro() {
-    const { W, H, cx, cy, R } = this.geo
-    // la superficie del canvas in raggi del piatto, un poco allargata: alcuni entrano da fuori
-    const x0 = (-cx / R) * 1.06 - 0.1
-    const x1 = ((W - cx) / R) * 1.06 + 0.1
-    const y0 = (-cy / R) * 1.06 - 0.1
-    const y1 = ((H - cy) / R) * 1.06 + 0.1
-    const far = Math.max(Math.hypot(x0, y0), Math.hypot(x1, y0), Math.hypot(x0, y1), Math.hypot(x1, y1))
+    const { cx, R } = this.geo
+    // corona attorno al piatto, uguale in tutte le direzioni: va fino al bordo sinistro dello schermo,
+    // e dove lo schermo finisce prima (destra, sopra, sotto) i granelli entrano da fuori
+    const R1 = 1.25
+    const R2 = Math.max(3, (cx / R) * 1.05)
     let end = 0
     for (let i = 0; i < NP; i++) {
-      let x = 0
-      let y = 0
-      do {
-        x = x0 + Math.random() * (x1 - x0)
-        y = y0 + Math.random() * (y1 - y0)
-      } while (x * x + y * y < 1.1)
-      this.IX[i] = x
-      this.IY[i] = y
-      // tutti alla stessa velocità, dritti al loro posto: partono scaglionati, così arrivano uno dopo l'altro
-      // e il grafico si forma direttamente al suo posto, senza raccogliersi prima in una nuvola
-      const dist = Math.hypot(this.tx(i) - x, this.ty(i) - y)
-      this.IM[i] = Math.random() * 1.7
-      this.ID[i] = Math.max(0.5, (dist / far) * 2.2)
+      // ogni granello arriva dal suo lato: parte nella direzione del suo posto nel piatto (con uno scarto),
+      // così nessuno attraversa il grafico e la sabbia arriva bilanciata da ogni direzione
+      const ta = Math.atan2(this.ty(i), this.tx(i))
+      const a = ta + (Math.random() - 0.5) * 0.7
+      const d = Math.sqrt(R1 * R1 + Math.random() * (R2 * R2 - R1 * R1))
+      this.IX[i] = Math.cos(a) * d
+      this.IY[i] = Math.sin(a) * d
+      // arrivano quasi tutti insieme (in mezzo secondo): il grafico si completa con gli ultimi granelli.
+      // Chi parte da più lontano va più veloce; nessuno rallenta prima del suo posto
+      this.IM[i] = Math.random() * 0.4
+      this.ID[i] = 2.0 + Math.random() * 0.5 - this.IM[i]
       end = Math.max(end, this.IM[i] + this.ID[i])
     }
     this.introEnd = end
@@ -744,8 +740,8 @@ export class SandEngine {
         const p0 = (it - this.IM[n]) / this.ID[n]
         if (p0 < 1) {
           const p = Math.max(0, p0)
-          // già in movimento quando compare, a velocità costante; rallenta appena all'arrivo
-          const e = 1 - (1 - p) ** 1.5
+          // già in movimento quando compare, a velocità costante; frena solo nell'ultimo tratto
+          const e = 1 - (1 - p) ** 1.25
           const sx = this.IX[n]
           const sy = this.IY[n]
           const dx = x - sx
