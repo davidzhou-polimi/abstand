@@ -247,7 +247,6 @@ export class SandEngine {
   private IY = new Float32Array(NP)
   private IM = new Float32Array(NP) // quando parte
   private ID = new Float32Array(NP) // quanto dura il volo
-  private IC = new Float32Array(NP) // curvatura del volo
   private it = -1 // secondi dall'inizio dell'entrata (-1 = nessuna entrata)
   private introEnd = 0
 
@@ -311,15 +310,22 @@ export class SandEngine {
       } while (x * x + y * y < 1.1)
       this.IX[i] = x
       this.IY[i] = y
-      const d = Math.hypot(x, y) / far
-      // partono quasi tutti subito; i più lontani viaggiano un poco più a lungo
-      this.IM[i] = Math.random() * 0.6
-      this.ID[i] = 1.8 + d * 1.0 + Math.random() * 0.6
-      this.IC[i] = (Math.random() - 0.5) * 0.5
+      // tutti alla stessa velocità, dritti al loro posto: partono scaglionati, così arrivano uno dopo l'altro
+      // e il grafico si forma direttamente al suo posto, senza raccogliersi prima in una nuvola
+      const dist = Math.hypot(this.tx(i) - x, this.ty(i) - y)
+      this.IM[i] = Math.random() * 1.7
+      this.ID[i] = Math.max(0.5, (dist / far) * 2.2)
       end = Math.max(end, this.IM[i] + this.ID[i])
     }
     this.introEnd = end
     this.it = 0
+  }
+
+  private tx(i: number) {
+    return this.vx[i]
+  }
+  private ty(i: number) {
+    return this.vy[i]
   }
 
   /** true mentre i granelli stanno ancora arrivando. */
@@ -738,15 +744,15 @@ export class SandEngine {
         const p0 = (it - this.IM[n]) / this.ID[n]
         if (p0 < 1) {
           const p = Math.max(0, p0)
-          // già in movimento quando compare, a velocità quasi costante; rallenta solo arrivando
-          const e = Math.sin((p * P) / 2)
+          // già in movimento quando compare, a velocità costante; rallenta appena all'arrivo
+          const e = 1 - (1 - p) ** 1.5
           const sx = this.IX[n]
           const sy = this.IY[n]
           const dx = x - sx
           const dy = y - sy
-          const bend = this.IC[n] * Math.sin(P * e) // il volo curva un poco, come portato dal vento
-          const fx = sx + dx * e - dy * bend
-          const fy = sy + dy * e + dx * bend
+          // dritto al suo posto, in un solo movimento (David, 12 dic: niente curve che lo fanno raccogliere prima)
+          const fx = sx + dx * e
+          const fy = sy + dy * e
           // compare nel primo tratto del viaggio, mentre si muove
           const fade = Math.min(1, p / 0.18) * ga[n]
           const lv = Math.min(5, Math.floor(fade * 6))
