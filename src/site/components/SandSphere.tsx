@@ -1,18 +1,22 @@
 import { useEffect, useRef } from 'react'
-import type { SandMouse, SandTone, SandValues } from './sand/engine'
+import type { SandGeo, SandMouse, SandTone, SandValues } from './sand/engine'
 import { createLoop, type SandMsg } from './sand/loop'
 
 /* La sabbia della hero, viva: la versione confermata del Generatore sabbia con i parametri che variano di continuo.
    Il mouse sul piatto è un'emozione che arriva da fuori: smuove la sabbia delle fasce dove passa, poi la sabbia
    torna al suo posto; il nucleo resta sempre fermo, come nella versione confermata. Gira in un worker quando il browser lo permette; si ferma quando la hero
    non si vede; con «riduci movimento» resta un disegno fermo. */
-const PLATE_RADIUS = 0.4 // raggio del piatto rispetto al lato del canvas (RD del generatore)
+/* Dove sta il piatto nel riquadro: centro in frazioni di larghezza e altezza, raggio in frazione dell'altezza.
+   Nella hero quadrata il piatto è al centro con raggio 0,4 del lato (RD del generatore). */
+export type PlatePlace = { x: number; y: number; r: number }
+const CENTERED: PlatePlace = { x: 0.5, y: 0.5, r: 0.4 }
 
 type Props = {
   tone: SandTone
   className?: string
-  /** Lato del canvas rispetto al riquadro del piatto: oltre 1 lascia spazio ai granelli che arrivano da fuori. */
-  view?: number
+  /** Dove sta il piatto nel riquadro (default: al centro di un riquadro quadrato). Un riquadro grande quanto la
+      sezione lascia ai granelli dell'entrata tutto lo spazio per arrivare. */
+  plate?: PlatePlace
   /** I granelli partono sparsi, compaiono e convergono a formare il grafico. */
   intro?: boolean
   mouse?: SandMouse
@@ -20,7 +24,7 @@ type Props = {
   profile?: SandValues | null
 }
 
-export function SandSphere({ tone, className, view = 1, intro = false, mouse = 'scatter', profile = null }: Props) {
+export function SandSphere({ tone, className, plate = CENTERED, intro = false, mouse = 'scatter', profile = null }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const send = useRef<(m: SandMsg) => void>(() => {})
   const first = useRef({ profile, mouse })
@@ -40,11 +44,16 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
     if (!box) return
     // un canvas nuovo a ogni montaggio: una volta passato al worker non si può riusare
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const sizeOf = () => {
+    const geoOf = (): SandGeo => {
       const r = box.getBoundingClientRect()
-      return Math.min(view > 1 ? 2400 : 1400, Math.round(r.width * view * Math.min(2, window.devicePixelRatio || 1)))
+      // densità dei pixel fino a 2, ma il canvas resta sotto i 4,5 milioni di pixel
+      let k = Math.min(2, window.devicePixelRatio || 1)
+      k = Math.min(k, Math.sqrt(4.5e6 / Math.max(1, r.width * r.height)), (2 * 1400) / Math.max(1, r.height * plate.r * 2.5))
+      const W = Math.round(r.width * k)
+      const H = Math.round(r.height * k)
+      return { W, H, cx: plate.x * W, cy: plate.y * H, R: plate.r * H }
     }
-    const opts = { view, intro, mouse: first.current.mouse }
+    const opts = { intro, mouse: first.current.mouse }
     const ready = () => {
       box.dataset.ready = 'true'
     }
@@ -52,9 +61,7 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
     let worker: Worker | null = null
     let cv = document.createElement('canvas')
     const mount = () => {
-      // il canvas è più grande del riquadro (view) e centrato su di esso
-      const off = ((view - 1) / 2) * 100
-      cv.style.cssText = `display:block;position:absolute;left:${-off}%;top:${-off}%;width:${view * 100}%;height:${view * 100}%`
+      cv.style.cssText = 'display:block;width:100%;height:100%'
       box.appendChild(cv)
     }
     // ripiego: la sabbia gira nella pagina (browser senza OffscreenCanvas o worker non caricato)
@@ -64,7 +71,7 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
       mount()
       const ctx = cv.getContext('2d')
       if (!ctx) return
-      const loop = createLoop(ctx, tone, sizeOf(), still, ready, opts, first.current.profile)
+      const loop = createLoop(ctx, tone, geoOf(), still, ready, opts, first.current.profile)
       send.current = (m) => loop.handle(m)
       run()
     }
@@ -87,7 +94,7 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
         runHere()
       }
       worker.postMessage(
-        { type: 'init', canvas: off, tone, size: sizeOf(), still, opts, profile: first.current.profile } satisfies SandMsg,
+        { type: 'init', canvas: off, tone, geo: geoOf(), still, opts, profile: first.current.profile } satisfies SandMsg,
         [off],
       )
       send.current = (m) => worker?.postMessage(m)
@@ -97,7 +104,7 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
       queueMicrotask(runHere)
     }
 
-    const ro = new ResizeObserver(() => send.current({ type: 'size', size: sizeOf() }))
+    const ro = new ResizeObserver(() => send.current({ type: 'size', geo: geoOf() }))
     ro.observe(box)
 
     let visible = true
@@ -116,9 +123,9 @@ export function SandSphere({ tone, className, view = 1, intro = false, mouse = '
     let lt = 0
     const onMove = (e: PointerEvent) => {
       const r = box.getBoundingClientRect()
-      const R = r.width * PLATE_RADIUS
-      const x = (e.clientX - (r.left + r.width / 2)) / R
-      const y = (e.clientY - (r.top + r.height / 2)) / R
+      const R = r.height * plate.r
+      const x = (e.clientX - (r.left + r.width * plate.x)) / R
+      const y = (e.clientY - (r.top + r.height * plate.y)) / R
       const inside = x * x + y * y < 1.3
       const now = performance.now()
       const dt = Math.max(0.008, (now - lt) / 1000)

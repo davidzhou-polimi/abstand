@@ -12,7 +12,7 @@ self.onmessage = (e: MessageEvent<SandMsg>) => {
     loop = createLoop(
       ctx,
       m.tone,
-      m.size,
+      m.geo,
       m.still,
       () => (self as unknown as Worker).postMessage({ type: 'ready' }),
       m.opts,

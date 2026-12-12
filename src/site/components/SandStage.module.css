@@ -16,6 +16,11 @@
   z-index: 0;
 }
 
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
 .stage > section {
   position: relative;
   z-index: 1;

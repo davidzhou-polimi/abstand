@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Hero } from './Hero'
 import { SandSphere } from './SandSphere'
 import { PROFILES, type SandMouse, type SandValues } from './sand/engine'
-import heroStyles from './Hero.module.css'
 import styles from './SandStage.module.css'
 
 /* PROTOTIPO (12 dic, idea di David): un solo piatto di sabbia per la hero e per i profili.
@@ -12,6 +11,8 @@ import styles from './SandStage.module.css'
      alla fine torna ad Absolute e se ne va con la sezione.
    IPOTESI di Claude: la sezione dei profili subito dopo la hero; ordine Disguised, Dramatic, Exposed, poi Absolute
    (il ritorno). Testi dei profili presi dalla pagina How it works; la legenda degli anelli è di Claude. */
+const PLATE = { x: 0.84, y: 0.53, r: 0.886 * 0.4 }
+
 type Step = { id: string; name: string; values: SandValues; title: string; text: string; caption?: string }
 
 const STEPS: Step[] = [
@@ -91,7 +92,9 @@ export function SandStage({ tone = 'dark', mouse = 'resonate' }: { tone?: 'light
   return (
     <div className={styles.stage} data-tone={tone}>
       <div className={styles.layer} aria-hidden="true">
-        <SandSphere className={heroStyles.sphere} tone={tone} view={1.8} intro mouse={mouse} profile={values} />
+        {/* la tela copre tutto il livello (i granelli arrivano da tutto lo schermo); il piatto sta dove la hero
+            lo mette in Figma: centro all'84% e al 53%, diametro 88,6% dell'altezza */}
+        <SandSphere className={styles.canvas} tone={tone} plate={PLATE} intro mouse={mouse} profile={values} />
       </div>
       <Hero tone={tone} sand={false} />
       <section className={styles.profiles} aria-label="Profiles">
