@@ -293,24 +293,20 @@ export class SandEngine {
   /** Fa ripartire l'entrata: i granelli partono da tutta la superficie visibile, già in movimento,
       e compaiono mentre viaggiano verso il loro posto nel piatto. */
   startIntro() {
-    const { cx, R } = this.geo
-    // corona attorno al piatto, uguale in tutte le direzioni: va fino al bordo sinistro dello schermo,
-    // e dove lo schermo finisce prima (destra, sopra, sotto) i granelli entrano da fuori
-    const R1 = 1.25
-    const R2 = Math.max(3, (cx / R) * 1.05)
+    // Come nella reference di David (pagina del launcher Epic Games, 12 dic): i punti partono da una nuvola rada
+    // poco più grande del disegno, tutto attorno, e si posano in fretta al loro posto, ognuno col suo tempo.
+    // Niente viaggi lunghi da tutto lo schermo: l'entrata dura poco più di un secondo.
+    const R1 = 1.05
+    const R2 = 2.1
     let end = 0
     for (let i = 0; i < NP; i++) {
-      // ogni granello arriva dal suo lato: parte nella direzione del suo posto nel piatto (con uno scarto),
-      // così nessuno attraversa il grafico e la sabbia arriva bilanciata da ogni direzione
       const ta = Math.atan2(this.ty(i), this.tx(i))
-      const a = ta + (Math.random() - 0.5) * 0.7
+      const a = ta + (Math.random() - 0.5) * 1.6
       const d = Math.sqrt(R1 * R1 + Math.random() * (R2 * R2 - R1 * R1))
       this.IX[i] = Math.cos(a) * d
       this.IY[i] = Math.sin(a) * d
-      // arrivano quasi tutti insieme (in mezzo secondo): il grafico si completa con gli ultimi granelli.
-      // Chi parte da più lontano va più veloce; nessuno rallenta prima del suo posto
-      this.IM[i] = Math.random() * 0.4
-      this.ID[i] = 2.0 + Math.random() * 0.5 - this.IM[i]
+      this.IM[i] = Math.random() * 0.3
+      this.ID[i] = 0.6 + Math.random() * 0.55
       end = Math.max(end, this.IM[i] + this.ID[i])
     }
     this.introEnd = end
@@ -740,8 +736,8 @@ export class SandEngine {
         const p0 = (it - this.IM[n]) / this.ID[n]
         if (p0 < 1) {
           const p = Math.max(0, p0)
-          // già in movimento quando compare, a velocità costante; frena solo nell'ultimo tratto
-          const e = 1 - (1 - p) ** 1.25
+          // parte veloce e si posa morbido (come un'animazione cubic-out); ognuno ha la sua durata
+          const e = 1 - (1 - p) ** 3
           const sx = this.IX[n]
           const sy = this.IY[n]
           const dx = x - sx
@@ -750,7 +746,7 @@ export class SandEngine {
           const fx = sx + dx * e
           const fy = sy + dy * e
           // compare nel primo tratto del viaggio, mentre si muove
-          const fade = Math.min(1, p / 0.18) * ga[n]
+          const fade = Math.min(1, p / 0.25) * ga[n] * 0.8
           const lv = Math.min(5, Math.floor(fade * 6))
           if (fade > 0.02) fly[lv].push(cx + fx * R, cy + fy * R, gpx![gs[n]])
           continue
