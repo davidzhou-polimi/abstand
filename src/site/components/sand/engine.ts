@@ -6,19 +6,13 @@
    Il nucleo è sempre quello confermato, fermo anche sotto il mouse: pallino pieno, un cerchio sfumato,
    sabbia sparsa (David, 10 dic: il nucleo che si piegava in lobi non era fedele). */
 
+import { GrainRenderer } from './grains'
+
 export type SandTone = 'light' | 'dark'
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
-type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
-const makeCanvas = (S: number): AnyCanvas => {
-  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(S, S)
-  const c = document.createElement('canvas')
-  c.width = c.height = S
-  return c
-}
-
 const THEMES = {
-  dark: { bg: '#171615', ink: [253, 253, 253] as readonly number[], u32: 0x00fdfdfd },
-  light: { bg: '#FDFDFD', ink: [23, 22, 21] as readonly number[], u32: 0x00151617 },
+  dark: { bg: '#171615', ink: [253, 253, 253] as readonly number[] },
+  light: { bg: '#FDFDFD', ink: [23, 22, 21] as readonly number[] },
 }
 
 const NP = 22000
@@ -211,8 +205,6 @@ export class SandEngine {
   private clock = Math.random() * 200
   private sm = { skin: 0, f: [0, 0, 0, 0, 0] }
   private theme: (typeof THEMES)['light'] = THEMES.light
-  private SL: { S: number; cvs: AnyCanvas; c2: Ctx2D; img: ImageData; u32: Uint32Array; stamps: number[][] } | null = null
-  private DL: AnyCanvas | null = null
   // disturbo del mouse: posizione nel piatto (da -1 a 1) ed energia locale
   private ptr = { x: 9, y: 9, inside: false, e: 0 }
 
@@ -236,8 +228,6 @@ export class SandEngine {
   setTone(tone: SandTone) {
     if (this.theme === THEMES[tone]) return
     this.theme = THEMES[tone]
-    this.SL = null
-    this.DL = null
   }
 
   private targets() {
@@ -490,73 +480,13 @@ export class SandEngine {
     this.stepSand(this.sm.skin, this.sm.f)
   }
 
-  /* granelli quadrati e netti, di quattro grandezze; dove si sovrappongono la luce si somma */
-  private makeSandLayer(S: number) {
-    const cvs = makeCanvas(S)
-    const c2 = cvs.getContext('2d') as Ctx2D
-    const img = c2.createImageData(S, S)
-    const b = Math.max(1.1, S / 560)
-    const stamps = [0.7, 0.9, 1.1, 1.4].map((k) => {
-      const sd = Math.max(1, Math.round(b * k * 1.25))
-      const pts: number[] = []
-      for (let j = 0; j < sd; j++) for (let i = 0; i < sd; i++) pts.push(j * S + i, 235)
-      return pts
-    })
-    this.SL = { S, cvs, c2, img, u32: new Uint32Array(img.data.buffer), stamps }
-  }
-
-  /* polvere rada sulla superficie del piatto, disegnata una volta */
-  private makeDust(S: number) {
-    const cvs = makeCanvas(S)
-    const c2 = cvs.getContext('2d') as Ctx2D
-    const img = c2.createImageData(S, S)
-    const d = img.data
-    const ink = this.theme.ink
-    let sd = 7
-    const rnd = () => {
-      sd |= 0
-      sd = (sd + 0x6d2b79f5) | 0
-      let q = Math.imul(sd ^ (sd >>> 15), 1 | sd)
-      q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q
-      return ((q ^ (q >>> 14)) >>> 0) / 4294967296
-    }
-    const c = S / 2
-    const Rp = RD * S
-    const px1 = (x: number, y: number, a: number) => {
-      const X = Math.round(c + x * Rp)
-      const Y = Math.round(c + y * Rp)
-      if (X < 0 || Y < 0 || X >= S || Y >= S) return
-      const o = (Y * S + X) * 4
-      d[o] = ink[0]
-      d[o + 1] = ink[1]
-      d[o + 2] = ink[2]
-      d[o + 3] = Math.min(255, d[o + 3] + a)
-    }
-    const k = (S * S) / 1e6
-    for (let n = 0; n < 30000 * k; n++) {
-      const a = rnd() * 6.2832
-      const r = Math.sqrt(rnd())
-      px1(Math.cos(a) * r, Math.sin(a) * r, 14 + rnd() * 30)
-    }
-    c2.putImageData(img, 0, 0)
-    this.DL = cvs
-  }
+  /* granelli pieni e irregolari, a qualsiasi risoluzione: vedi grains.ts (versione scelta da David il 16 dic) */
+  private GR = new GrainRenderer(NP)
+  private rx = new Float32Array(NP)
+  private ry = new Float32Array(NP)
 
   render(ctx: Ctx2D, S: number) {
-    const c = S / 2
-    const Rp = RD * S
-    ctx.clearRect(0, 0, S, S)
-    ctx.fillStyle = this.theme.bg
-    ctx.beginPath()
-    ctx.arc(c, c, Rp * 1.014, 0, 7)
-    ctx.fill()
-    if (!this.DL || this.DL.width !== S) this.makeDust(S)
-    ctx.drawImage(this.DL!, 0, 0)
-    if (!this.SL || this.SL.S !== S) this.makeSandLayer(S)
-    const L = this.SL!
-    const d8 = L.img.data
-    L.u32.fill(this.theme.u32)
-    const { vx, vy, gs, ga, pz } = this
+    const { vx, vy, pz, rx, ry } = this
     const tb = performance.now() / 1000
     const NA = CFG.NAMP
     for (let n = 0; n < NP; n++) {
@@ -569,20 +499,14 @@ export class SandEngine {
         x += NA * Math.sin(tb * 1.9 + ph * 7) * qn
         y += NA * Math.cos(tb * 1.6 + ph * 11) * qn
       }
-      const o = Math.round(c + y * Rp) * S + Math.round(c + x * Rp)
-      const st = L.stamps[gs[n]]
-      const g = ga[n]
-      for (let k = 0; k < st.length; k += 2) {
-        const q = (o + st[k]) * 4 + 3
-        if (q < 3 || q >= d8.length) continue
-        const v = d8[q] + st[k + 1] * g
-        d8[q] = v > 255 ? 255 : v
-      }
+      rx[n] = x
+      ry[n] = y
     }
-    L.c2.putImageData(L.img, 0, 0)
-    ctx.drawImage(L.cvs, 0, 0)
+    ctx.putImageData(this.GR.render(S, rx, ry, this.gs, this.ga, this.theme.ink, hexRGB(this.theme.bg)), 0, 0)
   }
 }
+
+const hexRGB = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 
 /** Frazione del lato del canvas occupata dal piatto (bordo di polvere compreso). */
 export const PLATE_FRACTION = 2 * RD * 1.014

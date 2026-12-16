@@ -23,7 +23,8 @@ export function SandSphere({ tone, className }: { tone: SandTone; className?: st
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const sizeOf = () => {
       const r = cv.getBoundingClientRect()
-      return Math.min(1400, Math.round(r.width * Math.min(2, window.devicePixelRatio || 1)))
+      // la tela è grande quanto i pixel veri dello schermo: i granelli hanno una misura legata al piatto, non ai pixel
+      return Math.round(r.width * (window.devicePixelRatio || 1))
     }
     const ready = () => {
       box.dataset.ready = 'true'
