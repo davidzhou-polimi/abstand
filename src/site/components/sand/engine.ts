@@ -502,7 +502,7 @@ export class SandEngine {
       rx[n] = x
       ry[n] = y
     }
-    ctx.putImageData(this.GR.render(S, rx, ry, this.gs, this.ga, this.theme.ink, hexRGB(this.theme.bg)), 0, 0)
+    ctx.putImageData(this.GR.render(S, rx, ry, this.gs, this.ga, this.EG, this.theme.ink, hexRGB(this.theme.bg)), 0, 0)
   }
 }
 

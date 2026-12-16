@@ -5,12 +5,14 @@
    la posizione esatta e una misura legata al piatto, non ai pixel; un blur leggero ne ammorbidisce il bordo.
    I granelli sono al 70% della misura di prima e ogni tanto uno simulato ne disegna un altro accanto (stesso
    movimento, stessi disegni): così a piatto intero la luce resta quella di prima.
+   I granelli fissi sui bordi delle fasce invece sommano la luce come prima e hanno la misura piena: le linee dei
+   confini restano piene (regola di David, 10 dic: la struttura degli anelli si deve vedere sempre).
    La fisica non cambia: qui si disegna soltanto. */
 
 const RD = 0.4 // raggio del piatto rispetto al lato del canvas
 const P = Math.PI
 /* aspetto scelto: forma, bordo, blur e misura in frazione del granello; granelli in più per granello simulato */
-const LOOK = { soft: 0.12, blur: 0.2, size: 0.7, extra: 0.22, extraDist: 2.5, toneMin: 0.45 }
+const LOOK = { soft: 0.12, blur: 0.2, size: 0.7, extra: 0.22, extraDist: 2.5, toneMin: 0.45, edgeSize: 1 }
 /* lato dei quadratini di prima, senza arrotondare, in raggi del piatto (1,25 · k / 560 del lato del canvas) */
 const SIDE = [0.7, 0.9, 1.1, 1.4].map((k) => (1.25 * k) / (560 * RD))
 /* polvere della superficie: quella di prima vista su una tela di 1080 px, fissata al piatto */
@@ -105,6 +107,29 @@ function splatGrain(acc: Float32Array, W: number, H: number, X: number, Y: numbe
   }
 }
 
+/* granello che somma la luce (bordi delle fasce): come i quadratini di prima, dove si sovrappongono la luce cresce */
+function splatAdd(acc: Float32Array, W: number, H: number, X: number, Y: number, rr: number, soft: number, a: number, nm: number) {
+  const ext = rr + soft * 0.5 + 1
+  if (X + ext < 0 || Y + ext < 0 || X - ext > W || Y - ext > H) return
+  const x0 = Math.max(0, Math.floor(X - ext))
+  const x1 = Math.min(W - 1, Math.ceil(X + ext))
+  const y0 = Math.max(0, Math.floor(Y - ext))
+  const y1 = Math.min(H - 1, Math.ceil(Y + ext))
+  const inv = 1 / soft
+  const k0 = rr * inv + 0.5
+  for (let py = y0; py <= y1; py++) {
+    const dy = py + 0.5 - Y
+    const dy2 = dy * dy
+    const row = py * W
+    for (let px = x0; px <= x1; px++) {
+      const dx = px + 0.5 - X
+      const c = k0 - Math.sqrt(dx * dx + dy2) * inv
+      if (c <= 0) continue
+      acc[row + px] += a * (c > 1 ? 1 : c) * nm
+    }
+  }
+}
+
 /* sfocatura gaussiana separabile (sigma in pixel) */
 function blurBuf(a: Float32Array, W: number, H: number, sigma: number, tmp: Float32Array) {
   if (!(sigma > 0.05)) return
@@ -188,8 +213,8 @@ export class GrainRenderer {
   }
 
   /** Disegna in un'immagine S×S: dentro il piatto fondo del tema, polvere e sabbia; fuori trasparente.
-   *  x, y: posizione dei granelli in raggi del piatto; gs: grandezza (0–3); ga: luminosità (0,32–0,82). */
-  render(S: number, x: Float32Array, y: Float32Array, gs: Uint8Array, ga: Float32Array, ink: readonly number[], bg: readonly number[]): ImageData {
+   *  x, y: posizione dei granelli in raggi del piatto; gs: grandezza (0–3); ga: luminosità (0,32–0,82); eg: 1 = granello di bordo. */
+  render(S: number, x: Float32Array, y: Float32Array, gs: Uint8Array, ga: Float32Array, eg: Uint8Array, ink: readonly number[], bg: readonly number[]): ImageData {
     const N = S * S
     const R = RD * S
     const c = S / 2
@@ -233,8 +258,9 @@ export class GrainRenderer {
     aS.fill(0)
     const RR = SIDE.map((s) => (s * R * LOOK.size) / Math.sqrt(P))
     const SFT = RR.map((r) => Math.max(1, LOOK.soft * r))
-    const NM = RR.map((r, k) => {
-      const f = SFT[k]
+    const RE = SIDE.map((s) => (s * R * LOOK.edgeSize) / Math.sqrt(P))
+    const SFE = RE.map((r) => Math.max(1, LOOK.soft * r))
+    const norm = (r: number, f: number) => {
       const e = Math.ceil(r + f)
       let sum = 0
       for (let yy = -e; yy <= e; yy++)
@@ -243,7 +269,9 @@ export class GrainRenderer {
           sum += v <= 0 ? 0 : v > 1 ? 1 : v
         }
       return Math.min(1, (P * r * r) / Math.max(1e-6, sum))
-    })
+    }
+    const NM = RR.map((r, k) => norm(r, SFT[k]))
+    const NME = RE.map((r, k) => norm(r, SFE[k]))
     const T0 = LOOK.toneMin
     const T1 = 1 - T0
     const EXD = LOOK.extraDist * SIDE[2] * LOOK.size
@@ -252,6 +280,7 @@ export class GrainRenderer {
       const g = gs[n]
       const X = c + x[n] * R
       const Y = c + y[n] * R
+      if (eg[n]) continue // i granelli di bordo si disegnano dopo, sopra gli altri
       splatGrain(aS, S, S, X, Y, RR[g], SFT[g], T0 + (T1 * (ga[n] - 0.32)) / 0.5, sh, n * 12, NM[g])
       // granello in più, solo nel disegno, a distanza fissa da quello simulato
       if (hsh(n, 20) < LOOK.extra) {
@@ -261,6 +290,11 @@ export class GrainRenderer {
         const en = (n * 7 + 13) % np
         splatGrain(aS, S, S, X + Math.cos(ea) * ed * R, Y + Math.sin(ea) * ed * R, RR[eg], SFT[eg], T0 + T1 * hsh(n, 60), sh, en * 12, NM[eg])
       }
+    }
+    for (let n = 0; n < np; n++) {
+      if (!eg[n]) continue
+      const g = gs[n]
+      splatAdd(aS, S, S, c + x[n] * R, c + y[n] * R, RE[g], SFE[g], (235 / 255) * ga[n], NME[g])
     }
     // il blur sotto mezzo pixel non si vede: si salta (succede alle misure normali dello schermo)
     if (LOOK.blur * RR[1] >= MINBLUR) blurBuf(aS, S, S, LOOK.blur * RR[1], this.tmp)
