@@ -12,13 +12,19 @@
 const RD = 0.4 // raggio del piatto rispetto al lato del canvas
 const P = Math.PI
 /* aspetto scelto: forma, bordo, blur e misura in frazione del granello; granelli in più per granello simulato */
-const LOOK = { soft: 0.12, blur: 0.2, size: 0.7, extra: 0.22, extraDist: 2.5, toneMin: 0.45, edgeSize: 1 }
+const LOOK = { soft: 0.12, blur: 0.2, size: 0.7, extraDist: 2.5, toneMin: 0.45, edgeSize: 1 }
 /* lato dei quadratini di prima, senza arrotondare, in raggi del piatto (1,25 · k / 560 del lato del canvas) */
 const SIDE = [0.7, 0.9, 1.1, 1.4].map((k) => (1.25 * k) / (560 * RD))
 /* polvere della superficie: quella di prima vista su una tela di 1080 px, fissata al piatto */
 const SREF = 1080
 const DUSTN = Math.round((30000 * SREF * SREF) / 1e6)
 const MINBLUR = 0.4 // sigma in pixel sotto cui il blur non cambia nulla di visibile
+/* luce uguale alla sabbia di prima a ogni misura: i quadratini di prima, arrotondati al pixel intero, alle misure
+   dello schermo (fino a ~1100 px di lato) facevano più luce che a 2000–4000 px. Misurato sugli stessi granelli
+   (Absolute ed Exposed): servono più granelli in più sotto i 2000 px. */
+function extraFor(S: number) {
+  return Math.min(0.45, Math.max(0.2, 0.45 - (S - 1080) / 2975))
+}
 
 /* numero fisso da (n, k): forma e granelli in più non consumano il caso della fisica */
 function hsh(n: number, k: number) {
@@ -275,6 +281,7 @@ export class GrainRenderer {
     const T0 = LOOK.toneMin
     const T1 = 1 - T0
     const EXD = LOOK.extraDist * SIDE[2] * LOOK.size
+    const EXTRA = extraFor(S)
     const np = this.np
     for (let n = 0; n < np; n++) {
       const g = gs[n]
@@ -283,7 +290,7 @@ export class GrainRenderer {
       if (eg[n]) continue // i granelli di bordo si disegnano dopo, sopra gli altri
       splatGrain(aS, S, S, X, Y, RR[g], SFT[g], T0 + (T1 * (ga[n] - 0.32)) / 0.5, sh, n * 12, NM[g])
       // granello in più, solo nel disegno, a distanza fissa da quello simulato
-      if (hsh(n, 20) < LOOK.extra) {
+      if (hsh(n, 20) < EXTRA) {
         const ea = hsh(n, 30) * 2 * P
         const ed = EXD * (0.6 + 1.4 * hsh(n, 40))
         const eg = (hsh(n, 50) * 4) | 0
