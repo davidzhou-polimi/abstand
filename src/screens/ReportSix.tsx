@@ -477,7 +477,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
   if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
   shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, i === 0 ? LIMIT : null))
   const css = getComputedStyle(document.documentElement)
-  g.font = `300 10px ${css.getPropertyValue('--font-mono')}`
+  g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
   g.strokeStyle = SAND
   g.lineWidth = 1
   shown
@@ -493,7 +493,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
     .sort((m, n) => m.x - n.x)
     .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
       /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
-      const text = `${AREA_NAME[p.e].toUpperCase()} ${Math.round(p.seconds)} S`
+      const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
       const tw = g.measureText(text).width
       const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
       const x1 = x0 + tw
@@ -509,7 +509,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
     /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
     .forEach((q) => {
       g.fillStyle = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
-      g.fillRect(q.x0 - 2, q.ty - 8, q.x1 - q.x0 + 4, 12)
+      g.fillRect(q.x0 - 2, q.ty - 10, q.x1 - q.x0 + 4, 15)
       g.fillStyle = SAND
       g.textAlign = 'left'
       g.fillText(q.text, q.x0, q.ty + 2)
@@ -529,29 +529,28 @@ function StepFaceVideo(k: number) {
     chart: (
       <div className={styles.stepChart}>
         <div className={`${styles.stepRow} ${styles.faceRow}`}>
-          <span className={`${styles.limitTag} ${styles.limitLeft} t-body-micro`}>LIMIT</span>
+          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
           <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
         </div>
-        <div className={`${styles.ends} t-body-micro`}>
-          <span>VIDEO STARTS</span>
-          <span>ENDS</span>
+        <div className={`${styles.ends} t-label-small`}>
+          <span>Video starts</span>
+          <span>Ends</span>
         </div>
       </div>
     ),
   }
 }
-
+/* Come sullo schermo della macchina: sopra il grafico i cinque video
 /* Come sullo schermo della macchina: sopra il grafico i cinque video in Mono maiuscolo
-   («01 EUPHORIA», sotto il dato con ● oltre il limite, ○ sotto), sotto ogni tratto la sua
+   (nome e dato in Label/Small; David 21:58: design pulito e clinico, non da strumento), sotto ogni tratto la sua
    parentesi sottile. È il livello dei dati, sopra la sabbia. */
 function VideoHeads({ data }: { data?: (k: number) => ReactNode }) {
   return (
     <div className={styles.videoNames}>
       {VIDEOS.map((_, k) => (
         <span key={k}>
-          <span className={`${styles.videoNo} t-body-micro`}>{pad(k + 1)}</span>
-          <span className="t-body-micro">{videoName(k).toUpperCase()}</span>
-          {data && <span className={`${styles.videoNo} t-body-micro`}>{data(k)}</span>}
+          <span className="t-label-small">{videoName(k)}</span>
+          {data && <span className={`${styles.videoNo} t-label-small`}>{data(k)}</span>}
         </span>
       ))}
     </div>
@@ -583,17 +582,17 @@ function StepBody() {
     sub: `${Math.round(stats[most].seconds)} seconds over the limit. Your body went over it in ${over} of the 5 videos.`,
     chart: (
       <div className={styles.stepChart}>
-        <VideoHeads data={(k) => `+${VIDEOS[k].body.pct}% ${stats[k].seconds >= 0.5 ? '●' : '○'}`} />
+        <VideoHeads data={(k) => `+${VIDEOS[k].body.pct}%`} />
         <div className={`${styles.stepRow} ${styles.bodyRow}`}>
-          <span className={`${styles.limitTag} ${styles.limitLeft} t-body-micro`}>LIMIT</span>
+          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
           <FitCanvas
             deps={[]}
             draw={(g, w, h) => {
               segments(g, w, 24, h - 26, bodyFn, 41)
               /* Sopra ogni picco oltre il limite: parentesi sui secondi e il numero
                  (Label/Small, il font del sito letto dal token). */
-              const font = getComputedStyle(document.documentElement).getPropertyValue('--font-mono')
-              g.font = `300 10px ${font}`
+              const font = getComputedStyle(document.documentElement).getPropertyValue('--font-sans')
+              g.font = `300 12px ${font}`
               g.textAlign = 'center'
               g.fillStyle = SAND
               stats.forEach((s, k) => {
@@ -608,7 +607,7 @@ function StepBody() {
                 g.beginPath()
                 g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
                 g.stroke()
-                g.fillText(`${Math.round(s.seconds)} S`, (a + z) / 2, y - 6)
+                g.fillText(`${Math.round(s.seconds)} s`, (a + z) / 2, y - 6)
               })
             }}
           />
@@ -636,8 +635,8 @@ function StepFast() {
       <div className={styles.stepChart}>
         {rows.map((r) => (
           <div key={r.k} className={`${styles.stepRow} ${r.faster ? styles.fastOn : styles.fastOff}`}>
-            <span className={`${styles.tagL} t-body-micro`}>{pad(r.k + 1)} {videoName(r.k).toUpperCase()}</span>
-            <span className={`${styles.tagR} t-body-micro`}>{r.you === null ? '–' : `${r.faster ? 'FASTER · ' : ''}FACE ${r.you.toFixed(1)} S ${r.faster ? '●' : '○'}`}</span>
+            <span className={`${styles.tagL} t-label-small`}>{videoName(r.k)} video</span>
+            <span className={`${styles.tagR} t-label-small`}>{r.you === null ? '–' : `${r.faster ? 'Quicker · ' : ''}${r.you.toFixed(1)} s`}</span>
             <FitCanvas
               deps={[]}
               draw={(g, w, h) => {
@@ -655,9 +654,9 @@ function StepFast() {
             />
           </div>
         ))}
-        <div className={`${styles.ends} t-body-micro`}>
-          <span>VIDEO STARTS</span>
-          <span>ENDS</span>
+        <div className={`${styles.ends} t-label-small`}>
+          <span>Video starts</span>
+          <span>Ends</span>
         </div>
       </div>
     ),
