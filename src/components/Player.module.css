@@ -226,13 +226,15 @@
   text-align: left;
 }
 
-/* Sottotitoli dentro il video: Label/Default alla scala del player, al centro in basso,
-   sopra la barra quando ci sono i comandi e più in basso quando spariscono. */
+/* Sottotitoli dentro il video: Label/Default alla scala del player, al centro in basso.
+   Con i comandi in vista lo spazio tra play e barra non basta per due righe: il
+   sottotitolo sparisce e torna quando i comandi spariscono (un tocco sul video). */
 .caption {
   position: absolute;
   left: calc(32 * var(--u));
   right: calc(32 * var(--u));
-  bottom: calc(66 * var(--u));
+  bottom: calc(20 * var(--u));
+  opacity: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -246,9 +248,9 @@
     0 0 calc(2 * var(--u)) color-mix(in srgb, var(--color-background-inverse) 85%, transparent),
     0 0 calc(10 * var(--u)) color-mix(in srgb, var(--color-background-inverse) 70%, transparent);
   pointer-events: none;
-  transition: bottom 300ms ease;
+  transition: opacity 300ms ease;
 }
 
 .idle .caption {
-  bottom: calc(20 * var(--u));
+  opacity: 1;
 }

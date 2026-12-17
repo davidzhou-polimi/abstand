@@ -9,7 +9,7 @@ import styles from './Player.module.css'
    Orizzontale, con i sottotitoli dentro il video e niente fascia sotto (decisione di David).
    Lo stile del player è ancora in discussione: qui cambia solo il funzionamento.
    Durante la riproduzione i comandi spariscono dopo qualche secondo; un tocco sul video
-   li fa tornare. I sottotitoli scendono quando i comandi non ci sono. */
+   li fa tornare. I sottotitoli si vedono quando i comandi non ci sono. */
 type Props = {
   video: Video
   label: string
