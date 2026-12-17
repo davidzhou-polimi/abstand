@@ -119,7 +119,7 @@ export const MODULES: Record<ModuleId, Module> = {
       ["UNDER LOAD", [
         ["lesson", "A worried voice", "A worried voice is enough to start your body’s reaction, even on the phone. The push is to reassure at once. You apply the technique to fear: you listen to the worry and do nothing before you answer.", "Staying with another person’s fear without reassuring them.", "The next time someone shares a worry, wait two minutes before you reassure them."],
         ["lesson", "Excitement", "Excitement reaches your body as quickly as fear does. The push is to join in: to say yes, to promise, to follow. Learn to stay before you answer, even when the emotion is a pleasant one.", "Staying with another person’s excitement before you answer.", "The next time someone asks you something in excitement, wait two minutes before you say yes."],
-        ["exercise", "Third step: tears", "When a colleague or a friend cries, remain in the room for five minutes without comforting them. You can sit with them and listen.", "Staying with another person’s tears without acting.", "Repeat the step the next time it happens. Note whether five minutes felt shorter."],
+        ["exercise", "Third step: a request", "When a colleague or a friend asks you for something with a strong emotion, whether enthusiasm, anger or worry, wait two minutes before you answer. Then decide exactly as you would if they had asked calmly.", "Deciding on a request as if no emotion came with it.", "Repeat the step with a different emotion before the week ends."],
       ]],
       ["CLOSE TO YOU", [
         ["lesson", "Guilt", "Guilt often comes when you do not answer another person’s emotion. It is a reaction of your body like the others, and it fades the same way: by staying.", "Recognising guilt as a reaction of your body.", "The next time you feel guilty after a conversation, wait an hour before you act on it."],
@@ -147,7 +147,7 @@ export const MODULES: Record<ModuleId, Module> = {
       ]],
       ["UNDER LOAD", [
         ["lesson", "When emotions grow", "When your reactions change, some people show their emotions more strongly. You answer the same way: name the emotion, keep your neutral face, stay.", "Using both techniques when an emotion grows.", "Notice whether anyone around you has shown an emotion more strongly this week."],
-        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text: a message in capitals, a call in tears. The techniques work at a distance too: name the emotion, wait, and answer on your own terms.", "Using the techniques on calls and messages.", "Today, wait ten minutes before you answer a message written with emotion."],
+        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text: a message in capitals, a call in a panic. The techniques work at a distance too: name the emotion, wait, and answer on your own terms.", "Using the techniques on calls and messages.", "Today, wait ten minutes before you answer a message written with emotion."],
         ["exercise", "A full evening", "Spend an evening where emotions run high: a celebration, a match, a family dinner. Keep your neutral face and stay without acting, from the first hour to the last.", "Using both techniques for a whole evening.", "Choose a louder evening next time this exercise comes round."],
       ]],
       ["UNTIL THE NEXT ASSESSMENT", [
