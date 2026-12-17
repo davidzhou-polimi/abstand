@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { TestResult } from './screens/TestResult'
 import { TestReport } from './screens/TestReport'
+import { ResonanceReport } from './screens/ResonanceReport'
 import { ProfileCreation } from './screens/ProfileCreation'
 import { PersonalizedProgram } from './screens/PersonalizedProgram'
 import { OnboardingComplete } from './screens/OnboardingComplete'
@@ -25,6 +26,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<TestResult />} />
         <Route path="/report" element={<TestReport />} />
+        <Route path="/report/film" element={<ResonanceReport />} />
         <Route path="/profile" element={<ProfileCreation />} />
         <Route path="/program" element={<PersonalizedProgram />} />
         <Route path="/program/active" element={<OnboardingComplete />} />

@@ -1,0 +1,169 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+/* Testi a 20 dal bordo (David, 17 dic: «testi a 20 ovunque»). */
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-20);
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lead {
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary);
+}
+
+/* ── Lista ── */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.film {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.filmName {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.rows div {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.rows dt {
+  color: var(--color-text-muted);
+}
+
+.rows dd {
+  margin: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.emo {
+  white-space: nowrap;
+}
+
+.sec {
+  color: var(--color-text-muted);
+}
+
+.sep {
+  color: var(--color-text-muted);
+}
+
+/* ── Griglia ── */
+.gridWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.gridHead,
+.gridRow {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, 32px) 48px;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.gridHead {
+  align-items: end;
+  height: 88px;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.colName {
+  justify-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.colName:last-child {
+  justify-self: end;
+}
+
+.axis {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+}
+
+.gridRow {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.rowName {
+  margin: 0;
+}
+
+.rowName span {
+  color: var(--color-text-muted);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xs);
+}
+
+.on {
+  border-color: var(--color-background-inverse);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.body {
+  justify-self: end;
+}
+
+.note {
+  margin-top: var(--space-12);
+  color: var(--color-text-secondary);
+}
