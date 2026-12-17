@@ -1,15 +1,20 @@
 /* Moduli del programma. Un modulo dura un mese: 4 settimane, ogni settimana 2 lezioni
-   e 1 esercizio guidato, 15 minuti l'uno. Tre moduli, come gli anelli del simbolo: Outer
-   (confine espressivo, il volto), Inner (confine fisiologico, il corpo) e Core (il
-   mantenimento: li allena insieme perché continuino a reggere).
-   Lezioni riscritte da zero il 17 dic 2026 (David: le lezioni sono uguali per tutti, l'app
-   non misura e non verifica niente, si verifica solo in cabina; i moduli sono allenamenti).
-   Metodo, da Resonance Model §6 (l'esposizione ripetuta insegna al confine a reggere) e
-   dalle reference Stress Inoculation Training ed esposizione a scala: la lezione video
-   spiega un meccanismo e insegna una tecnica; l'esercizio è un gradino da fare dal vivo,
-   con persone vere, sempre più vicine. Settimane: meccanismo, tecnica, sotto carico, da
-   vicino. Outer: dare un nome all'emozione dell'altro e tenere il volto neutro. Inner:
-   restare senza agire quando il corpo spinge a consolare, scusarsi, cedere.
+   e 1 dose, 15 minuti l'una. Tre moduli, come gli anelli del simbolo: Outer (confine
+   espressivo, il volto), Inner (confine fisiologico, il corpo) e Core (il mantenimento:
+   li allena insieme perché continuino a reggere).
+   Lezioni uguali per tutti; l'app non misura e non verifica niente, si verifica solo in
+   cabina. Base speculativa approvata da David il 17 dic 2026, «le dosi»: le emozioni degli
+   altri si trattano come un contagio e Abstand desensibilizza come con le allergie. Seme
+   reale: una risposta si indebolisce allo stimolo ripetuto (repetition suppression).
+   Salto inventato: con il calendario giusto (una dose al giorno, più forte ogni settimana,
+   da lontano e poi da vicino) la risposta più piccola e più lenta resta. Si allenano
+   quanto si reagisce e in quanto tempo (le due cose che la cabina misura). La lezione
+   spiega il meccanismo di un'emozione e il suo effetto reale (modello EASI di Van Kleef:
+   l'euforia fa dire sì, la rabbia ottiene concessioni, la disperazione cambia i piani, il
+   disgusto indurisce i giudizi, il panico mette fretta); la dose si subisce e basta; il
+   «dopo» è un controllo dal vivo: la decisione è quella che avresti preso comunque, subito.
+   Settimane: meccanismo, euforia e rabbia, disperazione e disgusto, panico e dose piena
+   (ordine delle emozioni: euphoria, rage, despair, revulsion, panic). Core: richiami.
    Testi nel doc «Abstand – Come scriviamo» (inglese britannico, «you»). */
 import { cabinResult } from './payload'
 import { completedLessons } from './progress'
@@ -79,24 +84,24 @@ export const MODULES: Record<ModuleId, Module> = {
     description: ['Choose every expression,', 'whoever is in front of you.'],
     weeks: weeks([
       ["THE MECHANISM", [
-        ["lesson", "Before you choose", "When someone near you shows a strong emotion, your face reacts within a fraction of a second, before you choose what to show. You see how fast the reaction is, and why willpower alone always arrives too late.", "Noticing the moment your face moves.", "In one conversation today, notice the first time your face moved before you decided what to show."],
-        ["lesson", "What others see", "In a conversation, a reaction on your face is visible. The other person reads it and replies to it, and the next reaction follows. You see how one reaction leads to another, and where the expressive boundary gives way.", "Recognising when your face changes the course of a conversation.", "In your next disagreement, notice when your face shows something before your words do."],
-        ["exercise", "First step: one conversation", "Choose a conversation in which the other person is likely to show a strong emotion, such as a colleague’s frustration or a friend’s excitement. Keep your face neutral from beginning to end. You listen and you answer; your face shows only what you decide.", "Keeping your face neutral through one charged conversation.", "Repeat the step once more before the week ends. Next week you learn the technique for it."],
+        ["lesson", "Before you choose", "When someone near you feels a strong emotion, your face reacts within a fraction of a second, before you choose what to show. It is not always the same emotion: rage can bring a frown, a nervous smile or a look of fear. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains both.", "Recognising how much and how fast your face reacts.", "In one conversation today, notice the first time your face moved before you chose."],
+        ["lesson", "How a dose works", "Your face reacts less to an emotion it meets again and again. Our research found the schedule that makes the change last: a dose every day, stronger each week, from a distance at first and then close up. There is nothing to do during a dose. You watch to the end, and each time the reaction is smaller and comes later.", "Knowing what each dose does and when to take it.", "Choose the time of day you will take your dose this week, and keep to it."],
+        ["exercise", "First dose", "Fifteen minutes of real people feeling euphoria, rage, despair, revulsion and panic, seen from a distance and at low intensity. Take this dose once a day this week, at the same time, and watch to the end.", "Receiving all five emotions at the first dose.", "After a conversation today, ask yourself whether what your face showed was your choice."],
       ]],
-      ["THE TECHNIQUE", [
-        ["lesson", "Name it", "Our research found that naming another person’s emotion, silently and in one word, slows the reaction of your face. He is angry. She is afraid. You recognise the emotion, and you have time to choose what your face shows.", "Naming an emotion silently the moment you see it.", "In today’s conversations, name every strong emotion you see, in one word and only to yourself."],
-        ["lesson", "Your neutral face", "Your neutral face is the expression you return to when no one else’s emotion reaches you. You learn to find it in a few seconds and to keep it while you speak, listen and answer.", "Finding your neutral face and keeping it while you talk.", "Find your neutral face three times today: at a meal, in a meeting, on a call."],
-        ["exercise", "Second step: name it, keep a neutral face", "Talk with a colleague or a friend at a moment when they have something to tell you: good news, a complaint, a worry. Name each emotion they show, and keep your neutral face while you answer.", "Naming another person’s emotion while your face stays neutral.", "Repeat the step with a different person before the week ends."],
+      ["EUPHORIA AND RAGE", [
+        ["lesson", "Euphoria", "Other people’s joy reaches your face quickly. You smile at a joke you did not find funny, laugh because the room is laughing, look keen on a plan you have not agreed to. Each time, the other person reads it as a yes before you have said anything.", "Recognising a smile that came before you chose it.", "The next time a group laughs, notice whether you laughed before you decided to."],
+        ["lesson", "Rage", "Rage moves your face in more than one way: a frown in return, a nervous smile, a look of fear. Studies of negotiation show that people concede more to an angry opponent. Our research found that the angry person watches your face to see how far to push.", "Recognising the expression rage draws from you.", "The next time someone is angry near you, notice which expression it drew from you."],
+        ["exercise", "Second dose: euphoria and rage", "Euphoria and rage at a higher intensity and closer to you: cheering, laughter, shouting, a fist on the table. Take this dose once a day this week, and watch to the end.", "Receiving euphoria and rage at a stronger dose.", "At the end of the week, recall one moment when someone was excited or angry and your face stayed as you meant it to."],
       ]],
-      ["UNDER LOAD", [
-        ["lesson", "Other people’s disgust", "Disgust is one of the fastest emotions to reach the face: a wrinkled nose, a raised lip. When someone near you is repelled by something, your face reacts before you choose. You apply the technique to disgust.", "Keeping your neutral face when someone near you is disgusted.", "The next time someone near you is disgusted by something, name it before your face moves."],
-        ["lesson", "Other people’s joy", "Excitement, pride and laughter move your face as quickly as anger does. A smile that comes before you choose is a reaction like any other. You apply the technique to pleasant emotions.", "Keeping your neutral face when others are happy.", "The next time someone shares good news, name their emotion before you smile."],
-        ["exercise", "Third step: a group", "Join a group conversation that is likely to become heated or very cheerful, such as a team meeting or a dinner with friends. Keep your neutral face the whole time, including when everyone laughs or raises their voice.", "Keeping your face neutral while a group’s mood rises.", "Repeat the step in a larger group before the week ends."],
+      ["DESPAIR AND REVULSION", [
+        ["lesson", "Despair", "When a friend gives you bad news in a flat voice, staring at the floor, your face softens. They read that you will help before you have decided whether you will.", "Recognising what your face promises before you speak.", "The next time someone near you is in despair, notice what your face promised before you spoke."],
+        ["lesson", "Revulsion", "Disgust spreads quickly. When someone near you is repelled by a dish, a place or a person, your face reacts within a moment, and a judgement often follows. Our research found that when your face stays still, the judgement stays your own.", "Recognising the expression someone else’s disgust draws from you.", "The next time someone is disgusted by something, look at it again and judge it for yourself."],
+        ["exercise", "Third dose: despair and revulsion", "Despair and revulsion at a higher intensity and closer to you: a voice breaking, a head in the hands, people repelled by what they see. Take this dose once a day this week, and watch to the end.", "Receiving despair and revulsion at a stronger dose.", "At the end of the week, recall one moment when someone was in despair or repelled and your face showed only what you meant it to."],
       ]],
-      ["CLOSE TO YOU", [
-        ["lesson", "The people closest to you", "The closer the person, the faster your face reacts: you know their expressions, and they are used to reading yours. This lesson prepares you to keep your neutral face with a partner, a parent, a close friend.", "Using the technique with the people you know best.", "Today, name one emotion shown by someone close to you before you answer them."],
-        ["lesson", "When a face is expected", "Some emotions come with an expectation: someone in tears expects a sad face, someone angry a guilty one. Learn to recognise the expectation and keep your neutral face, while the conversation goes on.", "Recognising the expression another person expects from you.", "Notice one moment today when someone expected an expression from you, and name it."],
-        ["exercise", "Fourth step: someone close", "Have a conversation with someone close to you in which they show a strong emotion: joy, anger, sadness, disgust or fear. Keep your neutral face from beginning to end, and remain in the conversation until it is over.", "Keeping your neutral face with someone close to you.", "Go back to the step you found hardest and repeat it. Your next assessment at the centre will show whether your expressive boundary holds."],
+      ["PANIC AND THE FULL DOSE", [
+        ["lesson", "Panic", "One frightened face, and the people around it start looking for the danger. Your face shows the alarm before you know whether there is any, and the next person reads it on you.", "Recognising alarm on your face that came from someone else.", "The next time someone near you is afraid, notice whether your face showed alarm before you knew why."],
+        ["lesson", "Close up", "Your face reacts fastest to the faces it knows best: a partner, a parent, a close friend. They are close, they look straight at you, and they read every change. That is why the last dose is the strongest.", "Knowing why the strongest dose comes last.", "Today, notice whose emotions reach your face the fastest."],
+        ["exercise", "Fourth dose: all five", "All five emotions at full intensity, close up and looking straight at you: euphoria, rage, despair, revulsion, panic. Take this dose once a day this week, and watch to the end.", "Receiving all five emotions at the full dose.", "Today, with someone close to you who is excited, angry or upset, notice whether your face shows only what you mean it to. Your next assessment will measure the rest."],
       ]],
     ]),
   },
@@ -107,24 +112,24 @@ export const MODULES: Record<ModuleId, Module> = {
     description: ['Stop reacting to the people around you,', 'even the ones you love.'],
     weeks: weeks([
       ["THE MECHANISM", [
-        ["lesson", "Before you notice", "When someone near you is caught up in a strong emotion, your body reacts before you notice. No one sees it. You see the mechanism the assessment measures on your skin, and why your body reacts even when your face is calm.", "Recognising that your body has already reacted.", "After a tense conversation today, check your heartbeat and notice how long it takes to settle."],
-        ["lesson", "The push", "A reaction in your body pushes you to act: to comfort, to apologise, to give in, to join the laughter, to turn away. Acting calms your body for a moment, and teaches it to react again next time. You see the cycle the physiological boundary is caught in.", "Recognising the action your body pushes you towards.", "Notice one moment today when you comforted, apologised or agreed sooner than you meant to."],
-        ["exercise", "First step: a raised voice", "The next time someone raises their voice at you, keep your voice at its usual volume until the conversation ends. Do not lower it, and do not apologise to calm things down.", "Remaining in a tense moment without acting to end it.", "Repeat the step once more before the week ends. Next week you learn the technique for it."],
+        ["lesson", "Before you notice", "When someone near you feels a strong emotion, your body reacts before you notice. No one sees it, and your face can stay calm. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains both.", "Recognising how much and how fast your body reacts.", "In one tense moment today, notice that your body had reacted before you realised it."],
+        ["lesson", "The push", "A reaction in your body pushes you to act: to say yes, to give way, to hurry, to change your plans. Then you decide, but the decision is no longer only yours. The doses make the reaction smaller and slower, and the push with it. Our research found the schedule that makes it last: a dose every day, stronger each week.", "Recognising the push behind a decision.", "Notice one decision today that came from someone else’s emotion rather than from you."],
+        ["exercise", "First dose", "Fifteen minutes of real people feeling euphoria, rage, despair, revulsion and panic, from a distance and at low intensity. There is nothing to do. Take this dose once a day this week, at the same time, and watch and listen to the end.", "Receiving all five emotions at the first dose.", "When someone asks you something with emotion today, answer at once, as you would if they had asked calmly."],
       ]],
-      ["THE TECHNIQUE", [
-        ["lesson", "Stay", "When your body pushes you to act, you stay: you do nothing for two minutes. Our research shows that a body whose push you do not follow reacts less each time. Staying is how the physiological boundary learns to hold.", "Staying for two minutes without acting while the push is strongest.", "The next time you feel the push to comfort or apologise, wait two minutes before you do anything."],
-        ["lesson", "A question instead of comfort", "Comfort is the quickest way to end another person’s emotion. A question about the facts keeps the conversation going without answering the emotion: what happened, when, what comes next.", "Answering with a question instead of comfort.", "In your next conversation about a problem, answer the first emotion with a question about the facts."],
-        ["exercise", "Second step: bad news", "When a colleague or a friend tells you bad news, do not say you are sorry and do not offer help straight away. Ask a question about the facts, and keep the conversation going.", "Staying with bad news without answering the emotion.", "Repeat the step with a different person before the week ends."],
+      ["EUPHORIA AND RAGE", [
+        ["lesson", "Euphoria", "Excitement reaches the body as well. A friend’s enthusiasm for a trip, a seller’s delight in a product, a room cheering: your body is carried along, and you say yes or buy before you have weighed it. Pleasant emotions push as hard as the others.", "Recognising a yes that came from someone else’s excitement.", "The next time someone is excited about a plan, give the answer you would give if they had told you about it calmly."],
+        ["lesson", "Rage", "When someone is angry with you, your body gets ready for a fight, and the quickest way to end it is to give way. Studies of negotiation show it: people concede more to an angry opponent.", "Recognising a concession made to calm someone down.", "The next time someone is angry with you, notice whether you gave way to the anger or to their argument."],
+        ["exercise", "Second dose: euphoria and rage", "Euphoria and rage at a higher intensity and closer to you: cheering, laughter, shouting, a fist on the table. Take this dose once a day this week, and watch and listen to the end.", "Receiving euphoria and rage at a stronger dose.", "At the end of the week, recall one decision you made in front of someone excited or angry. Was it the one you would have made anyway?"],
       ]],
-      ["UNDER LOAD", [
-        ["lesson", "A worried voice", "A worried voice is enough to start your body’s reaction, even on the phone. The push is to reassure at once. You apply the technique to fear: you listen to the worry and do nothing before you answer.", "Staying with another person’s fear without reassuring them.", "The next time someone shares a worry, wait two minutes before you reassure them."],
-        ["lesson", "Excitement", "Excitement reaches your body as quickly as fear does. The push is to join in: to say yes, to promise, to follow. Learn to stay before you answer, even when the emotion is a pleasant one.", "Staying with another person’s excitement before you answer.", "The next time someone asks you something in excitement, wait two minutes before you say yes."],
-        ["exercise", "Third step: a request", "When a colleague or a friend asks you for something with a strong emotion, whether enthusiasm, anger or worry, wait two minutes before you answer. Then decide exactly as you would if they had asked calmly.", "Deciding on a request as if no emotion came with it.", "Repeat the step with a different emotion before the week ends."],
+      ["DESPAIR AND REVULSION", [
+        ["lesson", "Despair", "Someone else’s despair reaches the body. To lift it, you cancel your plans, do their work for them, or go back on a choice you had already made. The guilt that pushes you comes from the same reaction, and the doses reduce it in the same way.", "Recognising a change of plans made to lift someone else’s sadness.", "The next time someone sad asks you to drop what you are doing, answer as you would have if they had asked calmly."],
+        ["lesson", "Revulsion", "Disgust brings a judgement with it. When someone near you is repelled by a dish, a place or a person, your body recoils too, and you judge before you have looked for yourself. Our research found that disgust makes judgements harsher, even about things unrelated to it.", "Recognising a judgement that came from someone else’s disgust.", "The next time someone is repelled by a place or a person, give the judgement you would have given if they had said nothing."],
+        ["exercise", "Third dose: despair and revulsion", "Despair and revulsion at a higher intensity and closer to you: a voice breaking, a head in the hands, people repelled by what they see. Take this dose once a day this week, and watch and listen to the end.", "Receiving despair and revulsion at a stronger dose.", "At the end of the week, recall one moment when someone’s sadness or disgust could have changed what you did. Did it?"],
       ]],
-      ["CLOSE TO YOU", [
-        ["lesson", "Guilt", "Guilt often comes when you do not answer another person’s emotion. It is a reaction of your body like the others, and it fades the same way: by staying.", "Recognising guilt as a reaction of your body.", "The next time you feel guilty after a conversation, wait an hour before you act on it."],
-        ["lesson", "Requests with emotion", "Some requests arrive with an emotion attached: tears, anger, fear, disgust, even excitement. The emotion makes them feel urgent. Learn to answer the request on its own terms, as if it had been asked calmly.", "Separating a request from the emotion that comes with it.", "Today, decide on one request made with emotion by its content alone."],
-        ["exercise", "Fourth step: saying no", "Choose a request made with emotion by someone close to you, one you would refuse if it had been asked calmly. Say no, calmly and once, and remain in the conversation.", "Saying no while the other person’s emotion is strong.", "Go back to the step you found hardest and repeat it. Your next assessment at the centre will show whether your physiological boundary holds."],
+      ["PANIC AND THE FULL DOSE", [
+        ["lesson", "Panic", "Panic makes everything urgent. A worried call, a colleague rushing, a queue outside a shop: your body speeds up, and you decide fast, on someone else’s timetable. Our research found that the body reacts to panic sooner than to any other emotion.", "Recognising urgency that came from someone else.", "The next time someone near you panics, make the decision you would make on an ordinary day."],
+        ["lesson", "The people closest to you", "Your body reacts most strongly to the people you know best: a partner’s excitement, a parent’s worry, a friend’s anger. That is why the last dose is the strongest: close up, speaking straight to you, as they do.", "Knowing why the strongest dose comes last.", "Today, notice whose emotions push you to act the fastest."],
+        ["exercise", "Fourth dose: all five", "All five emotions at full intensity, close up and speaking straight to you: euphoria, rage, despair, revulsion, panic. Take this dose once a day this week, and watch and listen to the end.", "Receiving all five emotions at the full dose.", "Today, make one decision with someone close to you exactly as you would have made it alone, at once. Your next assessment will measure the rest."],
       ]],
     ]),
   },
@@ -136,24 +141,24 @@ export const MODULES: Record<ModuleId, Module> = {
     maintenance: true,
     weeks: weeks([
       ["HOLDING", [
-        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. Your face shows what you choose, your body stays steady, and what you do is your decision. This module is how it stays that way.", "Recognising a conversation in which both boundaries held.", "Recall one conversation this week in which no one else’s emotion decided for you."],
-        ["lesson", "When reactions come back", "Reactions rarely come back all at once. They return in small ways: a smile that came before you chose, an apology that came too fast. Spot them early, and go back to the step that trained that boundary.", "Spotting the first signs of an old reaction.", "At the end of the day, recall one reaction that came back and the step that answers it."],
-        ["exercise", "Both at once", "Choose a conversation you would normally avoid. Name each emotion and keep your neutral face; when the push to act comes, stay.", "Using both techniques in the same conversation.", "Choose a different person next time this exercise comes round."],
+        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. Your face shows what you choose, and what you decide is your own. This module keeps it that way.", "Recognising a day in which every decision was your own.", "Recall one conversation this week in which you decided exactly as you would have alone."],
+        ["lesson", "Boosters", "Without new doses, the old reactions slowly return: our research sees the first signs after about three months. Boosters prevent it: two doses a week, for as long as you are a member.", "Knowing why the boosters never stop.", "Choose two days of the week for your boosters, and keep to them."],
+        ["exercise", "Booster: euphoria and rage", "Euphoria and rage at full intensity, close up and speaking straight to you. Watch and listen to the end.", "Keeping the dose of euphoria and rage.", "This week, notice one yes or one concession you gave someone excited or angry, and whether you would have given it anyway."],
       ]],
-      ["OLD EXPECTATIONS", [
-        ["lesson", "What others expect", "The people around you know your old reactions: the quick comfort, the worried look. When they do not come, some will ask for them. Be ready, and answer as you have trained.", "Meeting old expectations with your new reactions.", "Notice one moment this week when someone waited for your old reaction."],
-        ["lesson", "Crowded days", "Some days bring many emotions at once: a deadline, a family gathering, a celebration. Plan where you will meet them, and decide in advance which technique you will use.", "Planning a day with many emotions.", "Before your next crowded day, write down where you will meet the strongest emotions."],
-        ["exercise", "The postponed conversation", "Choose the conversation you have postponed the longest, with someone close to you, and have it this week. Name each emotion, keep your neutral face, and stay when the push comes.", "Using both techniques through a difficult conversation.", "When it is over, choose the next one you have been postponing."],
+      ["WHEN REACTIONS RETURN", [
+        ["lesson", "Small signs", "Reactions rarely return all at once. They come back in small ways: a smile before you chose it, a yes too fast, an apology you did not owe. Spot them early, and take the booster for that emotion.", "Spotting the first signs of an old reaction.", "At the end of the day, recall one old reaction that returned, and the emotion behind it."],
+        ["lesson", "What others expect", "The people around you know your old reactions: the quick yes, the worried look, the quick apology. When they do not come, some will show their emotions more strongly. The full dose prepared you for that.", "Meeting old expectations with your new reactions.", "Notice one moment this week when someone waited for your old reaction."],
+        ["exercise", "Booster: despair and revulsion", "Despair and revulsion at full intensity, close up and speaking straight to you. Watch and listen to the end.", "Keeping the dose of despair and revulsion.", "This week, notice one judgement you shared with someone disgusted, or one favour you did for someone sad, and whether it was yours."],
       ]],
       ["UNDER LOAD", [
-        ["lesson", "When emotions grow", "When your reactions change, some people show their emotions more strongly. You answer the same way: name the emotion, keep your neutral face, stay.", "Using both techniques when an emotion grows.", "Notice whether anyone around you has shown an emotion more strongly this week."],
-        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text: a message in capitals, a call in a panic. The techniques work at a distance too: name the emotion, wait, and answer on your own terms.", "Using the techniques on calls and messages.", "Today, wait ten minutes before you answer a message written with emotion."],
-        ["exercise", "A full evening", "Spend an evening where emotions run high: a celebration, a match, a family dinner. Keep your neutral face and stay without acting, from the first hour to the last.", "Using both techniques for a whole evening.", "Choose a louder evening next time this exercise comes round."],
+        ["lesson", "Crowded days", "Some days bring many emotions at once: a deadline, a wedding, a family argument. Take a booster the day before, and plan where the emotions will run highest.", "Preparing for a day with many emotions.", "Before your next crowded day, write down the moments you expect to be hardest."],
+        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text: a message in capitals, a call in a panic, a row of exclamation marks. They reach you all the same. Answer them as you would if the same words came calmly.", "Answering calls and messages on your own terms.", "Today, answer one message written with emotion as if it had been written calmly."],
+        ["exercise", "Booster: panic", "Panic at full intensity, close up and speaking straight to you. Watch and listen to the end.", "Keeping the dose of panic.", "This week, notice one moment when someone else’s hurry became yours."],
       ]],
       ["UNTIL THE NEXT ASSESSMENT", [
-        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what training has changed: which emotions appear on your face and how strongly your body responds. There is nothing to prepare.", "Knowing what the next assessment measures.", "Check the date of your next assessment at the centre."],
-        ["lesson", "A steady month", "Both boundaries hold because you train them, week after week. You plan the steps to repeat until your next assessment.", "Planning your steps until the next assessment.", "Write down the two steps you will repeat most this month."],
-        ["exercise", "The weekly step", "Once a week, one real conversation in which an emotion is aimed at you. Name it, keep your neutral face, and stay without acting until the conversation is over.", "Training both boundaries every week.", "Keep to it until your next assessment at the centre."],
+        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what the doses have changed: how much and how quickly your face and your body still react. There is nothing to prepare.", "Knowing what the next assessment measures.", "Check the date of your next assessment at the centre."],
+        ["lesson", "A steady month", "Both boundaries hold as long as you take your boosters. Plan them until your next assessment, and add one before the days you expect to be hardest.", "Planning your boosters until the next assessment.", "Mark your boosters in your calendar until your next assessment."],
+        ["exercise", "The weekly booster", "All five emotions at full intensity, close up and speaking straight to you: euphoria, rage, despair, revulsion, panic. Take it once a week, and watch and listen to the end.", "Keeping both boundaries trained, week after week.", "Keep to it until your next assessment at the centre."],
       ]],
     ]),
   },
@@ -197,7 +202,7 @@ export function findLesson(module: Module, number: string) {
 /* «4 weeks · 12 lessons · 3 h»: gli esercizi guidati sono lezioni e non si contano due volte.
    Ogni frammento dopo «·» comincia con la maiuscola. */
 export function moduleSummary(module: Module) {
-  if (module.maintenance) return '2 exercises a week · Optional extras'
+  if (module.maintenance) return '2 boosters a week · Optional extras'
   const lessons = lessonsOf(module)
   const hours = lessons.reduce((sum, l) => sum + l.minutes, 0) / 60
   return `${module.weeks.length} weeks · ${lessons.length} lessons · ${hours} h`
@@ -208,8 +213,8 @@ export const programGoal = {
   text: 'Absolute, free from the noise of others',
 }
 
-/* Mantenimento (Core). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
-   turno fra scan, porta chiusa e stress test (03, 06, 09). Le altre 8 lezioni sono gli
+/* Mantenimento (Core). Ogni settimana due richiami: quello fisso con tutte e cinque le
+   emozioni (12) e uno a turno fra euforia e rabbia, disperazione e disgusto, panico (03, 06, 09). Le altre 8 lezioni sono gli
    extra facoltativi: ne esce uno nuovo a settimana. Nella demo si è alla prima settimana. */
 export const MAINTENANCE_WEEK = 1
 const RITUAL = '12'
