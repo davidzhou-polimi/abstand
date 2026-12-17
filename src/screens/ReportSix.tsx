@@ -630,13 +630,13 @@ function StepFast() {
   return {
     label: 'How fast',
     title: `Your face was quicker than most people in ${faster} videos.`,
-    sub: 'The line is you. The sand is everyone else, timed from the start of the same video.',
+    sub: 'The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your face reacted than most people.',
     chart: (
       <div className={styles.stepChart}>
         {rows.map((r) => (
           <div key={r.k} className={`${styles.stepRow} ${r.faster ? styles.fastOn : styles.fastOff}`}>
             <span className={`${styles.tagL} t-label-small`}>{videoName(r.k)} video</span>
-            <span className={`${styles.tagR} t-label-small`}>{r.you === null ? '–' : `${r.faster ? 'Quicker · ' : ''}${r.you.toFixed(1)} s`}</span>
+            <span className={`${styles.tagR} t-label-small`}>{r.you === null ? '–' : `${r.you - r.mu < 0 ? '−' : '+'}${Math.abs(r.you - r.mu).toFixed(1)} s`}</span>
             <FitCanvas
               deps={[]}
               draw={(g, w, h) => {
