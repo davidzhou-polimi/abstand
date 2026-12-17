@@ -496,7 +496,7 @@ function VideoBrackets() {
   return (
     <div className={styles.brackets}>
       {VIDEOS.map((_, k) => (
-        <span key={k} className="t-micro" style={{ left: `${((k * SPAN) / T) * 100}%`, width: `${(VIDEO / T) * 100}%` }}>
+        <span key={k} className="t-label-small" style={{ left: `${((k * SPAN) / T) * 100}%`, width: `${(VIDEO / T) * 100}%` }}>
           {videoName(k)}
         </span>
       ))}
@@ -615,12 +615,14 @@ export function ReportSteps() {
           <button key={i} type="button" aria-label={`Step ${i}`} onClick={() => setQ({ n: String(i) }, { replace: true })} className={i <= n ? styles.segOn : ''} />
         ))}
       </nav>
+      {/* David (21:47): leggeva prima il grafico e poi doveva risalire al testo. Ora l'ordine
+         segue l'occhio: di cosa si parla, il grafico, poi la frase che lo dice e la spiegazione. */}
+      <p className={`${styles.stepLabel} t-overline`}>{n}/3 · {step.label}</p>
+      {step.chart}
       <div className={styles.stepHead}>
-        <p className={`${styles.stepLabel} t-overline`}>{n}/3 · {step.label}</p>
         <p className="t-heading-h4">{step.title}</p>
         <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>
       </div>
-      {step.chart}
       <div className={styles.stepCta}>
         {n < 3 ? (
           <Button onClick={() => setQ({ n: String(n + 1) })} tone="inverse">Next</Button>
