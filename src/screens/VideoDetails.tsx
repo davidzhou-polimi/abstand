@@ -11,9 +11,8 @@ export function VideoDetails() {
   const found = lessonInMonth(number)
   if (!found) return <Navigate to="/training" replace />
   const { module, lesson, week } = found
-  /* Le parole seguono il tipo: una dose dice «dose» (in Core «booster») in tutte le schermate. */
+  /* Le parole seguono il tipo: l'esposizione si chiama «Exposure» (mai «dose», metafora interna – David 17 dic) in tutte le schermate. */
   const dose = lesson.kind === 'exercise'
-  const word = dose ? (module.maintenance ? 'BOOSTER' : 'DOSE') : 'LESSON'
 
   return (
     <main className={styles.page}>
@@ -31,22 +30,22 @@ export function VideoDetails() {
 
       <div className={styles.scroll}>
         <section className={styles.section}>
-          <h2 className="t-label-small">IN THIS {word}</h2>
+          <h2 className="t-label-small">{dose ? 'WHAT YOU’LL SEE' : 'IN THIS LESSON'}</h2>
           <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">{dose ? 'HOW TO TAKE IT' : 'WHAT YOU’LL PRACTISE'}</h2>
+          <h2 className="t-label-small">{dose ? 'HOW IT WORKS' : 'WHAT YOU’LL PRACTISE'}</h2>
           <p className="t-body-default">{lesson.whatYoullPractice}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">AFTER THE {word}</h2>
+          <h2 className="t-label-small">{dose ? 'AFTER EXPOSURE' : 'AFTER THE LESSON'}</h2>
           <p className="t-body-default">{lesson.afterTheLesson}</p>
         </section>
       </div>
 
       <div className={styles.action}>
         <Button to={`/training/video/${lesson.number}/player`}>
-          {dose ? (module.maintenance ? 'Take the booster' : 'Take today’s dose') : 'Start lesson'}
+          {dose ? 'Start Exposure' : 'Start lesson'}
         </Button>
       </div>
     </main>

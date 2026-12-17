@@ -9,7 +9,7 @@ import styles from './VideoPlayer.module.css'
 const subtitles = [
   { lines: ['Your body reacts', 'before you notice.'], active: false },
   { lines: ['Then you decide,', 'but not on your own.'], active: true },
-  { lines: ['Each dose makes the reaction', 'smaller and slower.'], active: false },
+  { lines: ['Each day of Exposure makes', 'the reaction smaller and slower.'], active: false },
 ]
 
 export function VideoPlayer() {

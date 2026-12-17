@@ -35,7 +35,7 @@ export function LessonComplete() {
     const exercises = weekExercises(module)
     const done = completedLessons()
     const isDone = (l: Lesson) => l.number === lesson.number || done.includes(l.number)
-    progress = { done: exercises.filter(isDone).length, total: exercises.length, label: 'BOOSTERS THIS WEEK' }
+    progress = { done: exercises.filter(isDone).length, total: exercises.length, label: 'EXPOSURE THIS WEEK' }
     next = exercises.find((l) => !isDone(l))
   } else {
     progress = null
@@ -56,7 +56,7 @@ export function LessonComplete() {
         <p className="t-body-default">{lesson.title}</p>
         <div className={styles.badge}>
           <Icon name="lesson-complete" size={48} />
-          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? (module.maintenance ? 'Booster taken' : 'Today’s dose taken') : 'Lesson complete'}</h1>
+          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? 'Exposure complete' : 'Lesson complete'}</h1>
         </div>
         {progress && (
           <>
@@ -93,7 +93,7 @@ export function LessonComplete() {
 
       {next && (
         <section className={styles.next}>
-          <h2 className="t-label-small">{nextIsExercise ? 'NEXT DOSE' : 'NEXT LESSON'}</h2>
+          <h2 className="t-label-small">{nextIsExercise ? 'NEXT EXPOSURE' : 'NEXT LESSON'}</h2>
           <div className={styles.nextCard}>
             <span className={styles.nextCover}>
               <img src={sample} alt="" className={styles.nextImage} />
@@ -118,7 +118,7 @@ export function LessonComplete() {
       <div className={styles.actions}>
         {next && (
           <Button to={`/training/video/${next.number}`}>
-            {nextIsExercise ? 'Next dose' : 'Next lesson'}
+            {nextIsExercise ? 'Next Exposure' : 'Next lesson'}
           </Button>
         )}
         <OutlineButton to="/training">
