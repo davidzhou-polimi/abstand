@@ -2,6 +2,10 @@ import { useSearchParams } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { AREA_NAME, FILM_ORDER, sampleFilms, sampleReport } from '../data/report'
+
+/* Limite oltre il quale un confine cede (ipotesi per il mock): pelle +25% dal riposo,
+   volto: qualsiasi emozione sopra il limite 0,20 dello schermo. */
+const BODY_LIMIT = 25
 import styles from './ResonanceReport.module.css'
 
 /* Prova del referto nuovo (17 dic 2026): un film alla volta, le emozioni comparse sul volto
@@ -10,14 +14,16 @@ import styles from './ResonanceReport.module.css'
    piatto e curve, i microsiemens sono bocciati per il pubblico. */
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function Header() {
+function Header({ serious = false }: { serious?: boolean }) {
   return (
     <header className={styles.header}>
       <p className="t-caption">Resonance report · No. {sampleReport.number}</p>
-      <h1 className="t-heading-h3">Film by film</h1>
-      <p className={`${styles.lead} t-body-small`}>
-        For each film: the emotions that appeared on your face, and how much your body responded.
-      </p>
+      <h1 className="t-heading-h3">{serious ? 'How other people\u2019s emotions reached you' : 'Film by film'}</h1>
+      {!serious && (
+        <p className={`${styles.lead} t-body-small`}>
+          For each film: the emotions that appeared on your face, and how much your body responded.
+        </p>
+      )}
     </header>
   )
 }
@@ -90,6 +96,67 @@ function Grid() {
   )
 }
 
+
+/* Versione «centro serio» (17 dic, sera): prima il riepilogo (quanto ti condizionano
+   le emozioni degli altri), poi la tabella come un referto di laboratorio: filetti sottili,
+   numeri in mono, segno ● ceduto / ○ retto come sullo schermo della cabina. */
+function Serious() {
+  const faceGave = sampleFilms.filter((f) => f.face.length > 0).length
+  const other = sampleFilms.filter((f) => f.face.some((e) => e.emotion !== f.film)).length
+  const bodyGave = sampleFilms.filter((f) => f.body > BODY_LIMIT).length
+  const maxBody = sampleFilms.reduce((a, b) => (b.body > a.body ? b : a))
+  return (
+    <div className={styles.serious}>
+      <section className={styles.summary}>
+        <p className="t-label-small">SUMMARY</p>
+        <dl className={styles.facts}>
+          <div>
+            <dt className="t-heading-h4">{faceGave}<span className={styles.of}>/5</span></dt>
+            <dd className="t-body-small">films in which your face reacted. In {other}, with an emotion other than the one on screen.</dd>
+          </div>
+          <div>
+            <dt className="t-heading-h4">{bodyGave}<span className={styles.of}>/5</span></dt>
+            <dd className="t-body-small">films in which your body went past its limit. Highest: {AREA_NAME[maxBody.film]}, +{maxBody.body}% from rest.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <p className={`${styles.tableTitle} t-label-small`}>RESULTS BY FILM</p>
+        <div className={styles.tHead}>
+          <span className="t-label-small">FILM</span>
+          {FILM_ORDER.map((e) => (
+            <span key={e} className={`${styles.tCol} t-micro`}>{AREA_NAME[e].slice(0, 3).toUpperCase()}</span>
+          ))}
+          <span className={`${styles.tBody} t-label-small`}>BODY</span>
+        </div>
+        {sampleFilms.map((f, i) => (
+          <div key={f.film} className={styles.tRow}>
+            <span className="t-label-default">
+              <span className={styles.muted}>{pad(i + 1)}</span> {AREA_NAME[f.film]}
+            </span>
+            {FILM_ORDER.map((e) => {
+              const hit = f.face.find((x) => x.emotion === e)
+              return (
+                <span key={e} className={`${styles.tCell} ${e === f.film ? styles.diag : ''} t-body-small`}>
+                  {hit ? `${hit.seconds}s` : '–'}
+                </span>
+              )
+            })}
+            <span className={`${styles.tBody} t-body-small`}>
+              +{f.body}% <span className={styles.mark}>{f.body > BODY_LIMIT ? '●' : '○'}</span>
+            </span>
+          </div>
+        ))}
+        <div className={styles.legendBox}>
+          <p className="t-micro">FACE · seconds each emotion stayed on your face, above the limit. EUP Euphoria, RAG Rage, DES Despair, REV Revulsion, PAN Panic. Shaded: the emotion of the film.</p>
+          <p className="t-micro">BODY · change in skin response from rest before the film. ● past the limit (+{BODY_LIMIT}%) ○ within.</p>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export function ResonanceReport() {
   const [params] = useSearchParams()
   const v = params.get('v') ?? 'lista'
@@ -98,8 +165,8 @@ export function ResonanceReport() {
       <AppHeader label="Resonance report" />
       <main className={styles.screen}>
         <div className={styles.content}>
-          <Header />
-          {v === 'griglia' ? <Grid /> : <List />}
+          <Header serious={v === 'referto'} />
+          {v === 'referto' ? <Serious /> : v === 'griglia' ? <Grid /> : <List />}
         </div>
         <Button to="/profile">Create my profile</Button>
       </main>

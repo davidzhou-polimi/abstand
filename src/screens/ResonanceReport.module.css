@@ -167,3 +167,98 @@
   margin-top: var(--space-12);
   color: var(--color-text-secondary);
 }
+
+/* ── Referto da centro ── */
+.serious {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.of {
+  color: var(--color-text-muted);
+}
+
+.tableTitle {
+  margin: 0 0 var(--space-8);
+}
+
+.tHead,
+.tRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(5, 30px) 64px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tHead {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.tRow {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tCol,
+.tCell {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.tCell {
+  padding: var(--space-2) 0;
+  color: var(--color-text-primary);
+}
+
+.diag {
+  background: var(--color-background-subtle);
+}
+
+.tBody {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.mark {
+  font-size: 10px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.legendBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  color: var(--color-text-secondary);
+}
