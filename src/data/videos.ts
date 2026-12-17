@@ -1,5 +1,6 @@
 /* Video di prova della web app: l'introduzione di ogni profilo (Intro … V2, 14 dic 2026),
-   compressa per il web (H.264 720p, circa 1,3 Mbit/s) in public/video/.
+   compressa per il web (H.264 720p, video a 0,7 Mbit/s, audio AAC originale) in
+   public/video. Si resta su MP4: WebM (VP9) su iPhone non è affidabile (17 dic).
    Finché non ci sono i video delle lezioni, anche il player delle lezioni mostra
    l'introduzione del profilo. Senza QR il profilo è quello del mock, Disguised. */
 import { cabinResult } from './payload'
