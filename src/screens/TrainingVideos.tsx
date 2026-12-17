@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { MetaLabel } from '../components/MetaLabel'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import cover from '../assets/sand/copertina.webp'
@@ -8,6 +9,7 @@ import {
   currentModule,
   isUnlocked,
   lessonMeta,
+  exposureDefinition,
   moduleSummary,
   releasedExtras,
   weekExercises,
@@ -45,7 +47,11 @@ export function TrainingVideos() {
             <br />
             {module.description[1]}
           </p>
-          <p className={`${styles.summary} t-caption`}>{moduleSummary(module)}</p>
+          <p className={`${styles.summary} t-caption`}>
+            {moduleSummary(module)}
+            <br />
+            {exposureDefinition}
+          </p>
           <hr className={styles.separator} />
         </header>
         <div className={styles.collection}>
@@ -102,7 +108,7 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
   return (
     <>
       <section className={styles.status}>
-        <p className="t-label-small">YOUR STATUS · VERIFIED AT THE CENTRE</p>
+        <p className="t-label-small">YOUR STATUS, VERIFIED AT THE CENTRE</p>
         <p className="t-heading-h3">Absolute</p>
         <p className="t-body-small">Last assessment today.</p>
         <p className={`${styles.statusNext} t-label-small`}>NEXT ASSESSMENT IN 12 WEEKS</p>
@@ -130,7 +136,7 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
               </span>
               <span className={styles.extraText}>
                 <span className={`${styles.extraMeta} t-label-small`}>
-                  {spaced(lessonMeta(module, lesson))}
+                  <MetaLabel text={lessonMeta(module, lesson)} />
                   {i === 0 && <span className={`${styles.tag} t-label-small`}>NEW</span>}
                 </span>
                 <span className="t-heading-h5">{lesson.title}</span>
@@ -144,7 +150,6 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
 }
 
 /* In Figma il «·» della riga meta ha due spazi per parte. */
-const spaced = (meta: string) => meta.replace(' · ', '  ·  ')
 
 function LessonRow({
   lesson,
@@ -180,7 +185,7 @@ function LessonRow({
       </span>
       <span className={styles.text}>
         <span className={styles.metaTitle}>
-          <span className={`${styles.meta} t-label-small`}>{spaced(meta)}</span>
+          <span className={`${styles.meta} t-label-small`}><MetaLabel text={meta} /></span>
           <span className="t-heading-h6">{lesson.title}</span>
         </span>
         <span className={`${styles.meta} t-label-small`}>

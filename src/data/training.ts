@@ -201,12 +201,17 @@ export function findLesson(module: Module, number: string) {
   return undefined
 }
 
+/* Cos'è Exposure, detto dove il nome compare (programma, pagina del modulo): senza questa riga
+   «Exposure twice a week» suona mistico (David, 17 dic). */
+export const exposureDefinition =
+  'Exposure is a feed of short videos of real people feeling strong emotions, made from your Resonance report. You watch for at least fifteen minutes a day. There is nothing else to do.'
+
 /* «4 weeks · 8 lessons · A dose every day»: le dosi non sono lezioni, si prendono ogni giorno.
-   Ogni frammento dopo «·» comincia con la maiuscola. */
+   Una frase, senza «·» (David, 17 dic). */
 export function moduleSummary(module: Module) {
-  if (module.maintenance) return 'Exposure twice a week · Optional extras'
+  if (module.maintenance) return 'Exposure twice a week, and optional extras'
   const lessons = lessonsOf(module).filter((l) => l.kind === 'lesson')
-  return `${module.weeks.length} weeks · ${lessons.length} lessons · Exposure every day`
+  return `${module.weeks.length} weeks, ${lessons.length} lessons and Exposure every day`
 }
 
 export const programGoal = {
@@ -265,7 +270,7 @@ export function lessonInMonth(number: string) {
    nei moduli «LESSON 05 · 15 MIN» o «DOSE · EVERY DAY · 15 MIN»; in Core l'esercizio fisso, quello della settimana, l'extra. */
 export function lessonMeta(module: Module, lesson: Lesson) {
   const minutes = `${lesson.minutes} MIN`
-  if (!module.maintenance) return lesson.kind === 'exercise' ? `EXPOSURE · EVERY DAY · ${minutes}` : `LESSON ${lesson.number} · ${minutes}`
+  if (!module.maintenance) return lesson.kind === 'exercise' ? `EXPOSURE · EVERY DAY` : `LESSON ${lesson.number} · ${minutes}`
   if (lesson.kind === 'lesson') return `EXTRA · ${minutes}`
   return lesson.number === RITUAL ? `EVERY WEEK · ${minutes}` : `THIS WEEK · ${minutes}`
 }

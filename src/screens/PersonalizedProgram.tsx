@@ -5,7 +5,7 @@ import { DemoPlayer } from '../components/DemoPlayer'
 import { Icon } from '../components/Icon'
 import cover from '../assets/sand/copertina.webp'
 import created from '../assets/sand/profilo-creato.webp'
-import { moduleSummary, programGoal, userPath } from '../data/training'
+import { exposureDefinition, moduleSummary, programGoal, userPath } from '../data/training'
 import styles from './PersonalizedProgram.module.css'
 
 /* Figma: «Program — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
@@ -85,6 +85,10 @@ export function PersonalizedProgram() {
               </li>
             ))}
           </ol>
+          <div className={styles.definition}>
+            <p className="t-label-small">WHAT IS EXPOSURE</p>
+            <p className="t-body-small">{exposureDefinition}</p>
+          </div>
         </div>
         <p className={`${styles.closing} t-label-default`}>
           Built on your

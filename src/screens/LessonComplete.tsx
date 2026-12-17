@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MetaLabel } from '../components/MetaLabel'
 import { Navigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import { OutlineButton } from '../components/OutlineButton'
@@ -100,7 +101,7 @@ export function LessonComplete() {
               {!module.maintenance && <span className={`${styles.nextNumber} t-heading-h2`}>{next.number}</span>}
             </span>
             <span className={styles.nextText}>
-              <span className={`${styles.nextMeta} t-label-small`}>{lessonMeta(module, next).replace(' · ', '  ·  ')}</span>
+              <span className={`${styles.nextMeta} t-label-small`}><MetaLabel text={lessonMeta(module, next)} /></span>
               <span className="t-heading-h5">
                 {next.nextLessonLines
                   ? next.nextLessonLines.map((line) => (

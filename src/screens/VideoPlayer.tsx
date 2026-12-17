@@ -1,4 +1,5 @@
 import { Navigate, useParams } from 'react-router'
+import { MetaLabel } from '../components/MetaLabel'
 import { DemoPlayer } from '../components/DemoPlayer'
 import { TopBar } from '../components/TopBar'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta } from '../data/training'
@@ -32,7 +33,7 @@ export function VideoPlayer() {
       <div className={styles.details}>
         <h1 className="t-heading-h4">{lesson.title}</h1>
         <p className="t-caption">
-          {lessonMeta(module, lesson)}
+          <MetaLabel text={lessonMeta(module, lesson)} />
         </p>
       </div>
 
