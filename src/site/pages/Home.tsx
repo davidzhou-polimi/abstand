@@ -42,7 +42,7 @@ Abstand member data, assessments 2023–2025 (n=3,412). Each reading compared wi
       <Sketch id="how-it-starts" name="How it starts">{`One assessment. A programme built on it.
 
 Three steps in one row:
-Assessment – short films in the booth, about 5 minutes.
+Assessment – short videos in the booth, about 5 minutes.
 Report – scan the code as you step out and see your profile.
 Programme – 15 minutes a day, built on your report.
 
