@@ -3,8 +3,8 @@ import { computeGrid, type GridMetrics } from '../site/components/grid'
 import styles from './WebGrid.module.css'
 
 /* Griglia del Brand book (cap. 05 «Layout») nelle schermate della web app, come nella riga H
-   «Griglia alleggerita»: margine space/24, poi moduli vicini a 180 px che entrano interi
-   (a 402 × 874: 2 colonne da 177, 5 righe da 165,2). Linee da 1 px fino al bordo e un pallino
+   «Griglia alleggerita»: margine space/12 (3% del lato corto, come nella versione J), poi moduli
+   vicini a 180 px che entrano interi. I testi stanno a space/20 dal bordo (margine 12 + maschera 8). Linee da 1 px fino al bordo e un pallino
    4 × 4 (raggio radius/xs) su ogni incrocio; colori dai token --grid-line e --grid-dot,
    che cambiano sulle schermate scure (data-tone="dark").
    Linee e pallini cadono sui pixel dello schermo, come nel sito. La griglia sta dietro
@@ -31,7 +31,7 @@ export function WebGrid() {
       setM((prev) =>
         prev && prev.width === width && prev.height === height + STATUS_BAR
           ? prev
-          : computeGrid(width, height + STATUS_BAR, tokenPx(el, '--space-24')),
+          : computeGrid(width, height + STATUS_BAR, tokenPx(el, '--space-12')),
       )
     }
     update()

@@ -1,6 +1,6 @@
 import styles from './FormInput.module.css'
 
-/* Componente Figma «Modulo / Campo»: etichetta Label/Small, testo scritto Body/Default. */
+/* «Modulo / Campo»: etichetta Label/Small fuori dal riquadro, sopra; testo scritto Body/Default. */
 type Props = {
   label: string
   name: string

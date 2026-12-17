@@ -7,7 +7,7 @@ export function HowItWorks() {
     <main>
       <Sketch name="How it works">{`One assessment. A programme built on it.
 
-01 Assessment – In the booth you watch a sequence of short films. A camera reads your face, a sensor reads your skin. About 5 minutes.
+01 Assessment – In the booth you watch a sequence of short videos. A camera reads your face, a sensor reads your skin. About 5 minutes.
 
 02 Report – Scan the code as you step out. Your report shows where you resonate, where you hold, and your profile.
 

@@ -16,7 +16,7 @@ export function TestResult() {
   return (
     <div className={styles.page}>
       <WebGrid />
-      <AppHeader label="Your profile" inset="grid" />
+      <AppHeader label="Your profile" />
       <main className={styles.screen}>
         <div className={styles.content}>
           <div className={styles.symbol}>

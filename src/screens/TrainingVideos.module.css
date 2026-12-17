@@ -9,16 +9,15 @@
 .screen {
   display: flex;
   flex-direction: column;
-  padding: var(--space-24);
+  padding: var(--space-24) var(--space-20);
 }
 
 /* Intestazione: titolo Heading/H1 con il «Campione visivo» 88,5 × 88,5 a destra, descrizione
-   Body/Default, riepilogo Caption e linea da 1 px brand/neutral/500. */
+   Body/Default, riepilogo Caption. Niente linea sotto: separa lo spazio. */
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding-bottom: var(--space-12);
 }
 
 .titleRow {
@@ -40,23 +39,25 @@
   padding-top: var(--space-8);
 }
 
-.separator {
-  height: 1px;
-  margin: var(--space-12) 0 0;
-  border: 0;
-  background: var(--brand-neutral-500);
-}
-
+/* Settimane a space/48 l'una dall'altra (e dall'intestazione); dentro, l'intestazione della
+   settimana e le lezioni a space/16; le lezioni a space/24. */
 .collection {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-48);
+  padding-top: var(--space-48);
 }
 
 .week {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
+}
+
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
 }
 
 .sectionHeader {
@@ -64,8 +65,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
-  height: 36px;
-  padding-top: var(--space-12);
   color: var(--color-text-secondary);
 }
 
@@ -79,28 +78,69 @@
   gap: var(--space-8);
 }
 
-/* «Allenamento / Riga lezione»: fondo color/background/surface, filo 0,5 px
-   color/border/default, raggio radius/sm; copertina 89 × 120 e testo. */
+/* Lezione: niente scheda né filo. Riga = numero, testo, spunta se fatta. */
 .row {
   display: flex;
-  padding: var(--hairline);
-  background: var(--color-background-surface);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 var(--hairline) var(--color-border-default);
+  flex-direction: column;
+  gap: var(--space-12);
   color: var(--color-text-primary);
 }
 
-.rowLocked {
+.rowLater {
   color: var(--color-text-secondary);
 }
 
-.cover {
-  position: relative;
+.rowLine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+
+/* Numero: quadrato 40, radius/sm, Heading/H5. Pieno (color/background/inverse) se la lezione
+   è aperta o fatta, vuoto con il filo color/text/primary se viene dopo. */
+.number {
+  display: flex;
   flex-shrink: 0;
-  width: 89px;
-  height: 120px;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.numberLater {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-text-primary);
+  color: var(--color-text-primary);
+}
+
+.text {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 1px;
+}
+
+.meta {
+  white-space: pre-wrap;
+}
+
+.check {
+  flex-shrink: 0;
+  margin-top: var(--space-8);
+  color: var(--color-text-primary);
+}
+
+/* La prossima da fare: l'unica con l'immagine, a tutta larghezza fra i margini, alta 200,
+   radius/sm; etichetta NEXT su color/background/canvas, radius/xs, a space/12 dall'angolo. */
+.nextCover {
+  position: relative;
+  height: 200px;
   overflow: hidden;
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  border-radius: var(--radius-sm);
 }
 
 .coverImage {
@@ -111,60 +151,14 @@
   object-fit: cover;
 }
 
-.coverLocked {
-  background: var(--brand-neutral-200);
-}
-
-/* Lezione fatta: velo color/background/surface al 65% e spunta da 20 a 6 px dall'angolo. */
-.veil {
+.nextTag {
   position: absolute;
-  inset: 0;
-  background: var(--color-background-surface);
-  opacity: 0.65;
-}
-
-.check {
-  position: absolute;
-  right: calc(var(--space-4) + var(--space-2));
-  bottom: calc(var(--space-4) + var(--space-2));
+  left: var(--space-12);
+  top: var(--space-12);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-xs);
+  background: var(--color-background-canvas);
   color: var(--color-text-primary);
-}
-
-/* «Indice lezione»: fondo color/background/inverse, padding 4 e 6, Heading/H5. */
-.badge {
-  position: absolute;
-  left: var(--space-8);
-  top: var(--space-8);
-  padding: var(--space-4) calc(var(--space-4) + var(--space-2));
-  background: var(--color-background-inverse);
-  color: var(--color-text-inverse);
-}
-
-.lock {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--color-text-primary);
-}
-
-.text {
-  display: flex;
-  flex: 1 0 0;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 1px;
-  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
-}
-
-.metaTitle {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space-4) + var(--space-2));
-}
-
-.meta {
-  white-space: pre-wrap;
 }
 
 /* Core: «Status verificato al centro», bordo 1 px color/border/strong, padding 16, spazio 8. */
