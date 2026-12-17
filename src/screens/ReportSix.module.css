@@ -385,3 +385,17 @@
   align-items: center;
   text-align: center;
 }
+
+/* Volto: una riga per emozione comparsa, alte uguali, ancorate al titolo. */
+.faceChart {
+  justify-content: flex-end;
+}
+
+.faceEmotion {
+  flex: 0 0 auto;
+  height: 128px;
+}
+
+.limitLow {
+  bottom: calc((100% - 24px) * 0.2 + var(--space-4));
+}

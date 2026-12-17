@@ -471,67 +471,40 @@ function segments(g: CanvasRenderingContext2D, w: number, y0: number, h: number,
    è più interessante così»). Un grafico grande: la sabbia di ogni emozione comparsa sul
    volto, con il nome sulla cresta e un filo, come le etichette del piatto della macchina.
    Tutte le emozioni allo stesso livello, compresa quella del video. */
-function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
-  const y0 = 40
-  const hh = h - y0 - 2
-  if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
-  shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, i === 0 ? LIMIT : null))
-  const css = getComputedStyle(document.documentElement)
-  g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
-  g.strokeStyle = SAND
-  g.lineWidth = 1
-  shown
-    .map((p) => {
-      let tp = 0
-      let pv = 0
-      for (let t = 0; t <= SPAN; t += 0.1) {
-        const v = Math.min(1, faceFn(k, p.e)(t))
-        if (v > pv) { pv = v; tp = t }
-      }
-      return { p, x: (tp / SPAN) * w, y: y0 + hh * (1 - pv) }
-    })
-    .sort((m, n) => m.x - n.x)
-    .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
-      /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
-      const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
-      const tw = g.measureText(text).width
-      const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
-      const x1 = x0 + tw
-      let ty = y - 10
-      while (placed.some((q) => x0 < q.x1 + 6 && x1 > q.x0 - 6 && Math.abs(q.ty - ty) < 14)) ty -= 14
-      g.beginPath()
-      g.moveTo(Math.round(x) + 0.5, y - 2)
-      g.lineTo(Math.round(x) + 0.5, ty + 2)
-      g.stroke()
-      placed.push({ x0, x1, ty, text })
-      return placed
-    }, [])
-    /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
-    .forEach((q) => {
-      g.fillStyle = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
-      g.fillRect(q.x0 - 2, q.ty - 10, q.x1 - q.x0 + 4, 15)
-      g.fillStyle = SAND
-      g.textAlign = 'left'
-      g.fillText(q.text, q.x0, q.ty + 2)
-    })
-}
 
 const lower = (e: Emotion) => AREA_NAME[e].toLowerCase()
 const listNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 
 function StepFaceVideo(k: number) {
+  const own = sampleFilms[k].film
   const shown = faceStats(k).per.filter((p) => p.seconds >= 0.5).sort((x, y) => y.seconds - x.seconds)
-  const name = videoName(k)
+  /* David (22:03, «proviamo»): il titolo dice solo ciò che il grafico non fa vedere subito,
+     cioè se sono arrivate altre emozioni oltre a quella del video; niente riga dei secondi
+     (sono già sul grafico). Una riga per emozione comparsa, sulla stessa linea del tempo:
+     le sabbie non si sovrappongono più (l'incrocio faceva pensare a una somma). */
+  const others = shown.filter((p) => p.e !== own).map((p) => lower(p.e))
+  const hasOwn = shown.some((p) => p.e === own)
+  const title = !shown.length
+    ? 'Your face stayed under the limit.'
+    : hasOwn && others.length
+      ? `Your face also showed ${listNames(others)}.`
+      : hasOwn
+        ? `Your face showed only ${lower(own)}.`
+        : `Your face showed ${listNames(others)}, not ${lower(own)}.`
   return {
     label: `Your face in the ${videoName(k)} video`,
-    title: shown.length ? `In the ${name} video, your face showed ${listNames(shown.map((p) => lower(p.e)))}.` : `In the ${name} video, your face stayed under the limit.`,
-    sub: shown.length ? `${listNames(shown.map((p, i) => `${i === 0 ? AREA_NAME[p.e] : lower(p.e)} for ${Math.round(p.seconds)} seconds`))}.` : 'No emotion passed the limit.',
+    title,
+    sub: '',
     chart: (
-      <div className={styles.stepChart}>
-        <div className={`${styles.stepRow} ${styles.faceRow}`}>
-          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
-          <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
-        </div>
+      <div className={`${styles.stepChart} ${styles.faceChart}`}>
+        {shown.map((p, i) => (
+          <div key={p.e} className={`${styles.stepRow} ${styles.faceEmotion}`}>
+            <span className={`${styles.tagL} t-label-small`}>{AREA_NAME[p.e]}</span>
+            <span className={`${styles.tagR} t-label-small`}>{Math.round(p.seconds)} s</span>
+            {i === 0 && <span className={`${styles.limitTag} ${styles.limitLeft} ${styles.limitLow} t-label-small`}>Limit</span>}
+            <FitCanvas deps={[k, p.e]} draw={(g, w, h) => heap(g, faceFn(k, p.e), 0, SPAN, 0, 22, w, h - 24, 21 + i + k * 7)} />
+          </div>
+        ))}
         <div className={`${styles.ends} t-label-small`}>
           <span>Video starts</span>
           <span>Ends</span>
@@ -684,7 +657,7 @@ export function ReportSteps() {
       {step.chart}
       <div className={styles.stepHead}>
         <p className="t-heading-h4">{step.title}</p>
-        <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>
+        {step.sub && <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>}
       </div>
       <div className={styles.stepCta}>
         {n < N ? (
