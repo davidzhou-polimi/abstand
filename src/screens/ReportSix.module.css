@@ -409,3 +409,20 @@
 .stepHead .t-label-default {
   text-wrap: pretty;
 }
+
+/* Giro 22 (David, 23:34–23:36): niente contatore, solo la barra; il grafico ha la sua zona e il
+   testo un blocco di altezza fissa appoggiato in alto, così titolo e occhiello non si muovono
+   passando da uno step all'altro. Altezza = occhiello + due righe di titolo + tre di testo. */
+.steps .stepChart {
+  padding-top: var(--space-24);
+}
+
+.steps .stepHead {
+  flex: 0 0 auto;
+  height: calc(var(--space-96) * 2);
+  justify-content: flex-start;
+}
+
+.steps .stepCta {
+  padding-top: var(--space-16);
+}

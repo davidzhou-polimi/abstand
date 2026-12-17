@@ -664,6 +664,7 @@ function StepBody() {
   })
   return {
     label: 'Your body',
+    kicker: 'All five videos',
     title: `${videoName(most)} moved your body the most.`,
     sub: `${Math.round(stats[most].seconds)} seconds over the limit. Your body went over it in ${over} of the 5 videos.`,
     chart: (
@@ -715,6 +716,7 @@ function StepFast() {
   const faster = rows.filter((r) => r.faster).length
   return {
     label: 'How fast',
+    kicker: 'All five videos',
     title: `Your face was quicker than most people in ${faster} videos.`,
     sub: 'The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your face reacted than most people.',
     chart: (
@@ -772,12 +774,13 @@ export function ReportSteps() {
          segue l'occhio: di cosa si parla, il grafico, poi la frase che lo dice e la spiegazione. */}
       {/* David (22:00): l'etichetta piccola in Overline «non la leggerei mai». Ora è un titolo
          vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
-      {/* David (23:32): in alto il numero dello step attuale e il totale, non il nome. */}
-      <p className={`${styles.stepLabel} t-heading-h6`}>{n}/{N}</p>
+      {/* David (23:36): niente contatore, basta la barra a segmenti come nelle storie. */}
       {step.chart}
       {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
          del volto, il video («Video 1 · Euphoria»). */}
       <div className={styles.stepHead}>
+        {/* Occhiello sempre presente e blocco di altezza fissa: il titolo parte sempre dalla
+           stessa quota (David, 23:34: «i testi salgono e scendono»). */}
         {step.kicker && <p className={`${styles.cardSub} t-label-default`}>{keep(step.kicker)}</p>}
         <p className="t-heading-h4">{keep(step.title)}</p>
         {step.sub && <p className={`${styles.cardSub} t-label-default`}>{keepAll(step.sub)}</p>}
