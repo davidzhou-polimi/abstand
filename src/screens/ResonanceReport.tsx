@@ -8,6 +8,12 @@ import { AREA_NAME, FILM_ORDER, sampleFilms, sampleReport } from '../data/report
 const BODY_LIMIT = 25
 import styles from './ResonanceReport.module.css'
 
+/* Piatti di sabbia per film (giro 3): resi con la libreria della cabina (abstand-sand.js),
+   spicchi del volto accesi dove l'emozione è comparsa, anello interno = pelle. */
+const plates = import.meta.glob('../assets/sand/referto/*.png', { eager: true, import: 'default' }) as Record<string, string>
+const plate = (tone: 'dark' | 'light', film: string) => plates[`../assets/sand/referto/${tone}-${film}.png`]
+const SLUG: Record<string, string> = { joy: 'euphoria', anger: 'rage', sadness: 'despair', disgust: 'revulsion', fear: 'panic' }
+
 /* Prova del referto nuovo (17 dic 2026): un film alla volta, le emozioni comparse sul volto
    tutte allo stesso livello e la risposta del corpo in % rispetto al riposo.
    ?v=lista (consigliata) | griglia. Niente radar né µS: lo schermo della cabina mostra già
@@ -157,18 +163,103 @@ function Serious() {
   )
 }
 
+
+/* A · Panoramica: i cinque piatti nei moduli della griglia (2 × 3), il sesto modulo
+   è il riepilogo. Testi minimi in maschera. */
+function Plates() {
+  const other = sampleFilms.filter((f) => f.face.some((e) => e.emotion !== f.film)).length
+  const cells = 6
+  return (
+    <div className={styles.pGrid}>
+      {sampleFilms.map((f, i) => (
+        <figure key={f.film} className={styles.pCell}>
+          <img src={plate('dark', SLUG[f.film])} alt="" className={styles.pImg} />
+          <figcaption className={styles.pCap}>
+            <span className="t-label-small mask">{pad(i + 1)} {AREA_NAME[f.film]}</span>
+          </figcaption>
+          <p className={`${styles.pFace} t-micro`}>
+            <span className="mask">
+              {f.face.map((e) => `${AREA_NAME[e.emotion]} ${e.seconds}s`).join(' · ')}
+            </span>
+          </p>
+        </figure>
+      ))}
+      <div className={`${styles.pCell} ${styles.pSum}`}>
+        <p className="t-heading-h2">{other}<span className={styles.ofDark}>/5</span></p>
+        <p className="t-label-small">films in which your face showed another emotion</p>
+      </div>
+      {Array.from({ length: 4 * 3 }, (_, k) => (
+        <span
+          key={k}
+          className={styles.pDot}
+          style={{ left: `${(k % 3) * 50}%`, top: `${Math.floor(k / 3) * (100 / 3)}%` }}
+        />
+      ))}
+      <span className={styles.pCount} hidden>{cells}</span>
+    </div>
+  )
+}
+
+/* B · Un film per schermata: piatto grande con i nomi degli spicchi intorno (come sullo
+   schermo della cabina), sotto le emozioni comparse e il corpo. Qui il film 03. */
+const AROUND: [string, number, number][] = [
+  ['EUPHORIA', 50, 1], ['RAGE', 97, 36], ['DESPAIR', 80, 93], ['REVULSION', 20, 93], ['PANIC', 3, 36],
+]
+function OneFilm() {
+  const i = 2
+  const f = sampleFilms[i]
+  return (
+    <div className={styles.one}>
+      <div className={styles.pager}>
+        {sampleFilms.map((x, k) => (
+          <span key={x.film} className={`t-label-small ${k === i ? styles.pagerOn : ''}`}>{pad(k + 1)}</span>
+        ))}
+      </div>
+      <div className={styles.bigWrap}>
+        <img src={plate('dark', SLUG[f.film])} alt="" className={styles.bigImg} />
+        {AROUND.map(([n, x, y]) => (
+          <span key={n} className={`${styles.around} t-micro`} style={{ left: `${x}%`, top: `${y}%` }}>{n}</span>
+        ))}
+      </div>
+      <h2 className="t-heading-h3">{AREA_NAME[f.film]}</h2>
+      <dl className={styles.oneRows}>
+        <div>
+          <dt className="t-label-small">FACE</dt>
+          <dd className="t-label-large">
+            {f.face.map((e) => (
+              <span key={e.emotion}>{AREA_NAME[e.emotion]} <span className={styles.ofDark}>{e.seconds}s</span></span>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt className="t-label-small">BODY</dt>
+          <dd className="t-label-large">+{f.body}% <span className={styles.ofDark}>from rest</span></dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
 export function ResonanceReport() {
   const [params] = useSearchParams()
   const v = params.get('v') ?? 'lista'
+  const dark = v === 'piatti' || v === 'uno'
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-tone={dark ? 'dark' : undefined}>
       <AppHeader label="Resonance report" />
       <main className={styles.screen}>
         <div className={styles.content}>
-          <Header serious={v === 'referto'} />
-          {v === 'referto' ? <Serious /> : v === 'griglia' ? <Grid /> : <List />}
+          {dark ? (
+            <header className={styles.header}>
+              <p className="t-caption">Resonance report · No. {sampleReport.number}</p>
+              <h1 className="t-heading-h3">{v === 'uno' ? 'Film by film' : 'Five films'}</h1>
+            </header>
+          ) : (
+            <Header serious={v === 'referto'} />
+          )}
+          {v === 'piatti' ? <Plates /> : v === 'uno' ? <OneFilm /> : v === 'referto' ? <Serious /> : v === 'griglia' ? <Grid /> : <List />}
         </div>
-        <Button to="/profile">Create my profile</Button>
+        <Button to="/profile" tone={dark ? 'inverse' : undefined}>Create my profile</Button>
       </main>
     </div>
   )
