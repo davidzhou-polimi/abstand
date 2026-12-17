@@ -94,10 +94,21 @@ const usual = ([m, sd]: [number, number]) => `${Math.round(m - 0.67 * sd)}–${M
 
 /* Cumulo di sabbia come sullo schermo della macchina (curves.js, modo «heap»). */
 function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number, T1: number,
-  x0: number, y0: number, w: number, h: number, seed: number, limit: number | null = LIMIT, fade = 1) {
+  x0: number, y0: number, w: number, h: number, seed: number, limit: number | null = LIMIT, fade = 1, opaque = false) {
   const r = rng(seed)
-  g.fillStyle = SAND
   const val = (x: number) => Math.max(0, Math.min(1, fn(T0 + (x / w) * (T1 - T0))))
+  /* opaque: il cumulo copre quello che sta dietro (fondo pieno sotto la cresta), così due
+     cumuli si leggono come strati, uno davanti all'altro, e non come una somma. */
+  if (opaque) {
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--brand-neutral-900').trim() || '#171615'
+    g.beginPath()
+    g.moveTo(x0, y0 + h)
+    for (let x = 0; x <= w; x += 1) g.lineTo(x0 + x, y0 + h - val(x) * h)
+    g.lineTo(x0 + w, y0 + h)
+    g.closePath()
+    g.fill()
+  }
+  g.fillStyle = SAND
   for (let x = 0; x <= w; x += 0.5) {
     const H = val(x) * h
     const n = Math.round(1 + H * 0.9)
@@ -475,6 +486,53 @@ function segments(g: CanvasRenderingContext2D, w: number, y0: number, h: number,
 const lower = (e: Emotion) => AREA_NAME[e].toLowerCase()
 const listNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 
+function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
+  const y0 = 40
+  const hh = h - y0 - 2
+  if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
+  /* Dietro l'emozione rimasta più a lungo, davanti le altre: strati, non somme (David, 22:05). */
+  shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, null, 1, true))
+  heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT, 0)
+  const css = getComputedStyle(document.documentElement)
+  g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
+  g.strokeStyle = SAND
+  g.lineWidth = 1
+  shown
+    .map((p) => {
+      let tp = 0
+      let pv = 0
+      for (let t = 0; t <= SPAN; t += 0.1) {
+        const v = Math.min(1, faceFn(k, p.e)(t))
+        if (v > pv) { pv = v; tp = t }
+      }
+      return { p, x: (tp / SPAN) * w, y: y0 + hh * (1 - pv) }
+    })
+    .sort((m, n) => m.x - n.x)
+    .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
+      /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
+      const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
+      const tw = g.measureText(text).width
+      const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
+      const x1 = x0 + tw
+      let ty = y - 10
+      while (placed.some((q) => x0 < q.x1 + 6 && x1 > q.x0 - 6 && Math.abs(q.ty - ty) < 14)) ty -= 14
+      g.beginPath()
+      g.moveTo(Math.round(x) + 0.5, y - 2)
+      g.lineTo(Math.round(x) + 0.5, ty + 2)
+      g.stroke()
+      placed.push({ x0, x1, ty, text })
+      return placed
+    }, [])
+    /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
+    .forEach((q) => {
+      g.fillStyle = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
+      g.fillRect(q.x0 - 2, q.ty - 10, q.x1 - q.x0 + 4, 15)
+      g.fillStyle = SAND
+      g.textAlign = 'left'
+      g.fillText(q.text, q.x0, q.ty + 2)
+    })
+}
+
 function StepFaceVideo(k: number) {
   const own = sampleFilms[k].film
   const shown = faceStats(k).per.filter((p) => p.seconds >= 0.5).sort((x, y) => y.seconds - x.seconds)
@@ -497,15 +555,11 @@ function StepFaceVideo(k: number) {
     title,
     sub: '',
     chart: (
-      <div className={`${styles.stepChart} ${styles.faceChart}`}>
-        {shown.map((p, i) => (
-          <div key={p.e} className={`${styles.stepRow} ${styles.faceEmotion}`}>
-            <span className={`${styles.tagL} t-label-small`}>{AREA_NAME[p.e]}</span>
-            <span className={`${styles.tagR} t-label-small`}>{Math.round(p.seconds)} s</span>
-            {i === 0 && <span className={`${styles.limitTag} ${styles.limitLeft} ${styles.limitLow} t-label-small`}>Limit</span>}
-            <FitCanvas deps={[k, p.e]} draw={(g, w, h) => heap(g, faceFn(k, p.e), 0, SPAN, 0, 22, w, h - 24, 21 + i + k * 7)} />
-          </div>
-        ))}
+      <div className={styles.stepChart}>
+        <div className={`${styles.stepRow} ${styles.faceRow}`}>
+          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
+          <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
+        </div>
         <div className={`${styles.ends} t-label-small`}>
           <span>Video starts</span>
           <span>Ends</span>
