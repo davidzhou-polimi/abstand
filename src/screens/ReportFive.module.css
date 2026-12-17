@@ -147,3 +147,19 @@
 .colOn {
   color: var(--brand-neutral-50);
 }
+
+.tab {
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.col {
+  cursor: pointer;
+}
+
+.tab.tabOn {
+  color: var(--brand-neutral-50);
+}

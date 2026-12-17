@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
@@ -61,7 +61,7 @@ function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number
   g.globalAlpha = 1
 }
 
-function useCanvas(draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
+function useCanvas(draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, deps: unknown[] = []) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current
@@ -71,10 +71,11 @@ function useCanvas(draw: (g: CanvasRenderingContext2D, w: number, h: number) => 
     c.width = width * dpr
     c.height = height * dpr
     const g = c.getContext('2d')!
-    g.scale(dpr, dpr)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    g.clearRect(0, 0, width, height)
     draw(g, width, height)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, deps)
   return ref
 }
 
@@ -149,7 +150,9 @@ const LAT: Record<Emotion, [face: number, body: number]> = {
   joy: [1.4, 3.1], anger: [0.7, 2.2], sadness: [0.4, 1.6], disgust: [0.9, 2.8], fear: [0.5, 1.9],
 }
 function HowFast() {
-  const [fa, bo] = LAT.sadness
+  const [sel, setSel] = useState(2)
+  const film = sampleFilms[sel].film
+  const [fa, bo] = LAT[film]
   const T0 = -2
   const T1 = 6
   const rise = (t0: number, a: number, k: number) => (t: number) =>
@@ -184,17 +187,17 @@ function HowFast() {
       g.stroke()
     }
     g.globalAlpha = 1
-  })
+  }, [sel])
   const pct = (t: number) => `${(t / (T1 - T0)) * 100}%`
   return (
     <>
       <div className={styles.lead}>
         <p className="t-label-small"><span className="mask">HOW FAST</span></p>
-        <p className="t-heading-h4"><span className="mask">Your face reacted 0.4 s after the despair appeared on screen.</span></p>
+        <p className="t-heading-h4"><span className="mask">Your face reacted {fa} s after the {AREA_NAME[film].toLowerCase()} appeared on screen.</span></p>
       </div>
       <div className={styles.tabs}>
         {sampleFilms.map((f, k) => (
-          <span key={f.film} className={`t-label-small ${k === 2 ? styles.tabOn : ''}`}>{pad(k + 1)}</span>
+          <button key={f.film} type="button" onClick={() => setSel(k)} className={`${styles.tab} t-label-small ${k === sel ? styles.tabOn : ''}`}>{pad(k + 1)}</button>
         ))}
       </div>
       <div className={styles.figure}>
@@ -211,14 +214,14 @@ function HowFast() {
       </div>
       <div className={styles.table}>
         {sampleFilms.map((f, k) => (
-          <div key={f.film} className={k === 2 ? styles.colOn : ''}>
+          <div key={f.film} className={`${styles.col} ${k === sel ? styles.colOn : ''}`} onClick={() => setSel(k)}>
             <p className="t-micro">{pad(k + 1)} {AREA_NAME[f.film].toUpperCase()}</p>
             <p className="t-micro">FACE {LAT[f.film][0]} s</p>
             <p className="t-micro">SKIN {LAT[f.film][1]} s</p>
           </div>
         ))}
       </div>
-      <p className={`${styles.note} t-micro`}>Faster than 84% of people assessed · usual 0.8–1.6 s</p>
+      <p className={`${styles.note} t-micro`}>Your face was faster than {Math.round(100 - fa * 50)}% of people assessed · usual 0.8–1.6 s</p>
     </>
   )
 }
@@ -235,7 +238,7 @@ export function ReportFive() {
           <p className="t-caption"><span className="mask">Resonance report · No. {sampleReport.number} · {s}/2</span></p>
           {s === '2' ? <HowFast /> : <WithWhat />}
         </div>
-        <Button to="/profile" tone="inverse">{s === '2' ? 'Create my profile' : 'Next'}</Button>
+        <Button to={s === '2' ? '/profile' : '/report/cinque?s=2'} tone="inverse">{s === '2' ? 'Create my profile' : 'Next'}</Button>
       </main>
     </div>
   )
