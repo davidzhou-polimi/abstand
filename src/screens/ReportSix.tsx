@@ -772,7 +772,8 @@ export function ReportSteps() {
          segue l'occhio: di cosa si parla, il grafico, poi la frase che lo dice e la spiegazione. */}
       {/* David (22:00): l'etichetta piccola in Overline «non la leggerei mai». Ora è un titolo
          vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
-      <p className={`${styles.stepLabel} t-heading-h6`}>{step.label}</p>
+      {/* David (23:32): in alto il numero dello step attuale e il totale, non il nome. */}
+      <p className={`${styles.stepLabel} t-heading-h6`}>{n}/{N}</p>
       {step.chart}
       {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
          del volto, il video («Video 1 · Euphoria»). */}
