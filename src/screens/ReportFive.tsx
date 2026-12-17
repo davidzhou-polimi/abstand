@@ -122,7 +122,7 @@ function WithWhat() {
     <>
       <div className={styles.lead}>
         <p className="t-label-small"><span className="mask">WHAT YOUR FACE SHOWED</span></p>
-        <p className="t-heading-h4"><span className="mask">Rage appeared in {rage} of the 5 films.</span></p>
+        <p className="t-heading-h4"><span className="mask">Rage appeared in {rage} of the 5 videos.</span></p>
       </div>
       <div className={styles.figure}>
         <div className={styles.rows}>
@@ -138,7 +138,7 @@ function WithWhat() {
             </span>
           ))}
         </div>
-        <p className={`${styles.note} t-micro`}>Emotions on your face during the five films · - - - limit</p>
+        <p className={`${styles.note} t-micro`}>Emotions on your face during the five videos · - - - limit</p>
       </div>
     </>
   )

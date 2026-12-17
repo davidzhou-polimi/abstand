@@ -24,7 +24,7 @@ function Header({ serious = false }: { serious?: boolean }) {
   return (
     <header className={styles.header}>
       <p className="t-caption">Resonance report · No. {sampleReport.number}</p>
-      <h1 className="t-heading-h3">{serious ? 'How other people\u2019s emotions reached you' : 'Film by film'}</h1>
+      <h1 className="t-heading-h3">{serious ? 'How other people\u2019s emotions reached you' : 'Video by video'}</h1>
       {!serious && (
         <p className={`${styles.lead} t-body-small`}>
           For each film: the emotions that appeared on your face, and how much your body responded.
@@ -118,7 +118,7 @@ function Serious() {
         <dl className={styles.facts}>
           <div>
             <dt className="t-heading-h4">{faceGave}<span className={styles.of}>/5</span></dt>
-            <dd className="t-body-small">films in which your face reacted. In {other}, with an emotion other than the one on screen.</dd>
+            <dd className="t-body-small">videos in which your face reacted. In {other}, with an emotion other than the one on screen.</dd>
           </div>
           <div>
             <dt className="t-heading-h4">{bodyGave}<span className={styles.of}>/5</span></dt>
@@ -155,8 +155,8 @@ function Serious() {
           </div>
         ))}
         <div className={styles.legendBox}>
-          <p className="t-micro">FACE · seconds each emotion stayed on your face, above the limit. EUP Euphoria, RAG Rage, DES Despair, REV Revulsion, PAN Panic. Shaded: the emotion of the film.</p>
-          <p className="t-micro">BODY · change in skin response from rest before the film. ● past the limit (+{BODY_LIMIT}%) ○ within.</p>
+          <p className="t-micro">FACE · seconds each emotion stayed on your face, above the limit. EUP Euphoria, RAG Rage, DES Despair, REV Revulsion, PAN Panic. Shaded: the emotion of the video.</p>
+          <p className="t-micro">BODY · change in skin response from rest before the video. ● past the limit (+{BODY_LIMIT}%) ○ within.</p>
         </div>
       </section>
     </div>
@@ -186,7 +186,7 @@ function Plates() {
       ))}
       <div className={`${styles.pCell} ${styles.pSum}`}>
         <p className="t-heading-h2">{other}<span className={styles.ofDark}>/5</span></p>
-        <p className="t-label-small">films in which your face showed another emotion</p>
+        <p className="t-label-small">videos in which your face showed another emotion</p>
       </div>
       {Array.from({ length: 4 * 3 }, (_, k) => (
         <span
@@ -252,7 +252,7 @@ export function ResonanceReport() {
           {dark ? (
             <header className={styles.header}>
               <p className="t-caption">Resonance report · No. {sampleReport.number}</p>
-              <h1 className="t-heading-h3">{v === 'uno' ? 'Film by film' : 'Five films'}</h1>
+              <h1 className="t-heading-h3">{v === 'uno' ? 'Video by video' : 'Five videos'}</h1>
             </header>
           ) : (
             <Header serious={v === 'referto'} />

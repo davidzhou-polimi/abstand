@@ -13,13 +13,23 @@ import styles from './WebGrid.module.css'
    la griglia si calcola sul frame Figma intero, spostato in alto di 62, così le linee cadono
    negli stessi punti rispetto alla testata e al contenuto (la linea del margine in alto
    resta fuori, dove in Figma passa sopra la status bar). */
-const STATUS_BAR = 62
+export const STATUS_BAR = 62
 
 function tokenPx(el: HTMLElement, name: string) {
   return parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0
 }
 
-export function WebGrid() {
+/* Varianti: senza props la griglia H (margine space/24, moduli vicini a 180).
+   cols + margin: griglia della versione J/K/L (margine space/12 = 3% del lato corto,
+   4 colonne, righe quadrate quanto entrano). onMetrics passa le misure alla schermata,
+   che ci appoggia il contenuto. */
+type Props = {
+  margin?: string
+  cols?: number
+  onMetrics?: (m: GridMetrics) => void
+}
+
+export function WebGrid({ margin = '--space-24', cols, onMetrics }: Props = {}) {
   const ref = useRef<HTMLDivElement>(null)
   const [m, setM] = useState<GridMetrics | null>(null)
 
@@ -28,17 +38,26 @@ export function WebGrid() {
     if (!el) return
     const update = () => {
       const { width, height } = el.getBoundingClientRect()
-      setM((prev) =>
-        prev && prev.width === width && prev.height === height + STATUS_BAR
-          ? prev
-          : computeGrid(width, height + STATUS_BAR, tokenPx(el, '--space-24')),
-      )
+      setM((prev) => {
+        if (prev && prev.width === width && prev.height === height + STATUS_BAR) return prev
+        const H = height + STATUS_BAR
+        const mg = tokenPx(el, margin)
+        if (!cols) return computeGrid(width, H, mg)
+        const moduleW = (width - 2 * mg) / cols
+        const rows = Math.max(1, Math.round((H - 2 * mg) / moduleW))
+        return { width, height: H, margin: mg, cols, rows, moduleW, moduleH: (H - 2 * mg) / rows }
+      })
     }
     update()
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [margin, cols])
+
+  useLayoutEffect(() => {
+    if (m && onMetrics) onMetrics(m)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m])
 
   let svg = null
   if (m) {

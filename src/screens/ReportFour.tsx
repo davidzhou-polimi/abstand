@@ -172,7 +172,7 @@ export function ReportFour() {
           <div className={styles.panel}>
             <div className={styles.stat}>
               <p className="t-heading-h2">0.4<span className={styles.unit}> s</span></p>
-              <p className="t-label-default">Your fastest reaction: your face, in the Despair film.</p>
+              <p className="t-label-default">Your fastest reaction: your face, in the Despair video.</p>
             </div>
             <div className={styles.lat}>
               <div className={styles.latAxis}>
@@ -206,7 +206,7 @@ export function ReportFour() {
           <p className={`${styles.kicker} t-label-small`}>03 · What your face answered with</p>
           <div className={styles.panel}>
             <div className={styles.stat}>
-              <p className="t-heading-h2">{top.films.length}<span className={styles.unit}> films</span></p>
+              <p className="t-heading-h2">{top.films.length}<span className={styles.unit}> videos</span></p>
               <p className="t-label-default">brought {AREA_NAME[top.e]} to your face. Only one of them was {AREA_NAME[top.e]}.</p>
             </div>
             <Strings />
@@ -225,7 +225,7 @@ export function ReportFour() {
 
         {/* 4 · Tra un film e l'altro */}
         <section className={styles.sec}>
-          <p className={`${styles.kicker} t-label-small`}>04 · Between films</p>
+          <p className={`${styles.kicker} t-label-small`}>04 · Between videos</p>
           <div className={styles.panel}>
             <div className={styles.stat}>
               <p className="t-heading-h2">2<span className={styles.unit}>/5</span></p>
