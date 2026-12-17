@@ -365,3 +365,12 @@
   border: 1px solid var(--brand-neutral-600);
   border-top: 0;
 }
+
+.stepChart:has(.faceRow) {
+  justify-content: flex-end;
+}
+
+.faceRow {
+  flex: 0 0 auto;
+  height: 380px;
+}

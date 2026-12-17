@@ -467,72 +467,71 @@ function segments(g: CanvasRenderingContext2D, w: number, y0: number, h: number,
 }
 
 
-/* Step 1 · Il volto (giro 11). David (21:52): la versione a righe di emozioni era
-   «terribile», difficilissima da leggere. Ora una riga per video, come gli step 2 e 3:
-   in ogni riga la sabbia di ogni emozione comparsa sul volto, con il nome sulla cresta
-   (come le etichette con il filo sul piatto della macchina). Tutte allo stesso livello. */
-function StepFace() {
-  const rows = VIDEOS.map((_, k) => ({ k, shown: faceStats(k).per.filter((p) => p.seconds >= 0.5) }))
-  const many = rows.filter((r) => r.shown.length > 1).length
+/* Step 1–5 · Il volto, un video alla volta (David, 21:57: «spezzerei video per video,
+   è più interessante così»). Un grafico grande: la sabbia di ogni emozione comparsa sul
+   volto, con il nome sulla cresta e un filo, come le etichette del piatto della macchina.
+   Tutte le emozioni allo stesso livello, compresa quella del video. */
+function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
+  const y0 = 40
+  const hh = h - y0 - 2
+  if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
+  shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, i === 0 ? LIMIT : null))
+  const css = getComputedStyle(document.documentElement)
+  g.font = `300 10px ${css.getPropertyValue('--font-mono')}`
+  g.strokeStyle = SAND
+  g.lineWidth = 1
+  shown
+    .map((p) => {
+      let tp = 0
+      let pv = 0
+      for (let t = 0; t <= SPAN; t += 0.1) {
+        const v = Math.min(1, faceFn(k, p.e)(t))
+        if (v > pv) { pv = v; tp = t }
+      }
+      return { p, x: (tp / SPAN) * w, y: y0 + hh * (1 - pv) }
+    })
+    .sort((m, n) => m.x - n.x)
+    .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
+      /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
+      const text = `${AREA_NAME[p.e].toUpperCase()} ${Math.round(p.seconds)} S`
+      const tw = g.measureText(text).width
+      const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
+      const x1 = x0 + tw
+      let ty = y - 10
+      while (placed.some((q) => x0 < q.x1 + 6 && x1 > q.x0 - 6 && Math.abs(q.ty - ty) < 14)) ty -= 14
+      g.beginPath()
+      g.moveTo(Math.round(x) + 0.5, y - 2)
+      g.lineTo(Math.round(x) + 0.5, ty + 2)
+      g.stroke()
+      placed.push({ x0, x1, ty, text })
+      return placed
+    }, [])
+    /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
+    .forEach((q) => {
+      g.fillStyle = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
+      g.fillRect(q.x0 - 2, q.ty - 8, q.x1 - q.x0 + 4, 12)
+      g.fillStyle = SAND
+      g.textAlign = 'left'
+      g.fillText(q.text, q.x0, q.ty + 2)
+    })
+}
+
+const lower = (e: Emotion) => AREA_NAME[e].toLowerCase()
+const listNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
+
+function StepFaceVideo(k: number) {
+  const shown = faceStats(k).per.filter((p) => p.seconds >= 0.5).sort((x, y) => y.seconds - x.seconds)
+  const name = videoName(k)
   return {
-    label: 'Your face',
-    title: `In ${many} of the 5 videos, your face showed more than one emotion.`,
-    sub: 'Each peak is an emotion on your face, with its name and how long it lasted.',
+    label: `Your face · Video ${pad(k + 1)}`,
+    title: shown.length ? `In the ${name} video, your face showed ${listNames(shown.map((p) => lower(p.e)))}.` : `In the ${name} video, your face stayed under the limit.`,
+    sub: shown.length ? `${listNames(shown.map((p, i) => `${i === 0 ? AREA_NAME[p.e] : lower(p.e)} for ${Math.round(p.seconds)} seconds`))}.` : 'No emotion passed the limit.',
     chart: (
       <div className={styles.stepChart}>
-        {rows.map((r) => (
-          <div key={r.k} className={styles.stepRow}>
-            <span className={`${styles.tagL} t-body-micro`}>{pad(r.k + 1)} {videoName(r.k).toUpperCase()} VIDEO</span>
-            <FitCanvas
-              deps={[]}
-              draw={(g, w, h) => {
-                const y0 = 30
-                const hh = h - y0 - 2
-                r.shown.forEach((p, i) => heap(g, faceFn(r.k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + r.k * 7, i === 0 ? LIMIT : null))
-                const mono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono')
-                g.font = `300 10px ${mono}`
-                g.fillStyle = SAND
-                g.strokeStyle = SAND
-                g.lineWidth = 1
-                r.shown
-                  .map((p) => {
-                    let tp = 0
-                    let pv = 0
-                    for (let t = 0; t <= SPAN; t += 0.1) {
-                      const v = Math.min(1, faceFn(r.k, p.e)(t))
-                      if (v > pv) { pv = v; tp = t }
-                    }
-                    return { p, x: (tp / SPAN) * w, y: y0 + hh * (1 - pv) }
-                  })
-                  .sort((m, n) => m.x - n.x)
-                  .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
-                    /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
-                    const text = `${AREA_NAME[p.e].toUpperCase()} ${Math.round(p.seconds)} S`
-                    const tw = g.measureText(text).width
-                    const right = x + 4 + tw > w
-                    const x0 = right ? x - 4 - tw : x + 4
-                    const x1 = x0 + tw
-                    let ty = y - 8
-                    while (placed.some((q) => x0 < q.x1 + 6 && x1 > q.x0 - 6 && Math.abs(q.ty - ty) < 12)) ty -= 12
-                    g.beginPath()
-                    g.moveTo(Math.round(x) + 0.5, y - 2)
-                    g.lineTo(Math.round(x) + 0.5, ty + 2)
-                    g.stroke()
-                    placed.push({ x0, x1, ty, text })
-                    return placed
-                  }, [])
-                  /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
-                  .forEach((q) => {
-                    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--brand-neutral-900').trim() || '#171615'
-                    g.fillRect(q.x0 - 2, q.ty - 8, q.x1 - q.x0 + 4, 12)
-                    g.fillStyle = SAND
-                    g.textAlign = 'left'
-                    g.fillText(q.text, q.x0, q.ty + 2)
-                  })
-              }}
-            />
-          </div>
-        ))}
+        <div className={`${styles.stepRow} ${styles.faceRow}`}>
+          <span className={`${styles.limitTag} ${styles.limitLeft} t-body-micro`}>LIMIT</span>
+          <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
+        </div>
         <div className={`${styles.ends} t-body-micro`}>
           <span>VIDEO STARTS</span>
           <span>ENDS</span>
@@ -569,34 +568,6 @@ function VideoBrackets() {
   )
 }
 
-/* Lente come sullo schermo della macchina («S-02 · PANIC · ×3.6»): un quadrato sulla sabbia
-   e lo stesso pezzo ingrandito in un riquadro, uniti da una linea. */
-function lens(g: CanvasRenderingContext2D, cx: number, cy: number, src: number, dx: number, dy: number, dst: number, label: string) {
-  const c = g.canvas
-  const dpr = c.width / c.getBoundingClientRect().width
-  const sx = cx - src / 2
-  const sy = cy - src / 2
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--brand-neutral-900').trim() || '#171615'
-  g.save()
-  g.fillStyle = bg
-  g.fillRect(dx, dy, dst, dst)
-  g.imageSmoothingEnabled = false
-  g.drawImage(c, sx * dpr, sy * dpr, src * dpr, src * dpr, dx, dy, dst, dst)
-  g.strokeStyle = SAND
-  g.lineWidth = 1
-  g.strokeRect(Math.round(sx) + 0.5, Math.round(sy) + 0.5, src, src)
-  g.strokeRect(Math.round(dx) + 0.5, Math.round(dy) + 0.5, dst, dst)
-  g.beginPath()
-  g.moveTo(sx + src, sy)
-  g.lineTo(dx, dy + dst)
-  g.stroke()
-  const mono = getComputedStyle(document.documentElement).getPropertyValue('--font-mono')
-  g.font = `300 10px ${mono}`
-  g.fillStyle = SAND
-  g.textAlign = 'left'
-  g.fillText(label, dx, dy - 5)
-  g.restore()
-}
 
 /* Step 2 · Il corpo: la pelle lungo i cinque video, con i secondi oltre il limite. */
 function StepBody() {
@@ -639,15 +610,6 @@ function StepBody() {
                 g.stroke()
                 g.fillText(`${Math.round(s.seconds)} S`, (a + z) / 2, y - 6)
               })
-              /* Lente sulla cresta del video in cui il corpo ha reagito di più. */
-              let pv = 0
-              for (let t = 0; t <= SPAN; t += 0.1) pv = Math.max(pv, Math.min(1, bodyFn(most)(t)))
-              const sm = stats[most]
-              const tc = (sm.first ?? 0) + sm.seconds / 2
-              const cx = segX(most, w) + (tc / SPAN) * segW(w)
-              const cy = 24 + (h - 26) * (1 - pv) + 34
-              const dst = Math.min(84, segW(w) + 8)
-              lens(g, cx, cy, 22, segX(most + 1, w) + 4, 40, dst, `S-${pad(most + 1)} · ×${(dst / 22).toFixed(1)}`)
             }}
           />
         </div>
@@ -704,26 +666,27 @@ function StepFast() {
 
 export function ReportSteps() {
   const [q, setQ] = useSearchParams()
-  const n = Math.min(3, Math.max(1, Number(q.get('n') ?? '1')))
-  const step = n === 1 ? StepFace() : n === 2 ? StepBody() : StepFast()
+  const N = 7
+  const n = Math.min(N, Math.max(1, Number(q.get('n') ?? '1')))
+  const step = n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
     <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
       <AppHeader label="Resonance report" inset="j" />
       <nav className={styles.progress} aria-label="Steps">
-        {[1, 2, 3].map((i) => (
+        {Array.from({ length: N }, (_, j) => j + 1).map((i) => (
           <button key={i} type="button" aria-label={`Step ${i}`} onClick={() => setQ({ n: String(i) }, { replace: true })} className={i <= n ? styles.segOn : ''} />
         ))}
       </nav>
       {/* David (21:47): leggeva prima il grafico e poi doveva risalire al testo. Ora l'ordine
          segue l'occhio: di cosa si parla, il grafico, poi la frase che lo dice e la spiegazione. */}
-      <p className={`${styles.stepLabel} t-overline`}>{n}/3 · {step.label}</p>
+      <p className={`${styles.stepLabel} t-overline`}>{n}/{N} · {step.label}</p>
       {step.chart}
       <div className={styles.stepHead}>
         <p className="t-heading-h4">{step.title}</p>
         <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>
       </div>
       <div className={styles.stepCta}>
-        {n < 3 ? (
+        {n < N ? (
           <Button onClick={() => setQ({ n: String(n + 1) })} tone="inverse">Next</Button>
         ) : (
           <Button to="/profile" tone="inverse">Create my profile</Button>
