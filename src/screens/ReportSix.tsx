@@ -420,7 +420,7 @@ export function ReportSix() {
   return (
     <div className={styles.page} data-tone="dark">
       <WebGrid margin="--space-12" cols={4} onMetrics={setM} />
-      <AppHeader label={`Resonance report · ${s === '2' ? 2 : 1}/2`} inset="j" />
+      <AppHeader label={`Resonance report ${s === '2' ? 2 : 1}/2`} inset="j" />
       {m && (s === '2' ? <OneVideo m={m} k={k} setK={(i) => setQ({ s: '2', v: String(i + 1) }, { replace: true })} /> : <Overview m={m} />)}
       {m && last !== undefined && (
         <div className={styles.cta} style={{ bottom: `calc(100% - ${last - 8}px)`, left: m.margin + 8, right: m.margin + 8 }}>
@@ -610,7 +610,7 @@ function StepFaceVideo(k: number) {
         : `Your face showed ${listNames(others)}, not ${lower(own)}.`
   return {
     label: 'Your face',
-    kicker: `Video ${k + 1} · ${videoName(k)}`,
+    kicker: `${videoName(k)} video`,
     title,
     sub: '',
     chart: (
