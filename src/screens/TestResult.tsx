@@ -33,12 +33,6 @@ export function TestResult() {
           <p className={`${styles.description} t-body-default mask`}>{profile.description}</p>
         </div>
         <div className={styles.end}>
-          <hr className={styles.rule} />
-          <p className={`${styles.closing} t-label-default mask`}>
-            {profile.closing[0]}
-            <br />
-            {profile.closing[1]}
-          </p>
           <Button to="/report">View your Resonance report</Button>
         </div>
       </main>

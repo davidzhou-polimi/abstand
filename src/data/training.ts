@@ -75,8 +75,8 @@ export const MODULES: Record<ModuleId, Module> = {
   outer: {
     id: 'outer',
     title: 'Outer',
-    promise: 'Your face shows only what you choose',
-    description: ['Your face shows', 'only what you choose.'],
+    promise: 'Choose every expression, whoever is in front of you',
+    description: ['Choose every expression,', 'whoever is in front of you.'],
     weeks: weeks([
       ["THE MECHANISM", [
         ["lesson", "Before you choose", "When someone near you shows a strong emotion, your face reacts within a fraction of a second, before you choose what to show. You see how fast the reaction is, and why willpower alone always arrives too late.", "Noticing the moment your face moves.", "In one conversation today, notice the first time your face moved before you decided what to show."],
@@ -103,8 +103,8 @@ export const MODULES: Record<ModuleId, Module> = {
   inner: {
     id: 'inner',
     title: 'Inner',
-    promise: 'Your body stays steady, whatever others feel',
-    description: ['Your body stays steady,', 'whatever others feel.'],
+    promise: 'Stop reacting to the people around you, even the ones you love',
+    description: ['Stop reacting to the people around you,', 'even the ones you love.'],
     weeks: weeks([
       ["THE MECHANISM", [
         ["lesson", "Before you notice", "When someone near you is caught up in a strong emotion, your body reacts before you notice. No one sees it. You see the mechanism the assessment measures on your skin, and why your body reacts even when your face is calm.", "Recognising that your body has already reacted.", "After a tense conversation today, check your heartbeat and notice how long it takes to settle."],
@@ -131,8 +131,8 @@ export const MODULES: Record<ModuleId, Module> = {
   core: {
     id: 'core',
     title: 'Core',
-    promise: 'Both boundaries hold, month after month',
-    description: ['Both boundaries hold,', 'month after month.'],
+    promise: 'Make it last, month after month',
+    description: ['Make it last,', 'month after month.'],
     maintenance: true,
     weeks: weeks([
       ["HOLDING", [

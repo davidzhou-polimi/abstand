@@ -2,8 +2,8 @@
    1 non influenzato, 2 solo la pelle, 3 solo il volto, 4 pelle e volto.
    Struttura dai frame «Test result — … · H Griglia alleggerita» della pagina «Web app · v2.0»;
    testi riscritti il 17 dic 2026 sul doc «Abstand – Come scriviamo» e sul Resonance Model
-   (§3 profili, §6 moduli): descrizione = cosa hanno fatto volto e corpo durante l'Assessment,
-   chiusura = da quale modulo parte il programma;
+   (§3 profili): la descrizione racconta il profilo, non l'Assessment (quello sta nel referto).
+   Niente chiusura sopra il pulsante: David l'ha tolta nella versione J;
    il simbolo (anelli aperti o chiusi) è in components/ProfileRings. */
 
 export type ProfileId = 1 | 2 | 3 | 4
@@ -11,8 +11,6 @@ export type ProfileId = 1 | 2 | 3 | 4
 export type Profile = {
   name: string
   description: string
-  /* Le due righe sopra il pulsante. */
-  closing: [string, string]
 }
 
 export const PROFILES: Record<ProfileId, Profile> = {
@@ -20,28 +18,24 @@ export const PROFILES: Record<ProfileId, Profile> = {
   1: {
     name: 'Absolute',
     description:
-      'Throughout the assessment, what others felt left no trace on your face or in your body.',
-    closing: ['Your programme is Core,', 'so both boundaries keep holding.'],
+      'You see what others feel, and you recognise it. Then you decide what to do with it. Tears, anger and joy reach you without taking over your face or your body. What our members train for, you already have.',
   },
   /* Figma 1101:10627 */
   2: {
     name: 'Disguised',
     description:
-      'Throughout the assessment, your face stayed composed. Your body reacted to what others felt, before you noticed.',
-    closing: ['Your programme starts with Inner,', 'the module that trains your body.'],
+      'Nothing shows. Your face stays composed when others cry, shout or celebrate, and most people read you as calm. Your body tells a different story: it reacts before you notice, and goes on reacting after the conversation is over.',
   },
   /* Figma 1101:10685 */
   3: {
     name: 'Dramatic',
     description:
-      'Throughout the assessment, your body stayed steady. Your face reacted to what others felt, before you chose what to show.',
-    closing: ['Your programme starts with Outer,', 'the module that trains your face.'],
+      'What others feel shows on your face first, and your expression changes before you choose. Inside, your body stays steady. The reaction stays on the surface, where everyone can see it.',
   },
   /* Figma 1101:10569 */
   4: {
     name: 'Exposed',
     description:
-      'Throughout the assessment, your face and your body both reacted to what others felt: your face before you chose what to show, your body before you noticed.',
-    closing: ['Your programme starts with Outer,', 'then Inner, one boundary at a time.'],
+      'Other people’s emotions reach you completely. They show on your face before you choose and move through your body before you notice. When someone near you is upset, their emotion decides for you: what you show, and what you do next.',
   },
 }

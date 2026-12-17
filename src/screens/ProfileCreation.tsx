@@ -36,10 +36,10 @@ export function ProfileCreation() {
       <div className={styles.end}>
         <div className={styles.consents}>
           <ConsentCheckbox checked={conditioning} onChange={setConditioning}>
-            I consent to emotional conditioning tailored to my profile and responses.
+            I agree to follow a programme designed to reduce how much other people’s emotions affect me.
           </ConsentCheckbox>
           <ConsentCheckbox checked={liability} onChange={setLiability}>
-            I acknowledge that the service is not liable for collateral emotional damage.
+            I understand that, as my boundaries hold, the way I respond to the people close to me may change.
           </ConsentCheckbox>
           <ConsentCheckbox checked={terms} onChange={setTerms}>
             I have read and accept the <span className={styles.terms}>Terms and Conditions</span>.
