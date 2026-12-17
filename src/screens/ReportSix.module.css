@@ -132,3 +132,86 @@
   position: absolute;
   box-shadow: 0 0 0 var(--space-8) var(--color-background-inverse);
 }
+
+/* Riquadri a parole: etichetta, risultato, una riga di spiegazione, poi il grafico. */
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+
+.cardHead p {
+  margin: 0;
+}
+
+.cardHead .t-overline,
+.cardHead p:first-child {
+  color: var(--brand-neutral-300);
+}
+
+.cardSub {
+  color: var(--brand-neutral-300);
+}
+
+.cardPlot {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding-left: var(--space-4);
+}
+
+.plotRow {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.tagL,
+.tagR {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  color: var(--brand-neutral-300);
+}
+
+.tagL {
+  left: 0;
+}
+
+.tagR {
+  right: 0;
+}
+
+.you,
+.most {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.most {
+  transform: translateX(-50%);
+}
+
+.most {
+  color: var(--brand-neutral-300);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  color: var(--brand-neutral-400);
+}
+
+/* «Limit» appoggiato sul tratteggio (a 0,2 dell'altezza del grafico). */
+.limitTag {
+  position: absolute;
+  right: 0;
+  bottom: calc(20% + var(--space-4));
+  z-index: 1;
+  color: var(--brand-neutral-300);
+}

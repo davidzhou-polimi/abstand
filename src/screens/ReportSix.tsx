@@ -91,11 +91,10 @@ const faceStats = (k: number) => {
 }
 const bodyStats = (k: number) => above(bodyFn(k))
 const usual = ([m, sd]: [number, number]) => `${Math.round(m - 0.67 * sd)}–${Math.round(m + 0.67 * sd)} s`
-const secs = (s: number) => (s < 0.5 ? '–' : `${Math.round(s)} s`)
 
 /* Cumulo di sabbia come sullo schermo della macchina (curves.js, modo «heap»). */
 function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number, T1: number,
-  x0: number, y0: number, w: number, h: number, seed: number, limit: number | null = LIMIT) {
+  x0: number, y0: number, w: number, h: number, seed: number, limit: number | null = LIMIT, fade = 1) {
   const r = rng(seed)
   g.fillStyle = SAND
   const val = (x: number) => Math.max(0, Math.min(1, fn(T0 + (x / w) * (T1 - T0))))
@@ -104,12 +103,12 @@ function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number
     const n = Math.round(1 + H * 0.9)
     for (let i = 0; i < n; i++) {
       const d = H * Math.pow(r(), 2.9)
-      g.globalAlpha = (0.35 + r() * 0.55) * (1 - (d / (H + 1)) * 0.6)
+      g.globalAlpha = fade * (0.35 + r() * 0.55) * (1 - (d / (H + 1)) * 0.6)
       const s = 0.55 + r() * 0.6
       g.fillRect(x0 + x + (r() - 0.5) * 0.8 - s / 2, y0 + h - H + d - s / 2, s, s)
     }
   }
-  g.globalAlpha = 1
+  g.globalAlpha = fade
   g.strokeStyle = SAND
   g.lineWidth = 1.2
   g.beginPath()
@@ -201,12 +200,12 @@ function OnLine({ m, line, edge, children }: { m: GridMetrics; line: number; edg
 /* Colonne interne ai riquadri, uguali in tutti: etichetta a sinistra, valore a destra,
    così la linea del tempo cade nello stesso punto in ogni grafico. */
 const LABEL_W = 72
-const VALUE_W = 52
+const VALUE_W = 60
 
 function Row({ label, value, sub, h, children }: { label: string; value: ReactNode; sub?: string; h: number; children: ReactNode }) {
   return (
     <div className={styles.row} style={{ height: h }}>
-      <span className={`${styles.rowLabel} t-micro`} style={{ width: LABEL_W }}>{label}</span>
+      <span className={`${styles.rowLabel} t-label-small`} style={{ width: LABEL_W }}>{label}</span>
       <div className={styles.rowPlot}>{children}</div>
       <span className={styles.rowValue} style={{ width: VALUE_W }}>
         <span className="t-label-small">{value}</span>
@@ -239,9 +238,9 @@ function Overview({ m }: { m: GridMetrics }) {
         <p className="t-heading-h4"><span className={styles.mask}>{AREA_NAME[FILM_ORDER[top]]} appeared in {counts[top]} of the 5 videos.</span></p>
       </OnLine>
       <Block m={m} from={1} to={6}>
-        <p className={`${styles.cap} t-micro`}>Expressive boundary · face</p>
+        <p className={`${styles.cap} t-overline`}>Your face, video by video</p>
         {FILM_ORDER.map((e, i) => (
-          <Row key={e} label={AREA_NAME[e].toUpperCase()} value={`${counts[i]}/5`} h={rowH}>
+          <Row key={e} label={AREA_NAME[e]} value={counts[i] === 1 ? '1 video' : `${counts[i]} videos`} h={rowH}>
             <Canvas deps={[m.width, rowH]} draw={(g, w, h) => heap(g, sessionFn(e), 0, T, 0, 4, w, h - 6, 11 + i)} />
           </Row>
         ))}
@@ -263,24 +262,46 @@ function Overview({ m }: { m: GridMetrics }) {
         </div>
       </Block>
       <OnLine m={m} line={6} edge="top">
-        <p className="t-micro"><span className={styles.mask}>Tap a video to see it closely · - - - Limit</span></p>
+        <p className="t-label-small"><span className={styles.mask}>Tap a video to see it closely.</span></p>
       </OnLine>
     </>
   )
 }
 
-/* ── Schermata 2 · Un video: con cosa, quanto, quanto in fretta ── */
+/* ── Schermata 2 · Un video. Commento di David (21:36): grafici «fighi» ma poco leggibili,
+   troppo scientifici; l'app la usano persone che vogliamo far iscrivere. Ogni riquadro apre
+   con il risultato a parole, il grafico sotto lo conferma, con le etichette sopra il grafico
+   (niente colonne, assi o legende). ── */
+function Card({ m, from, to, label, title, sub, children }: {
+  m: GridMetrics; from: number; to: number; label: string; title: string; sub?: string; children: ReactNode
+}) {
+  return (
+    <Block m={m} from={from} to={to}>
+      <div className={styles.cardHead}>
+        <p className="t-overline">{label}</p>
+        <p className="t-heading-h5">{title}</p>
+        {sub && <p className={`${styles.cardSub} t-label-small`}>{sub}</p>}
+      </div>
+      <div className={styles.cardPlot}>{children}</div>
+    </Block>
+  )
+}
+
+const joinNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1].toLowerCase()}`)
+
 function OneVideo({ m, k, setK }: { m: GridMetrics; k: number; setK: (k: number) => void }) {
-  const L = lines(m)
   const v = VIDEOS[k]
   const f = faceStats(k)
   const b = bodyStats(k)
   const name = AREA_NAME[sampleFilms[k].film]
-  const h = (a: number, z: number) => (L[z] !== undefined ? L[z] - L[a] - 4 : 0)
-  const faceRow = Math.floor((h(1, 3) - 20 - 8) / 5)
-  const bodyRow = h(3, 4) - 20 - 8
-  const fastRow = Math.floor((h(4, 6) - 20 - 8 - 16) / 2)
-  const videoEnd = (w: number) => (VIDEO / SPAN) * w
+  const shown = f.per.filter((p) => p.seconds >= 0.5).sort((x, y) => y.seconds - x.seconds)
+  const faceTitle = shown.length ? joinNames(shown.map((p) => AREA_NAME[p.e])) : 'No emotion past the limit'
+  const bodyTitle = b.seconds >= 0.5 ? `Reacted for ${Math.round(b.seconds)} seconds` : 'Stayed under the limit'
+  const [mu, sd] = v.others.face
+  const lo = mu - 0.67 * sd
+  const hi = mu + 0.67 * sd
+  const fastTitle = f.first === null ? 'No reaction on your face' : f.first < lo ? 'Faster than most people' : f.first > hi ? 'Slower than most people' : 'Like most people'
+  const x = (t: number, w: number) => (t / SPAN) * w
   return (
     <>
       <OnLine m={m} line={0} edge="top">
@@ -296,66 +317,84 @@ function OneVideo({ m, k, setK }: { m: GridMetrics; k: number; setK: (k: number)
         <p className="t-heading-h4"><span className={styles.mask}>{name}</span></p>
       </OnLine>
 
-      <Block m={m} from={1} to={3}>
-        <p className={`${styles.cap} t-micro`}>With what · Expressive boundary, face</p>
-        {FILM_ORDER.map((e, i) => (
-          <Row key={e} label={AREA_NAME[e].toUpperCase()} value={secs(f.per[i].seconds)} h={faceRow}>
+      <Card m={m} from={1} to={3} label="Your face" title={faceTitle}>
+        {shown.map((p, i) => (
+          <div key={p.e} className={styles.plotRow}>
+            <span className={`${styles.tagL} t-label-small`}>{AREA_NAME[p.e]}</span>
+            <span className={`${styles.tagR} t-label-small`}>{Math.round(p.seconds)} s</span>
             <Canvas
-              deps={[m.width, faceRow, k]}
-              draw={(g, w, hh) => {
-                vline(g, videoEnd(w), 0, hh, 0.35)
-                heap(g, faceFn(k, e), 0, SPAN, 0, 3, w, hh - 4, 21 + i + k * 7)
-              }}
+              deps={[m.width, k, shown.length]}
+              draw={(g, w, hh) => heap(g, faceFn(k, p.e), 0, SPAN, 0, 4, w, hh - 5, 21 + i + k * 7)}
             />
-          </Row>
+          </div>
         ))}
-      </Block>
+      </Card>
 
-      <Block m={m} from={3} to={4}>
-        <p className={`${styles.cap} t-micro`}>How much, how long · Physiological boundary, skin</p>
-        <Row label="SKIN" value={`+${v.body.pct}%`} sub={b.seconds >= 0.5 ? `${Math.round(b.seconds)} s over` : 'Under limit'} h={bodyRow}>
+      <Card m={m} from={3} to={5} label="Your body" title={bodyTitle} sub={`At its peak, ${v.body.pct}% above your resting level`}>
+        <div className={styles.plotRow}>
+          <span className={`${styles.limitTag} t-label-small`}>Limit</span>
           <Canvas
-            deps={[m.width, bodyRow, k]}
+            deps={[m.width, k]}
             draw={(g, w, hh) => {
-              vline(g, videoEnd(w), 0, hh, 0.35)
-              heap(g, bodyFn(k), 0, SPAN, 0, 3, w, hh - 4, 41 + k)
+              heap(g, bodyFn(k), 0, SPAN, 0, 4, w, hh - 5, 41 + k)
+              const on = above(bodyFn(k))
+              if (on.first !== null && on.seconds >= 0.5) {
+                const a = x(on.first, w)
+                const z = x(on.first + on.seconds, w)
+                let top = 0
+                for (let t = 0; t <= SPAN; t += 0.1) top = Math.max(top, Math.min(1, bodyFn(k)(t)))
+                const y = 4 + (hh - 5) * (1 - top) - 10
+                g.strokeStyle = SAND
+                g.lineWidth = 1
+                g.beginPath()
+                g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
+                g.stroke()
+              }
             }}
           />
-        </Row>
-      </Block>
-
-      <Block m={m} from={4} to={6}>
-        <p className={`${styles.cap} t-micro`}>How fast · You and the people assessed before you</p>
-        {([
-          ['FACE', f.first, v.others.face, 51],
-          ['SKIN', b.first, v.others.body, 61],
-        ] as const).map(([label, you, others, seed]) => (
-          <Row key={label} label={label} value={you === null ? '–' : `${you.toFixed(1)} s`} sub={`Most ${usual(others)}`} h={fastRow}>
-            <Canvas
-              deps={[m.width, fastRow, k]}
-              draw={(g, w, hh) => {
-                vline(g, videoEnd(w), 0, hh, 0.35)
-                heap(g, gauss(others), 0, SPAN, 0, 3, w, hh - 4, seed + k, null)
-                if (you !== null) vline(g, (you / SPAN) * w, 0, hh)
-              }}
-            />
-          </Row>
-        ))}
-        <div className={styles.row} style={{ height: 16 }}>
-          <span style={{ width: LABEL_W }} />
-          <div className={`${styles.rowPlot} ${styles.axis} t-micro`}>
-            {[0, 5, 10, 15, 20].map((t) => (
-              <span key={t} style={{ left: `${(t / SPAN) * 100}%` }}>{t === 0 ? '0 s' : t}</span>
-            ))}
-            <span className={styles.pause} style={{ left: `${(VIDEO / SPAN) * 100}%`, width: `${(PAUSE / SPAN) * 100}%` }}>Pause</span>
-          </div>
-          <span style={{ width: VALUE_W }} />
         </div>
-      </Block>
+      </Card>
 
-      <OnLine m={m} line={6} edge="top">
-        <p className="t-micro"><span className={styles.mask}>Seconds from the start of the video, the same for everyone.</span></p>
-      </OnLine>
+      <Card
+        m={m}
+        from={5}
+        to={7}
+        label="How fast"
+        title={fastTitle}
+        sub={f.first === null ? undefined : `Your face: ${f.first.toFixed(1)} s after the video began. Most people: ${usual(v.others.face)}.`}
+      >
+        <div className={styles.plotRow}>
+          {f.first !== null && (
+            <span
+              className={`${styles.you} t-label-small`}
+              style={{ left: `${(f.first / SPAN) * 100}%`, transform: f.first <= mu ? 'translateX(calc(-100% - 6px))' : 'translateX(6px)' }}
+            >
+              You
+            </span>
+          )}
+          <span
+            className={`${styles.most} t-label-small`}
+            style={
+              f.first !== null && f.first <= mu
+                ? { left: `${((mu + 0.4 * sd) / SPAN) * 100}%`, transform: 'none' }
+                : { left: `${((mu - 0.4 * sd) / SPAN) * 100}%`, transform: f.first === null ? 'translateX(-50%)' : 'translateX(-100%)' }
+            }
+          >
+            Most people
+          </span>
+          <Canvas
+            deps={[m.width, k]}
+            draw={(g, w, hh) => {
+              heap(g, gauss(v.others.face), 0, SPAN, 0, 20, w, hh - 21, 51 + k, null, 0.55)
+              if (f.first !== null) vline(g, x(f.first, w), 18, hh)
+            }}
+          />
+        </div>
+        <div className={`${styles.ends} t-label-small`}>
+          <span>Video starts</span>
+          <span>Ends</span>
+        </div>
+      </Card>
     </>
   )
 }
