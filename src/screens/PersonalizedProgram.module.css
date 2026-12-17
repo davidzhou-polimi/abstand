@@ -83,10 +83,3 @@
   text-align: center;
 }
 
-/* Cos'è Exposure: sotto lo schema, prima della chiusura. */
-.definition {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  margin-top: var(--space-32);
-}

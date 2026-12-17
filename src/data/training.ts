@@ -201,8 +201,8 @@ export function findLesson(module: Module, number: string) {
   return undefined
 }
 
-/* Cos'è Exposure, detto dove il nome compare (programma, pagina del modulo): senza questa riga
-   «Exposure twice a week» suona mistico (David, 17 dic). */
+/* Cos'è Exposure: si spiega la prima volta che il membro entra in Exposure (schermata di
+   primo ingresso) e nella lezione 02, non nel programma (David, 18 dic 00:09). */
 export const exposureDefinition =
   'Exposure is a feed of short videos of real people feeling strong emotions, made from your Resonance report. You watch for at least fifteen minutes a day. There is nothing else to do.'
 

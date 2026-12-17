@@ -9,7 +9,6 @@ import {
   currentModule,
   isUnlocked,
   lessonMeta,
-  exposureDefinition,
   moduleSummary,
   releasedExtras,
   weekExercises,
@@ -49,8 +48,6 @@ export function TrainingVideos() {
           </p>
           <p className={`${styles.summary} t-caption`}>
             {moduleSummary(module)}
-            <br />
-            {exposureDefinition}
           </p>
           <hr className={styles.separator} />
         </header>
