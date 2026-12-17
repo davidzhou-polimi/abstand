@@ -11,8 +11,9 @@ export function VideoDetails() {
   const found = lessonInMonth(number)
   if (!found) return <Navigate to="/training" replace />
   const { module, lesson, week } = found
-  /* Le parole seguono il tipo: un esercizio guidato dice «exercise» in tutte le schermate. */
-  const word = lesson.kind === 'exercise' ? 'EXERCISE' : 'LESSON'
+  /* Le parole seguono il tipo: una dose dice «dose» (in Core «booster») in tutte le schermate. */
+  const dose = lesson.kind === 'exercise'
+  const word = dose ? (module.maintenance ? 'BOOSTER' : 'DOSE') : 'LESSON'
 
   return (
     <main className={styles.page}>
@@ -34,7 +35,7 @@ export function VideoDetails() {
           <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">WHAT YOU’LL PRACTISE</h2>
+          <h2 className="t-label-small">{dose ? 'HOW TO TAKE IT' : 'WHAT YOU’LL PRACTISE'}</h2>
           <p className="t-body-default">{lesson.whatYoullPractice}</p>
         </section>
         <section className={styles.section}>
@@ -45,7 +46,7 @@ export function VideoDetails() {
 
       <div className={styles.action}>
         <Button to={`/training/video/${lesson.number}/player`}>
-          {lesson.kind === 'exercise' ? 'Start exercise' : 'Start lesson'}
+          {dose ? (module.maintenance ? 'Take the booster' : 'Take today’s dose') : 'Start lesson'}
         </Button>
       </div>
     </main>

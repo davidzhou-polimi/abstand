@@ -56,7 +56,7 @@ export function LessonComplete() {
         <p className="t-body-default">{lesson.title}</p>
         <div className={styles.badge}>
           <Icon name="lesson-complete" size={48} />
-          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? 'Exercise complete' : 'Lesson complete'}</h1>
+          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? (module.maintenance ? 'Booster taken' : 'Today’s dose taken') : 'Lesson complete'}</h1>
         </div>
         {progress && (
           <>

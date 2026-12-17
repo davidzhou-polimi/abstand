@@ -187,7 +187,7 @@ function LessonRow({
           {state === 'locked'
             ? `Opens in week ${week}`
             : lesson.kind === 'exercise'
-              ? 'Take the dose  ↗'
+              ? 'Today’s dose  ↗'
               : 'Explore the lesson  ↗'}
         </span>
       </span>
