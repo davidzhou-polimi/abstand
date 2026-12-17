@@ -71,6 +71,24 @@ const bodyFn = (k: number) => (t: number) => {
   const down = t > at + hold ? Math.exp(-(t - at - hold) / 1.6) : 1
   return 0.04 + up * down
 }
+/* Soglia relativa del corpo (prova, David 23:45 «prova»; obiezione di una collega): la pelle
+   accumula, quindi ogni video parte dal livello in cui il corpo era già (START) e il limite sta
+   +25% sopra quel livello, non a 0,2 fisso. Così l'agitazione rimasta dal video prima non conta. */
+const START = [0.04, 0.07, 0.1, 0.3, 0.16]
+const REL = LIMIT - 0.04
+const relLimit = (k: number) => START[k] + REL
+const bodyRel = (k: number) => (t: number) => {
+  const { at, pct, hold } = VIDEOS[k].body
+  const next = k < 4 ? START[k + 1] : START[k]
+  const drift = Math.min(1, Math.max(0, (t - 17) / 8))
+  const base = START[k] + (next - START[k]) * drift * drift * (3 - 2 * drift)
+  if (t < at) return base + Math.sin(t * 1.3 + k) * 0.006
+  const p = pct / 125
+  const up = p * (1 - Math.exp(-(t - at) / 1.1))
+  const down = t > at + hold ? Math.exp(-(t - at - hold) / 1.6) : 1
+  return base + up * down
+}
+const bodyRelStats = (k: number) => above((t) => bodyRel(k)(t) - relLimit(k) + LIMIT, 0, 20)
 const gauss = ([m, sd]: [number, number]) => (t: number) => 0.85 * Math.exp(-((t - m) ** 2) / (2 * sd * sd))
 
 function above(fn: (t: number) => number, t0 = 0, t1 = SPAN) {
@@ -473,9 +491,6 @@ const videoName = (k: number) => AREA_NAME[sampleFilms[k].film]
 const GAP = 12
 const segW = (w: number) => (w - 4 * GAP) / 5
 const segX = (k: number, w: number) => k * (segW(w) + GAP)
-function segments(g: CanvasRenderingContext2D, w: number, y0: number, h: number, fn: (k: number) => (t: number) => number, seed: number, limit: number | null = LIMIT) {
-  for (let k = 0; k < 5; k++) heap(g, fn(k), 0, SPAN, segX(k, w), y0, segW(w), h, seed + k * 13, limit)
-}
 
 
 /* Step 1–5 · Il volto, un video alla volta (David, 21:57: «spezzerei video per video,
@@ -624,44 +639,49 @@ function VideoBrackets() {
 
 /* Step 2 · Il corpo: la pelle lungo i cinque video, con i secondi oltre il limite. */
 function StepBody() {
-  const stats = VIDEOS.map((_, k) => bodyStats(k))
-  const over = stats.filter((s) => s.seconds >= 0.5).length
+  const stats = VIDEOS.map((_, k) => bodyRelStats(k))
   let most = 0
-  stats.forEach((s, k) => {
-    if (s.seconds > stats[most].seconds) most = k
+  stats.forEach((st, k) => {
+    if (st.seconds > stats[most].seconds) most = k
   })
   return {
     label: 'Your body',
     kicker: 'All five videos',
     title: `${videoName(most)} moved your body the most.`,
-    sub: `${Math.round(stats[most].seconds)} seconds over the limit. Your body went over it in ${over} of the 5 videos.`,
+    sub: `${Math.round(stats[most].seconds)} seconds above the line. Each video has its own line, set from where your body already was when it began.`,
     chart: (
       <div className={styles.stepChart}>
         <div className={`${styles.stepRow} ${styles.bodyRow}`}>
-          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
           <FitCanvas
             deps={[]}
             draw={(g, w, h) => {
-              segments(g, w, 24, h - 26, bodyFn, 41)
-              /* Sopra ogni picco oltre il limite: parentesi sui secondi e il numero
-                 (Label/Small, il font del sito letto dal token). */
-              const font = getComputedStyle(document.documentElement).getPropertyValue('--font-sans')
-              g.font = `300 12px ${font}`
+              const y0 = 24
+              const hh = h - 26
+              const css = getComputedStyle(document.documentElement)
+              g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
+              for (let k = 0; k < 5; k++) {
+                const x0 = segX(k, w)
+                heap(g, bodyRel(k), 0, SPAN, x0, y0, segW(w), hh, 41 + k * 13, relLimit(k))
+              }
+              /* «Limit» sopra il primo tratteggio. */
+              g.fillStyle = css.getPropertyValue('--brand-neutral-300').trim() || '#aaa'
+              g.textAlign = 'left'
+              g.fillText('Limit', 0, y0 + hh * (1 - relLimit(0)) - 6)
               g.textAlign = 'center'
               g.fillStyle = SAND
-              stats.forEach((s, k) => {
-                if (s.first === null || s.seconds < 0.5) return
+              stats.forEach((st, k) => {
+                if (st.first === null || st.seconds < 0.5) return
                 let peak = 0
-                for (let t = 0; t <= SPAN; t += 0.1) peak = Math.max(peak, Math.min(1, bodyFn(k)(t)))
-                const y = 24 + (h - 26) * (1 - peak) - 10
-                const a = segX(k, w) + (s.first / SPAN) * segW(w)
-                const z = segX(k, w) + ((s.first + s.seconds) / SPAN) * segW(w)
+                for (let t = 0; t <= SPAN; t += 0.1) peak = Math.max(peak, Math.min(1, bodyRel(k)(t)))
+                const y = y0 + hh * (1 - peak) - 10
+                const a = segX(k, w) + (st.first / SPAN) * segW(w)
+                const z = segX(k, w) + ((st.first + st.seconds) / SPAN) * segW(w)
                 g.strokeStyle = SAND
                 g.lineWidth = 1
                 g.beginPath()
                 g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
                 g.stroke()
-                g.fillText(`${Math.round(s.seconds)} s`, (a + z) / 2, y - 6)
+                g.fillText(`${Math.round(st.seconds)} s`, (a + z) / 2, y - 6)
               })
             }}
           />
