@@ -1,0 +1,137 @@
+.page {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background-inverse);
+  color: var(--color-text-on-dark-primary);
+}
+
+.feed {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+/* Un video per schermata. Segnaposto: luce da sinistra in alto (neutral 300 → 800). */
+.clip {
+  position: relative;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: radial-gradient(120% 80% at 20% 25%, var(--brand-neutral-300), var(--brand-neutral-600) 55%, var(--brand-neutral-800));
+}
+
+.placeholder {
+  position: absolute;
+  top: var(--space-64);
+  left: var(--space-20);
+  color: var(--color-text-on-dark-secondary);
+}
+
+/* Didascalia: emozione Heading/H5, sotto giorno e tempo in due parti a space/12;
+   space/20 sopra la barra. */
+.caption {
+  position: absolute;
+  right: var(--space-20);
+  bottom: 118px;
+  left: var(--space-20);
+  z-index: 3;
+}
+
+.meta {
+  display: flex;
+  column-gap: var(--space-12);
+  margin-top: var(--space-4);
+  color: var(--color-text-on-dark-secondary);
+}
+
+.scrimTop,
+.scrimBottom {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scrimTop {
+  top: 0;
+  height: 96px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-background-inverse) 35%, transparent), transparent);
+}
+
+.scrimBottom {
+  bottom: 0;
+  height: 340px;
+  background: linear-gradient(
+    to top,
+    var(--color-background-inverse),
+    color-mix(in srgb, var(--color-background-inverse) 85%, transparent) 35%,
+    color-mix(in srgb, var(--color-background-inverse) 45%, transparent) 65%,
+    color-mix(in srgb, var(--color-background-inverse) 12%, transparent) 85%,
+    transparent
+  );
+}
+
+/* Durata del video in corso: 24 sopra le icone del menu. Binario a opacità 0,4. */
+.bar {
+  position: fixed;
+  right: var(--space-20);
+  bottom: 96px;
+  left: var(--space-20);
+  z-index: 3;
+  height: 2px;
+}
+
+.bar::before {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-on-dark-muted);
+  content: '';
+  opacity: 0.4;
+}
+
+.bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--color-text-on-dark-primary);
+  animation: play linear forwards;
+}
+
+@keyframes play {
+  to {
+    width: 100%;
+  }
+}
+
+/* Avviso dei quindici minuti: chiaro, radius/sm, spunta a sinistra. */
+.toast {
+  position: fixed;
+  top: var(--space-20);
+  right: var(--space-20);
+  left: var(--space-20);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--color-text-on-dark-primary);
+  color: var(--color-text-primary);
+  animation: drop 240ms ease-out;
+}
+
+.toastNote {
+  color: var(--color-text-secondary);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-12)));
+  }
+}

@@ -45,7 +45,7 @@ export function VideoDetails() {
       </div>
 
       <div className={styles.action}>
-        <Button to={`/training/video/${lesson.number}/player`}>
+        <Button to={dose ? '/exposure' : `/training/video/${lesson.number}/player`}>
           {dose ? 'Start Exposure' : 'Start lesson'}
         </Button>
       </div>

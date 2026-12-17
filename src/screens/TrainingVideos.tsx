@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { MetaLabel } from '../components/MetaLabel'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
+import { BottomNav } from '../components/BottomNav'
 import cover from '../assets/sand/copertina.webp'
 import sample from '../assets/sand/campione.webp'
 import {
@@ -37,17 +38,16 @@ export function TrainingVideos() {
 
   return (
     <div className={styles.page}>
-      <TopBar left={{ logo: true }} label={`YOUR PROGRAMME / MONTH ${CURRENT_MONTH}`} right={{ menu: true }} />
+      <TopBar left={{ logo: true }} label={`YOUR PROGRAMME / MONTH ${CURRENT_MONTH}`} right={null} />
       <main className={styles.screen}>
         <header className={styles.header}>
           <div className={styles.titleRow}>
             <h1 className="t-heading-h1">{module.title}</h1>
             <img src={sample} alt="" width={708} height={708} className={styles.sample} />
           </div>
-          <p className="t-body-default">
-            {module.description[0]}
-            <br />
-            {module.description[1]}
+          {/* Le due frasi di seguito, senza a capo forzato: con l'a capo restava «you,» da sola. */}
+          <p className="t-body-default" style={{ textWrap: 'pretty' }}>
+            {module.description[0]} {module.description[1]}
           </p>
           <p className={`${styles.summary} t-caption`}>{moduleSummary(module)}</p>
         </header>
@@ -79,6 +79,7 @@ export function TrainingVideos() {
           )}
         </div>
       </main>
+      <BottomNav active="programme" />
     </div>
   )
 }

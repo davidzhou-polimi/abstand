@@ -1,0 +1,90 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background-inverse);
+  color: var(--color-text-on-dark-primary);
+}
+
+/* niente parole sole sull'ultima riga */
+.page p {
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--color-text-on-dark-secondary);
+}
+
+/* Tre video a ventaglio: quello davanti 168 × 298 al centro, i due dietro all'80% e più scuri,
+   spostati di 118. Segnaposto: luce da sinistra in alto (neutral 300 → 800). */
+.fan {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 330px;
+  margin-top: var(--space-64);
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 84px);
+  width: 168px;
+  height: 298px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: radial-gradient(120% 80% at 25% 25%, var(--brand-neutral-300), var(--brand-neutral-600) 55%, var(--brand-neutral-800));
+  box-shadow: 0 var(--space-16) var(--space-48) var(--color-background-inverse);
+}
+
+.left,
+.right {
+  filter: brightness(0.45);
+  transform: scale(0.8);
+}
+
+.left {
+  translate: -118px 0;
+}
+
+.right {
+  translate: 118px 0;
+}
+
+.placeholder {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-12);
+  color: var(--color-text-on-dark-secondary);
+}
+
+.cardLabel {
+  position: absolute;
+  bottom: var(--space-12);
+  left: var(--space-12);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Le scritte in basso, sopra il menu (84) con space/40 di respiro. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-20) calc(84px + var(--space-40));
+}
+
+.lead {
+  margin-top: var(--space-16);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-20);
+  margin: var(--space-32) 0 var(--space-24);
+}
+
+.facts p + p {
+  margin-top: var(--space-4);
+}
