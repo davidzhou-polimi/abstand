@@ -16,7 +16,7 @@ export function TestResult() {
   return (
     <div className={styles.page}>
       <WebGrid />
-      <AppHeader label="Emotional profile" inset="grid" />
+      <AppHeader label="Your profile" inset="grid" />
       <main className={styles.screen}>
         <div className={styles.content}>
           <div className={styles.symbol}>
@@ -24,7 +24,7 @@ export function TestResult() {
           </div>
           <div className={styles.heading}>
             <p className="t-caption">
-              <span className="mask">Your emotional profile</span>
+              <span className="mask">You are</span>
             </p>
             <h1 className="t-heading-h2">
               <span className="mask">{profile.name}</span>
@@ -39,7 +39,7 @@ export function TestResult() {
             <br />
             {profile.closing[1]}
           </p>
-          <Button to="/report">View your results</Button>
+          <Button to="/report">View your Resonance report</Button>
         </div>
       </main>
     </div>

@@ -5,7 +5,7 @@
 - Portando una schermata da Figma non si cambiano testi, gerarchie o layout e non si aggiungono elementi.
 - Nei testi si usa il trattino en (–), mai il trattino em (—).
 - Ogni frammento di testo comincia con la maiuscola, anche dopo «·» dentro una riga («2 exercises a week · Optional extras»); dopo i due punti si continua in minuscolo.
-- Il luogo del test si chiama «center» nei testi dell'app («Back to the center»), mai «booth» o «cabin».
+- Il luogo del test si chiama «centre» nei testi dell’app («Back to the centre»), mai «booth» o «cabin». I testi sono in inglese britannico (programme, centre, practise, recognise).
 - Struttura del programma: modulo = mese, 4 settimane, ogni settimana 2 lezioni e 1 esercizio guidato. In alto il percorso («MONTH 1 / WEEK 2»), per ogni lezione «LESSON 05 · 15 MIN». Mind fa eccezione: è il mantenimento, viene dopo il GOAL Absolute e non finisce (esercizi ogni settimana, extra facoltativi); lo status lo verifica solo il test al centro, l'app dà gli strumenti.
 - La status bar iOS dei frame Figma non si riproduce.
 - Il pulsante finale di una schermata (e ciò che Figma gli tiene attaccato, come i consensi) sta in fondo allo schermo anche quando il frame Figma è in «Hug»: sullo schermo più alto del contenuto lo spazio in più va sopra, mai sotto il pulsante.

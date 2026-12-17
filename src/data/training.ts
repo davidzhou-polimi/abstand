@@ -1,12 +1,16 @@
 /* Moduli del programma. Un modulo dura un mese: 4 settimane, ogni settimana 2 lezioni
-   e 1 esercizio guidato, 15 minuti l'uno. Dalla riga C del Figma i moduli sono tre, come gli
-   anelli del simbolo: Outer (l'anello esterno, il volto: gli altri ti arrivano da fuori),
-   Inner (l'anello interno, il corpo: quello che senti) e Core (il punto, il mantenimento).
-   Lezioni riscritte l'11 dic 2026 sul modello di risonanza del Brand book (Philosophy e
-   Lexicon): Outer allena il confine espressivo (il volto che copia i volti), Inner quello
-   fisiologico (battito e pelle che si accordano con chi è vicino), Core li tiene saldi e,
-   una volta che reggono, tiene a distanza anche le proprie emozioni. Parole del Lexicon:
-   interference (mai al plurale), boundary, resonance, steady (mai «still»). */
+   e 1 esercizio guidato, 15 minuti l'uno. Tre moduli, come gli anelli del simbolo: Outer
+   (confine espressivo, il volto), Inner (confine fisiologico, il corpo) e Core (il
+   mantenimento: li allena insieme perché continuino a reggere).
+   Lezioni riscritte da zero il 17 dic 2026 (David: le lezioni sono uguali per tutti, l'app
+   non misura e non verifica niente, si verifica solo in cabina; i moduli sono allenamenti).
+   Metodo, da Resonance Model §6 (l'esposizione ripetuta insegna al confine a reggere) e
+   dalle reference Stress Inoculation Training ed esposizione a scala: la lezione video
+   spiega un meccanismo e insegna una tecnica; l'esercizio è un gradino da fare dal vivo,
+   con persone vere, sempre più vicine. Settimane: meccanismo, tecnica, sotto carico, da
+   vicino. Outer: dare un nome all'emozione dell'altro e tenere il volto neutro. Inner:
+   restare senza agire quando il corpo spinge a consolare, scusarsi, cedere.
+   Testi nel doc «Abstand – Come scriviamo» (inglese britannico, «you»). */
 import { cabinResult } from './payload'
 import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
@@ -71,85 +75,85 @@ export const MODULES: Record<ModuleId, Module> = {
   outer: {
     id: 'outer',
     title: 'Outer',
-    promise: 'See others’ emotions without making it your own',
-    description: ['See others’ emotions', 'without making it your own.'],
+    promise: 'Your face shows only what you choose',
+    description: ['Your face shows', 'only what you choose.'],
     weeks: weeks([
-      ["READ THE MIRROR", [
-        ["lesson", "Your face answers first", "Within a fraction of a second of seeing a face, the muscles of your own face begin to copy it. This is expressive mimicry, the first way interference reaches you. In this lesson you learn where it starts: the brow, the corners of the mouth, the eyes.", "Notice the first movement of your face before it becomes an expression.", "During three conversations today, pay attention to your brow and mouth. Write down one moment when your face moved before you decided it should."],
-        ["lesson", "The mirror reflex", "A smile returned, a frown shared, eyebrows raised together: faces copy faces, and the feeling follows the face. Your assessment showed how much of this reaches you. Here you see why a copied expression becomes a felt emotion.", "Recognize mirroring as it happens, in yourself and in others.", "Watch two people talking, on a train or in a café. Count how many expressions pass from one face to the other in one minute."],
-        ["exercise", "Watch your own face", "A guided exercise with your camera on. Faces appear on screen, each showing a strong emotion, while a small window shows you your own face. You watch for the moment it starts to answer.", "See your outer boundary at work, from the outside.", "Repeat the exercise once more before the week ends. Note which emotion your face copied most easily."],
+      ["THE MECHANISM", [
+        ["lesson", "Before you choose", "When someone near you shows a strong emotion, your face reacts within a fraction of a second, before you choose what to show. You see how fast the reaction is, and why willpower alone always arrives too late.", "Noticing the moment your face moves.", "In one conversation today, notice the first time your face moved before you decided what to show."],
+        ["lesson", "What others see", "In a conversation, a reaction on your face is visible. The other person reads it and replies to it, and the next reaction follows. You see how one reaction leads to another, and where the expressive boundary gives way.", "Recognising when your face changes the course of a conversation.", "In your next disagreement, notice when your face shows something before your words do."],
+        ["exercise", "First step: one conversation", "Choose a conversation in which the other person is likely to show a strong emotion, such as a colleague’s frustration or a friend’s excitement. Keep your face neutral from beginning to end. You listen and you answer; your face shows only what you decide.", "Keeping your face neutral through one charged conversation.", "Repeat the step once more before the week ends. Next week you learn the technique for it."],
       ]],
-      ["FIND THE GAP", [
-        ["lesson", "The half second", "Between the face you see and the face you make there is a short interval, about half a second. It is where the outer boundary is built. Learn to find it, and to stay in it a little longer each time.", "Stretch the moment between seeing an expression and answering it.", "Before you return a smile today, take one breath. Notice whether the smile you give back is one you chose."],
-        ["lesson", "See without wearing it", "Reading a face and copying it are two separate acts. You can understand exactly what someone shows while your own face keeps its line. In this lesson you train your attention on the eyes and mouth of others, and on the calm of your own.", "Read another person’s expression fully while yours stays your own.", "In your next conversation, name to yourself what the other person shows. Keep your own face neutral while you do it."],
-        ["exercise", "Your neutral face", "A guided exercise to find your neutral expression: forehead smooth, jaw loose, gaze level. Once you have found it, you hold it while a sequence of faces changes in front of you.", "Hold your neutral expression for three minutes.", "Find your neutral face three times today: in a queue, at a meal, in a meeting. Each time, hold it for ten breaths."],
+      ["THE TECHNIQUE", [
+        ["lesson", "Name it", "Our research found that naming another person’s emotion, silently and in one word, slows the reaction of your face. He is angry. She is afraid. You recognise the emotion, and you have time to choose what your face shows.", "Naming an emotion silently the moment you see it.", "In today’s conversations, name every strong emotion you see, in one word and only to yourself."],
+        ["lesson", "Your neutral face", "Your neutral face is the expression you return to when no one else’s emotion reaches you. You learn to find it in a few seconds and to keep it while you speak, listen and answer.", "Finding your neutral face and keeping it while you talk.", "Find your neutral face three times today: at a meal, in a meeting, on a call."],
+        ["exercise", "Second step: name it, keep a neutral face", "Talk with a colleague or a friend at a moment when they have something to tell you: good news, a complaint, a worry. Name each emotion they show, and keep your neutral face while you answer.", "Naming another person’s emotion while your face stays neutral.", "Repeat the step with a different person before the week ends."],
       ]],
       ["UNDER LOAD", [
-        ["lesson", "Many faces at once", "In a crowd, at a full table, in an open office, interference comes from every side, and the face copies the strongest expression in the room. Learn to choose where your eyes rest, so that no single face sets the tone for yours.", "Direct your gaze to protect your expression in busy places.", "The next time you are in a group, pick a neutral point to rest your eyes on when the mood rises. Notice how your face responds."],
-        ["lesson", "Faces on screens", "Video calls and feeds put close-up faces in front of you for hours. On a screen a face is larger, nearer and harder to look away from. Your outer boundary works there too, as long as you train it there.", "Keep your expression steady in front of faces on screen.", "During your next video call, glance at your own image a few times. Note when your face followed the speaker’s."],
-        ["exercise", "Steady in the crowd", "A guided sequence of crowded scenes: a celebration, an argument, a stadium. Faces fill the screen at a growing pace while you keep your expression level from start to finish.", "Keep your face steady while the faces around you intensify.", "Repeat the sequence at a faster pace tomorrow. Compare how long you held your expression."],
+        ["lesson", "Many faces at once", "At a full table or in a meeting, several emotions reach you together, and your face reacts to the one that stands out. Learn to name it first, so that it no longer sets your expression.", "Naming the emotion that stands out in a group.", "At your next group meal or meeting, name the emotion that stands out before you speak."],
+        ["lesson", "Other people’s joy", "Excitement, pride and laughter move your face as quickly as anger does. A smile that comes before you choose is a reaction like any other. You apply the technique to pleasant emotions.", "Keeping your neutral face when others are happy.", "The next time someone shares good news, name their emotion before you smile."],
+        ["exercise", "Third step: a group", "Join a group conversation that is likely to become heated or very cheerful, such as a team meeting or a dinner with friends. Keep your neutral face the whole time, including when everyone laughs or raises their voice.", "Keeping your face neutral while a group’s mood rises.", "Repeat the step in a larger group before the week ends."],
       ]],
-      ["MAKE IT YOURS", [
-        ["lesson", "Choose what you show", "A reaction happens to you; an expression can be chosen. Once your outer boundary holds, every smile and every frown becomes a decision. In this lesson you plan what your face will show in the situations you meet most often.", "Replace automatic expressions with chosen ones.", "Pick one person you see every day. Decide in advance what your face will show them tomorrow, and keep to it."],
-        ["lesson", "Present, not absent", "A steady face is not an empty one. People feel listened to through your words, your posture and your attention, not through a copy of their expression. Learn to stay fully present in a conversation while your outer boundary holds.", "Listen with full attention without mirroring.", "Ask someone about their day and listen for five minutes with a neutral face. Notice that the conversation goes on just the same."],
-        ["exercise", "Your daily outer ritual", "A short guided routine to repeat every day: a few seconds of faces on screen, the half second before answering, your neutral face. Five minutes to keep the outer boundary in training.", "Make the outer boundary a daily habit.", "Repeat the ritual every day at the same time. Your next assessment at the center will show how well it holds."],
+      ["CLOSE TO YOU", [
+        ["lesson", "The people closest to you", "The closer the person, the faster your face reacts: you know their expressions, and they are used to reading yours. This lesson prepares you to keep your neutral face with a partner, a parent, a close friend.", "Using the technique with the people you know best.", "Today, name one emotion shown by someone close to you before you answer them."],
+        ["lesson", "When a face is expected", "Some emotions come with an expectation: someone in tears expects a sad face, someone angry a guilty one. Learn to recognise the expectation and keep your neutral face, while the conversation goes on.", "Recognising the expression another person expects from you.", "Notice one moment today when someone expected an expression from you, and name it."],
+        ["exercise", "Fourth step: someone close", "Have a conversation with someone close to you in which they show a strong emotion: sadness, anger or fear. Keep your neutral face from beginning to end, and remain in the conversation until it is over.", "Keeping your neutral face with someone close to you.", "Go back to the step you found hardest and repeat it. Your next assessment at the centre will show whether your expressive boundary holds."],
       ]],
     ]),
   },
   inner: {
     id: 'inner',
     title: 'Inner',
-    promise: 'Stop reacting to those close to you, even those you love',
-    description: ['Stop reacting to those', 'close to you, even those you love.'],
+    promise: 'Your body stays steady, whatever others feel',
+    description: ['Your body stays steady,', 'whatever others feel.'],
     weeks: weeks([
-      ["FEEL THE PULL", [
-        ["lesson", "Where their mood lands", "When someone near you is anxious, your heartbeat, your breath and the moisture of your skin begin to follow theirs. This is physiological synchrony, the second way interference reaches you. In this lesson you learn to locate it: chest, stomach, hands, breath.", "Locate the bodily signal of someone else’s emotion.", "The next time someone close to you shares news, place a hand where you feel it. Write down the place and how long the feeling lasted."],
-        ["lesson", "Your body tunes in", "Bodies near each other tend to align: heart rates converge and breathing falls into step. The closer the bond, the stronger the pull. Your assessment measured it in your skin. Here you see why the people you love reach you first.", "Recognize synchrony with the people closest to you.", "Sit next to someone you live with for ten minutes. Notice whether your breathing starts to follow theirs."],
-        ["exercise", "Read your inner signal", "A guided body scan. While a voice names people close to you, you notice heartbeat, warmth and tension, without trying to change them. Reading the signal comes before holding it.", "Read your inner activation without judging it.", "Repeat the scan tonight with one name only. Compare it with this morning."],
+      ["THE MECHANISM", [
+        ["lesson", "Before you notice", "When someone near you is caught up in a strong emotion, your body reacts before you notice. No one sees it. You see the mechanism the assessment measures on your skin, and why your body reacts even when your face is calm.", "Recognising that your body has already reacted.", "After a tense conversation today, check your heartbeat and notice how long it takes to settle."],
+        ["lesson", "The push", "A reaction in your body pushes you to act: to comfort, to apologise, to give in. Acting calms your body for a moment, and teaches it to react again next time. You see the cycle the physiological boundary is caught in.", "Recognising the action your body pushes you towards.", "Notice one moment today when you comforted, apologised or agreed sooner than you meant to."],
+        ["exercise", "First step: a raised voice", "The next time someone raises their voice at you, keep your voice at its usual volume until the conversation ends. Do not lower it, and do not apologise to calm things down.", "Remaining in a tense moment without acting to end it.", "Repeat the step once more before the week ends. Next week you learn the technique for it."],
       ]],
-      ["FIND THE BOUNDARY", [
-        ["lesson", "Breath is the boundary", "Of all the signals your body sends, breath is the one you can steer. A long, slow exhale lowers your heart rate and brings your body back to its own rhythm. Learn to use it the moment you feel another person’s state arriving.", "Use a slow exhale to bring your body back to its own pace.", "Three times today, breathe in for four counts and out for six. Do it once in the presence of someone tense."],
-        ["lesson", "Care without carrying", "You can look after someone without taking on their state. Helping is an action; resonance is a reaction. In this lesson you learn where one ends and the other begins, so that you stay useful to others without carrying what they feel.", "Help others without taking on their emotions.", "Offer help to someone today, then let their worry stay with them. Note how you feel an hour later."],
-        ["exercise", "Release the knot", "A guided breathing exercise for the tension that builds when someone close to you is upset. Slow exhales lower your inner activation step by step, until your body runs on its own rhythm again.", "Lower your inner activation with your breath.", "Use the exercise the next time you feel your heart speed up near someone you love."],
+      ["THE TECHNIQUE", [
+        ["lesson", "Stay", "When your body pushes you to act, you stay: you do nothing for two minutes. Our research shows that a body whose push you do not follow reacts less each time. Staying is how the physiological boundary learns to hold.", "Staying for two minutes without acting while the push is strongest.", "The next time you feel the push to comfort or apologise, wait two minutes before you do anything."],
+        ["lesson", "A question instead of comfort", "Comfort is the quickest way to end another person’s emotion. A question about the facts keeps the conversation going without answering the emotion: what happened, when, what comes next.", "Answering with a question instead of comfort.", "In your next conversation about a problem, answer the first emotion with a question about the facts."],
+        ["exercise", "Second step: bad news", "When a colleague or a friend tells you bad news, do not say you are sorry and do not offer help straight away. Ask a question about the facts, and keep the conversation going.", "Staying with bad news without answering the emotion.", "Repeat the step with a different person before the week ends."],
       ]],
-      ["CLOSE AND STEADY", [
-        ["lesson", "When someone you love falls apart", "Tears, anger, panic: the moments when everyone expects you to feel the same. This is where your physiological boundary is tested most. Learn to stay present and helpful while your body keeps its own pace.", "Keep your body steady while someone close to you is overwhelmed.", "Think of the last time someone close to you broke down. Write what your body did, and what you would like it to do next time."],
-        ["lesson", "Joy is interference too", "Excitement, pride and enthusiasm raise your heart rate as much as fear does. Interference is not only the painful emotions of others: it is every emotion that is not yours. In this lesson you notice how shared happiness moves your body too.", "Stay steady in the face of others’ joy.", "The next time someone shares good news, check your pulse before you answer."],
-        ["exercise", "Steady heartbeat", "A guided exercise with the voices of loved ones: laughter, crying, shouting. You follow your breath and keep your heartbeat at its own pace from start to finish.", "Keep your heartbeat steady through emotional sounds.", "Repeat the exercise with your eyes closed. Note which voice was the hardest."],
+      ["UNDER LOAD", [
+        ["lesson", "A worried voice", "A worried voice is enough to start your body’s reaction, even on the phone. The push is to reassure at once. You apply the technique to fear: you listen to the worry and do nothing before you answer.", "Staying with another person’s fear without reassuring them.", "The next time someone shares a worry, wait two minutes before you reassure them."],
+        ["lesson", "Anger aimed at you", "When anger is aimed at you, the push is to defend yourself or to give in. Both end the moment, and both teach your body to react again. Learn to stay while the anger runs its course.", "Staying when anger is aimed at you.", "The next time someone is angry with you, let them finish before you say anything."],
+        ["exercise", "Third step: tears", "When a colleague or a friend cries, remain in the room for five minutes without comforting them. You can sit with them and listen.", "Staying with another person’s tears without acting.", "Repeat the step the next time it happens. Note whether five minutes felt shorter."],
       ]],
-      ["MAKE IT YOURS", [
-        ["lesson", "You don’t owe them your calm", "Many people believe that feeling with someone is a duty of love. It is not. Your steadiness is yours, and keeping it does not mean caring less: it means you have something stable to offer.", "Let go of guilt when your body stays calm.", "Write one sentence that begins with “I don’t have to feel…”. Read it before your next family meal."],
-        ["lesson", "Set the distance", "Not every bond reaches you in the same way. A partner, a parent and a colleague each pull on your body with a different force. Learn to set the right distance for each relationship, so that closeness no longer means resonance.", "Set the right distance for each relationship.", "Draw three circles and place the people close to you inside them. Next to each name, write how much of their mood reaches your body."],
-        ["exercise", "Your evening reset", "A short guided routine for every evening: a body scan, slow breathing and a moment to return the day’s interference to where it came from. Five minutes to fall asleep on your own rhythm.", "Clear the day’s interference before sleep.", "Repeat the reset every evening. Note how you wake up the next morning."],
+      ["CLOSE TO YOU", [
+        ["lesson", "Guilt", "Guilt often comes when you do not answer another person’s emotion. It is a reaction of your body like the others, and it fades the same way: by staying.", "Recognising guilt as a reaction of your body.", "The next time you feel guilty after a conversation, wait an hour before you act on it."],
+        ["lesson", "Requests with emotion", "Some requests arrive with tears, anger or fear attached, and the emotion makes them feel urgent. Learn to answer the request on its own terms, as if it had been asked calmly.", "Separating a request from the emotion that comes with it.", "Today, decide on one request made with emotion by its content alone."],
+        ["exercise", "Fourth step: saying no", "Choose a request made with emotion by someone close to you, one you would refuse if it had been asked calmly. Say no, calmly and once, and remain in the conversation.", "Saying no while the other person’s emotion is strong.", "Go back to the step you found hardest and repeat it. Your next assessment at the centre will show whether your physiological boundary holds."],
       ]],
     ]),
   },
   core: {
     id: 'core',
     title: 'Core',
-    promise: 'Maintain the calm you’ve reached',
-    description: ['Maintain the calm', 'you’ve reached.'],
+    promise: 'Both boundaries hold, month after month',
+    description: ['Both boundaries hold,', 'month after month.'],
     maintenance: true,
     weeks: weeks([
-      ["CHECK YOUR STATE", [
-        ["lesson", "What Absolute feels like", "Both your boundaries hold: your face keeps its line and your body keeps its own rhythm. Learn to recognize this state clearly, so that you notice the moment it starts to change. From here, Core also teaches you to keep your own emotions at a distance.", "Recognize your Absolute state.", "Describe your calm in three words. Keep them where you can see them."],
-        ["lesson", "Small leaks", "Interference rarely returns all at once. It comes back in small leaks: a sigh you absorb, a smile you return without choosing, a pulse that rises in a tense room. Learn to spot them early.", "Spot the first signs of interference.", "At the end of the day, write down one small leak and where it came from."],
-        ["exercise", "Daily scan", "A two-minute guided check of both boundaries: forehead, jaw and gaze first, then heartbeat, breath and hands. A quick way to measure your state every day.", "Measure both boundaries in two minutes.", "Do the scan at the same time every day this week."],
+      ["HOLDING", [
+        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. Your face shows what you choose, your body stays steady, and what you do is your decision. This module is how it stays that way.", "Recognising a conversation in which both boundaries held.", "Recall one conversation this week in which no one else’s emotion decided for you."],
+        ["lesson", "When reactions come back", "Reactions rarely come back all at once. They return in small ways: a smile that came before you chose, an apology that came too fast. Spot them early, and go back to the step that trained that boundary.", "Spotting the first signs of an old reaction.", "At the end of the day, recall one reaction that came back and the step that answers it."],
+        ["exercise", "Both at once", "Choose a conversation you would normally avoid. Name each emotion and keep your neutral face; when the push to act comes, stay.", "Using both techniques in the same conversation.", "Choose a different person next time this exercise comes round."],
       ]],
-      ["GUARD BOTH BOUNDARIES", [
-        ["lesson", "Old reflexes", "Under stress, old patterns come back: the mirrored frown, the racing heart, the urge to comfort. They are not a failure, only a signal. Learn to let them pass without acting on them.", "Let old reflexes pass without acting on them.", "Write down the reflex that returned most often this week."],
-        ["lesson", "Interference everywhere", "Messages, feeds and busy places carry other people’s emotions all day, at every distance. Learn to move through them with both boundaries in place, and to notice which channels reach you most.", "Stay steady in emotionally crowded places.", "Spend ten minutes on your feed today and note which posts tried to move you."],
-        ["exercise", "Close the door", "A guided visualization: you close a door between yourself and the interference around you. A tool to use whenever the outside gets too loud.", "Shut out interference on demand.", "Use the exercise once a day, in the place where you feel most exposed."],
+      ["OLD EXPECTATIONS", [
+        ["lesson", "What others expect", "The people around you know your old reactions: the quick comfort, the worried look. When they do not come, some will ask for them. Be ready, and answer as you have trained.", "Meeting old expectations with your new reactions.", "Notice one moment this week when someone waited for your old reaction."],
+        ["lesson", "Crowded days", "Some days bring many emotions at once: a deadline, a family gathering, a celebration. Plan where you will meet them, and decide in advance which technique you will use.", "Planning a day with many emotions.", "Before your next crowded day, write down where you will meet the strongest emotions."],
+        ["exercise", "The postponed conversation", "Choose the conversation you have postponed the longest, with someone close to you, and have it this week. Name each emotion, keep your neutral face, and stay when the push comes.", "Using both techniques through a difficult conversation.", "When it is over, choose the next one you have been postponing."],
       ]],
-      ["YOUR OWN WEATHER", [
-        ["lesson", "Your own weather", "Other people’s emotions are the first interference; your own are the next. Now that your boundaries hold, you can see that not every feeling rising in you is useful: some are echoes of people you met hours ago, some are habits your body learned long ago. Learn to notice them, name them and keep them at a distance.", "Hold your own passing emotions at a distance.", "Today, when a strong feeling rises, ask yourself: where does this come from, and is it useful now? Write down the answer."],
-        ["lesson", "Feelings are not instructions", "Anger asks you to answer, worry asks you to check, sadness asks you to withdraw. You can hear the request without following it. Learn to keep a short distance between what you feel and what you do.", "Separate what you feel from what you do.", "The next time an emotion pushes you to act, wait ten minutes. Note what the urge has become."],
-        ["exercise", "Stress test", "A guided sequence of intense scenes and sounds. You check both boundaries before, during and after, and see how stable your steadiness really is.", "Test the stability of both boundaries.", "Repeat the test at the end of the month and compare the results."],
+      ["UNDER LOAD", [
+        ["lesson", "When emotions grow", "When your reactions change, some people show their emotions more strongly. You answer the same way: name the emotion, keep your neutral face, stay.", "Using both techniques when an emotion grows.", "Notice whether anyone around you has shown an emotion more strongly this week."],
+        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text: a message in capitals, a call in tears. The techniques work at a distance too: name the emotion, wait, and answer on your own terms.", "Using the techniques on calls and messages.", "Today, wait ten minutes before you answer a message written with emotion."],
+        ["exercise", "A full evening", "Spend an evening where emotions run high: a celebration, a match, a family dinner. Keep your neutral face and stay without acting, from the first hour to the last.", "Using both techniques for a whole evening.", "Choose a louder evening next time this exercise comes round."],
       ]],
-      ["OWN YOUR MIND", [
-        ["lesson", "Calm is not a mood", "A mood comes and goes; steadiness is a state you keep by training it every week. In this lesson you plan how to keep your Absolute state through the months ahead: the routines to keep and the situations to watch.", "Plan how to keep your state.", "Mark on your calendar the dates of your next three checks."],
-        ["lesson", "Back to the center", "Every three months you return to the center for a new Resonance Assessment. Your body shows us what words cannot: how well both boundaries hold. Learn what the assessment measures and how to read your new result.", "Prepare for your next assessment.", "Book your next visit to the center. Write down one situation that tested you since the last one."],
-        ["exercise", "Your maintenance ritual", "A short guided routine to repeat every week: scan, breath, neutral face and a moment to set your own emotions at a distance. Fifteen minutes to keep both boundaries intact.", "Keep both boundaries steady with a weekly routine.", "Repeat the ritual once a week, until your next assessment at the center."],
+      ["UNTIL THE NEXT ASSESSMENT", [
+        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what training has changed: which emotions appear on your face and how strongly your body responds. There is nothing to prepare.", "Knowing what the next assessment measures.", "Check the date of your next assessment at the centre."],
+        ["lesson", "A steady month", "Both boundaries hold because you train them, week after week. You plan the steps to repeat until your next assessment.", "Planning your steps until the next assessment.", "Write down the two steps you will repeat most this month."],
+        ["exercise", "The weekly step", "Once a week, one real conversation in which an emotion is aimed at you. Name it, keep your neutral face, and stay without acting until the conversation is over.", "Training both boundaries every week.", "Keep to it until your next assessment at the centre."],
       ]],
     ]),
   },

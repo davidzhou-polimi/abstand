@@ -34,7 +34,7 @@ export function VideoDetails() {
           <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">WHAT YOU’LL PRACTICE</h2>
+          <h2 className="t-label-small">WHAT YOU’LL PRACTISE</h2>
           <p className="t-body-default">{lesson.whatYoullPractice}</p>
         </section>
         <section className={styles.section}>

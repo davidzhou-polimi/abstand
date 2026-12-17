@@ -7,9 +7,9 @@ import styles from './VideoPlayer.module.css'
 /* Figma: «Player · G» (1101:10197). Il player è dimostrativo:
    tempi e avanzamento sono quelli del mock (02:34 su 15:00). */
 const subtitles = [
-  { lines: ['Not everything you feel', 'belongs to you.'], active: false },
-  { lines: ['You can stay close', 'without carrying', 'every burden.'], active: true },
-  { lines: ['Observe. Breathe.', 'Then return to yourself.'], active: false },
+  { lines: ['Your body reacts', 'before you notice.'], active: false },
+  { lines: ['When your body pushes you to act,', 'stay where you are.'], active: true },
+  { lines: ['Each time you stay,', 'your body reacts a little less.'], active: false },
 ]
 
 export function VideoPlayer() {

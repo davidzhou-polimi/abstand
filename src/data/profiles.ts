@@ -1,6 +1,9 @@
 /* Profili emotivi. Il numero è quello di cabina/muting.py (PROFILE_NAME):
    1 non influenzato, 2 solo la pelle, 3 solo il volto, 4 pelle e volto.
-   Testi dai frame «Test result — … · H Griglia alleggerita» della pagina «Web app · v2.0»;
+   Struttura dai frame «Test result — … · H Griglia alleggerita» della pagina «Web app · v2.0»;
+   testi riscritti il 17 dic 2026 sul doc «Abstand – Come scriviamo» e sul Resonance Model
+   (§3 profili, §6 moduli): descrizione = cosa hanno fatto volto e corpo durante l'Assessment,
+   chiusura = da quale modulo parte il programma;
    il simbolo (anelli aperti o chiusi) è in components/ProfileRings. */
 
 export type ProfileId = 1 | 2 | 3 | 4
@@ -17,28 +20,28 @@ export const PROFILES: Record<ProfileId, Profile> = {
   1: {
     name: 'Absolute',
     description:
-      'Your body is calm and your expression is quiet. Inner activation and outward emotion are both low: you’ve reached Absolute. Now the focus is on maintaining this low-interference state.',
-    closing: ['Keep the interference low.', 'Maintain the calm you’ve reached.'],
+      'Throughout the assessment, what others felt left no trace on your face or in your body.',
+    closing: ['Your programme is Core,', 'so both boundaries keep holding.'],
   },
   /* Figma 1101:10627 */
   2: {
     name: 'Disguised',
     description:
-      'You seem unshakable on the outside, but inside your mind is racing. You’ve mastered your expressions, but your body doesn’t lie: heightened inner arousal reveals a constant effort to stay in control.',
-    closing: ['It’s time to align what you show', 'with what you truly feel.'],
+      'Throughout the assessment, your face stayed composed. Your body reacted to what others felt, before you noticed.',
+    closing: ['Your programme starts with Inner,', 'the module that trains your body.'],
   },
   /* Figma 1101:10685 */
   3: {
     name: 'Dramatic',
     description:
-      'Your face tells an intense story, while your body stays quiet. Strong outward expression meets low inner activation: the emotion you show is greater than the disturbance you feel inside.',
-    closing: ['Look beyond the expression.', 'Reconnect with what you feel inside.'],
+      'Throughout the assessment, your body stayed steady. Your face reacted to what others felt, before you chose what to show.',
+    closing: ['Your programme starts with Outer,', 'the module that trains your face.'],
   },
   /* Figma 1101:10569 */
   4: {
     name: 'Exposed',
     description:
-      'Your body and your face tell the same story. High inner activation meets strong outward expression: what you feel is visible. You are exposed inside and out, at your most vulnerable.',
-    closing: ['Make space for what you feel.', 'Start by reducing the interference.'],
+      'Throughout the assessment, your face and your body both reacted to what others felt: your face before you chose what to show, your body before you noticed.',
+    closing: ['Your programme starts with Outer,', 'then Inner, one boundary at a time.'],
   },
 }
