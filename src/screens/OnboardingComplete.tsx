@@ -27,7 +27,7 @@ export function OnboardingComplete() {
           </h1>
         </div>
         <Button to="/training" tone="inverse">
-          Go to your training
+          Go to your programme
         </Button>
       </main>
     </div>

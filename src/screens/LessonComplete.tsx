@@ -123,7 +123,7 @@ export function LessonComplete() {
           </Button>
         )}
         <OutlineButton to="/training">
-          Back to your training
+          Back to your programme
         </OutlineButton>
       </div>
     </main>

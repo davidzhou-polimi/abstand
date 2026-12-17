@@ -34,7 +34,7 @@ export function TrainingVideos() {
 
   return (
     <div className={styles.page}>
-      <TopBar left={{ logo: true }} label={`YOUR TRAINING / MONTH ${CURRENT_MONTH}`} right={{ menu: true }} />
+      <TopBar left={{ logo: true }} label={`YOUR PROGRAMME / MONTH ${CURRENT_MONTH}`} right={{ menu: true }} />
       <main className={styles.screen}>
         <header className={styles.header}>
           <div className={styles.titleRow}>
