@@ -82,7 +82,7 @@ export function ExposureFeed() {
           <Icon name="check" />
           <div>
             <p className="t-label-default">Done for today</p>
-            <p className={`${styles.toastNote} t-label-small`}>Fifteen minutes watched. Keep scrolling if you like.</p>
+            <p className={`${styles.toastNote} t-label-small`}>Fifteen minutes watched. You can keep going.</p>
           </div>
         </div>
       )}
