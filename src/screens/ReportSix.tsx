@@ -556,40 +556,8 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
     g.textAlign = 'center'
     g.fillText(text, cx, yb + 15)
   })
-  shown
-    .map((p) => {
-      let tp = 0
-      let pv = 0
-      for (let t = 0; t <= SPAN; t += 0.1) {
-        const v = Math.min(1, faceFn(k, p.e)(t))
-        if (v > pv) { pv = v; tp = t }
-      }
-      return { p, x: (tp / SPAN) * w, y: y0 + hh * (1 - pv) }
-    })
-    .sort((m, n) => m.x - n.x)
-    .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
-      /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
-      const text = AREA_NAME[p.e]
-      const tw = g.measureText(text).width
-      const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
-      const x1 = x0 + tw
-      let ty = y - 10
-      while (placed.some((q) => x0 < q.x1 + 6 && x1 > q.x0 - 6 && Math.abs(q.ty - ty) < 14)) ty -= 14
-      g.beginPath()
-      g.moveTo(Math.round(x) + 0.5, y - 2)
-      g.lineTo(Math.round(x) + 0.5, ty + 2)
-      g.stroke()
-      placed.push({ x0, x1, ty, text })
-      return placed
-    }, [])
-    /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
-    .forEach((q) => {
-      g.fillStyle = bg
-      g.fillRect(q.x0 - 2, q.ty - 10, q.x1 - q.x0 + 4, 15)
-      g.fillStyle = SAND
-      g.textAlign = 'left'
-      g.fillText(q.text, q.x0, q.ty + 2)
-    })
+  /* David (23:39): il nome stava sia sulla cresta sia sulla parentesi, ridondante: resta solo
+     sulla parentesi, con i secondi. */
 }
 
 function StepFaceVideo(k: number) {
