@@ -15,7 +15,7 @@ document.head.appendChild(style)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MemoryRouter initialEntries={['/report/sei?s=1']}>
+    <MemoryRouter initialEntries={['/report/step?n=1']}>
       <App />
     </MemoryRouter>
   </StrictMode>,

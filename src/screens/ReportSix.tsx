@@ -419,3 +419,215 @@ export function ReportSix() {
     </div>
   )
 }
+
+/* ── Giro 8 · Referto a step (David, 21:43: «la griglia mi distrae non poco, forse mostrerei
+   un grafico per step»). Una cosa per schermata, senza griglia: avanzamento in alto, una
+   frase grande, una riga che la spiega, un solo grafico che la conferma, il pulsante.
+   Gli step mettono a confronto i cinque video su un dato alla volta. ── */
+
+/* Tela che segue la misura del suo contenitore. */
+function FitCanvas({ draw, deps }: { draw: (g: CanvasRenderingContext2D, w: number, h: number) => void; deps: unknown[] }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [size, setSize] = useState<[number, number]>([0, 0])
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    const ro = new ResizeObserver(() => {
+      const { width, height } = c.getBoundingClientRect()
+      setSize((p) => (p[0] === width && p[1] === height ? p : [width, height]))
+    })
+    ro.observe(c)
+    return () => ro.disconnect()
+  }, [])
+  useEffect(() => {
+    const c = ref.current
+    const [width, height] = size
+    if (!c || !width || !height) return
+    const dpr = window.devicePixelRatio || 1
+    c.width = Math.round(width * dpr)
+    c.height = Math.round(height * dpr)
+    const g = c.getContext('2d')!
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    g.clearRect(0, 0, width, height)
+    draw(g, width, height)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size, ...deps])
+  return <canvas ref={ref} className={styles.canvas} />
+}
+
+const videoName = (k: number) => AREA_NAME[sampleFilms[k].film]
+
+/* Step 1 · Il volto: cinque righe, una per emozione, lungo i cinque video. */
+function StepFace() {
+  const counts = FILM_ORDER.map((e) => VIDEOS.filter((_, k) => above(faceFn(k, e)).seconds >= 0.5).length)
+  const total = FILM_ORDER.map((e) => VIDEOS.reduce((s, _, k) => s + above(faceFn(k, e)).seconds, 0))
+  let top = 0
+  FILM_ORDER.forEach((_, i) => {
+    if (counts[i] > counts[top] || (counts[i] === counts[top] && total[i] > total[top])) top = i
+  })
+  const T = 5 * SPAN
+  const sessionFn = (e: Emotion) => (t: number) => {
+    const k = Math.min(4, Math.floor(t / SPAN))
+    const local = t - k * SPAN
+    return local > VIDEO + 1 ? 0.04 : faceFn(k, e)(local)
+  }
+  return {
+    label: 'Your face',
+    title: `${AREA_NAME[FILM_ORDER[top]]} appeared in ${counts[top]} of the 5 videos.`,
+    sub: 'Each line is one emotion on your face. It rises when the emotion passed the limit.',
+    chart: (
+      <div className={styles.stepChart}>
+        {FILM_ORDER.map((e, i) => (
+          <div key={e} className={styles.stepRow}>
+            <span className={`${styles.tagL} t-label-small`}>{AREA_NAME[e]}</span>
+            <span className={`${styles.tagR} t-label-small`}>{counts[i] === 1 ? '1 video' : `${counts[i]} videos`}</span>
+            <FitCanvas deps={[]} draw={(g, w, h) => heap(g, sessionFn(e), 0, T, 0, 18, w, h - 20, 11 + i)} />
+          </div>
+        ))}
+        <VideoBrackets />
+      </div>
+    ),
+  }
+}
+
+/* Parentesi dei cinque video sotto i grafici della sessione, come sullo schermo della macchina. */
+function VideoBrackets() {
+  const T = 5 * SPAN
+  return (
+    <div className={styles.brackets}>
+      {VIDEOS.map((_, k) => (
+        <span key={k} className="t-micro" style={{ left: `${((k * SPAN) / T) * 100}%`, width: `${(VIDEO / T) * 100}%` }}>
+          {videoName(k)}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/* Step 2 · Il corpo: la pelle lungo i cinque video, con i secondi oltre il limite. */
+function StepBody() {
+  const T = 5 * SPAN
+  const stats = VIDEOS.map((_, k) => bodyStats(k))
+  const over = stats.filter((s) => s.seconds >= 0.5).length
+  let most = 0
+  stats.forEach((s, k) => {
+    if (s.seconds > stats[most].seconds) most = k
+  })
+  const sessionFn = (t: number) => {
+    const k = Math.min(4, Math.floor(t / SPAN))
+    return bodyFn(k)(t - k * SPAN)
+  }
+  return {
+    label: 'Your body',
+    title: `Your body reacted most to ${videoName(most)}.`,
+    sub: `${Math.round(stats[most].seconds)} seconds over the limit, up to ${VIDEOS[most].body.pct}% above your resting level. Over the limit in ${over} of the 5 videos.`,
+    chart: (
+      <div className={styles.stepChart}>
+        <div className={styles.stepRow}>
+          <span className={`${styles.limitTag} t-label-small`}>Limit</span>
+          <FitCanvas
+            deps={[]}
+            draw={(g, w, h) => {
+              heap(g, sessionFn, 0, T, 0, 24, w, h - 26, 41)
+              /* Sopra ogni picco oltre il limite: parentesi sui secondi e il numero
+                 (Label/Small, il font del sito letto dal token). */
+              const font = getComputedStyle(document.documentElement).getPropertyValue('--font-sans')
+              g.font = `300 12px ${font}`
+              g.textAlign = 'center'
+              g.fillStyle = SAND
+              stats.forEach((s, k) => {
+                if (s.first === null || s.seconds < 0.5) return
+                let peak = 0
+                for (let t = 0; t <= SPAN; t += 0.1) peak = Math.max(peak, Math.min(1, bodyFn(k)(t)))
+                const y = 24 + (h - 26) * (1 - peak) - 10
+                const a = ((k * SPAN + s.first) / T) * w
+                const z = ((k * SPAN + s.first + s.seconds) / T) * w
+                g.strokeStyle = SAND
+                g.lineWidth = 1
+                g.beginPath()
+                g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
+                g.stroke()
+                g.fillText(`${Math.round(s.seconds)} s`, (a + z) / 2, y - 6)
+              })
+            }}
+          />
+        </div>
+        <VideoBrackets />
+      </div>
+    ),
+  }
+}
+
+/* Step 3 · Quanto in fretta: una riga per video, la sabbia è quando hanno reagito le
+   persone misurate prima, la linea sei tu. Tempi dall'inizio del video, uguale per tutti. */
+function StepFast() {
+  const rows = VIDEOS.map((v, k) => {
+    const you = faceStats(k).first
+    const [mu, sd] = v.others.face
+    return { k, you, mu, sd, faster: you !== null && you < mu - 0.67 * sd }
+  })
+  const faster = rows.filter((r) => r.faster).length
+  return {
+    label: 'How fast',
+    title: `Your face reacted faster than most people in ${faster} of the 5 videos.`,
+    sub: 'Seconds from the start of each video, the same for everyone. The sand is everyone assessed before you.',
+    chart: (
+      <div className={styles.stepChart}>
+        {rows.map((r) => (
+          <div key={r.k} className={styles.stepRow}>
+            <span className={`${styles.tagL} t-label-small`}>{pad(r.k + 1)} {videoName(r.k)}</span>
+            <span className={`${styles.tagR} t-label-small`}>{r.you === null ? '–' : `${r.you.toFixed(1)} s`}</span>
+            {r.k === 0 && r.you !== null && (
+              <span
+                className={`${styles.you} ${styles.below} t-label-small`}
+                style={{ left: `${(r.you / SPAN) * 100}%`, transform: r.you <= r.mu ? 'translateX(calc(-100% - 6px))' : 'translateX(6px)' }}
+              >
+                You
+              </span>
+            )}
+            <FitCanvas
+              deps={[]}
+              draw={(g, w, h) => {
+                heap(g, gauss([r.mu, r.sd]), 0, SPAN, 0, 18, w, h - 20, 51 + r.k, null, 0.55)
+                if (r.you !== null) vline(g, (r.you / SPAN) * w, 18, h)
+              }}
+            />
+          </div>
+        ))}
+        <div className={`${styles.ends} t-label-small`}>
+          <span>Video starts</span>
+          <span>Ends</span>
+        </div>
+      </div>
+    ),
+  }
+}
+
+export function ReportSteps() {
+  const [q, setQ] = useSearchParams()
+  const n = Math.min(3, Math.max(1, Number(q.get('n') ?? '1')))
+  const step = n === 1 ? StepFace() : n === 2 ? StepBody() : StepFast()
+  return (
+    <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
+      <AppHeader label="Resonance report" inset="j" />
+      <nav className={styles.progress} aria-label="Steps">
+        {[1, 2, 3].map((i) => (
+          <button key={i} type="button" aria-label={`Step ${i}`} onClick={() => setQ({ n: String(i) }, { replace: true })} className={i <= n ? styles.segOn : ''} />
+        ))}
+      </nav>
+      <div className={styles.stepHead}>
+        <p className={`${styles.stepLabel} t-overline`}>{n}/3 · {step.label}</p>
+        <p className="t-heading-h4">{step.title}</p>
+        <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>
+      </div>
+      {step.chart}
+      <div className={styles.stepCta}>
+        {n < 3 ? (
+          <Button onClick={() => setQ({ n: String(n + 1) })} tone="inverse">Next</Button>
+        ) : (
+          <Button to="/profile" tone="inverse">Create my profile</Button>
+        )}
+      </div>
+    </div>
+  )
+}

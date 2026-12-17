@@ -5,7 +5,7 @@ import { TestReport } from './screens/TestReport'
 import { ResonanceReport } from './screens/ResonanceReport'
 import { ReportFour } from './screens/ReportFour'
 import { ReportFive } from './screens/ReportFive'
-import { ReportSix } from './screens/ReportSix'
+import { ReportSix, ReportSteps } from './screens/ReportSix'
 import { ProfileCreation } from './screens/ProfileCreation'
 import { PersonalizedProgram } from './screens/PersonalizedProgram'
 import { OnboardingComplete } from './screens/OnboardingComplete'
@@ -33,6 +33,7 @@ export function App() {
         <Route path="/report/nuovo" element={<ReportFour />} />
         <Route path="/report/cinque" element={<ReportFive />} />
         <Route path="/report/sei" element={<ReportSix />} />
+        <Route path="/report/step" element={<ReportSteps />} />
         <Route path="/profile" element={<ProfileCreation />} />
         <Route path="/program" element={<PersonalizedProgram />} />
         <Route path="/program/active" element={<OnboardingComplete />} />
