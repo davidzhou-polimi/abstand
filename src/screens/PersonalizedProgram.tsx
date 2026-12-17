@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import { DemoPlayer } from '../components/DemoPlayer'
+import { Player } from '../components/Player'
 import { Icon } from '../components/Icon'
 import cover from '../assets/sand/copertina.webp'
 import created from '../assets/sand/profilo-creato.webp'
 import { exposureDefinition, moduleSummary, programGoal, userPath } from '../data/training'
+import { introVideo } from '../data/videos'
 import styles from './PersonalizedProgram.module.css'
 
 /* Figma: «Program — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
@@ -54,8 +55,8 @@ export function PersonalizedProgram() {
             <br />
             programme
           </h1>
-          {/* Video introduttivo dimostrativo: 00:34 su 02:30, come nel mock. */}
-          <DemoPlayer label="Intro video" elapsed={34} total={150} rounded />
+          {/* Video introduttivo del profilo (Intro … V2). */}
+          <Player video={introVideo()} label="Intro video" rounded />
           <ol className={styles.schema}>
             {stages.map((stage) => (
               <li key={stage.label} className={styles.stage}>
