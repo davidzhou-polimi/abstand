@@ -526,7 +526,8 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
   /* Sotto la sabbia, una parentesi per emozione: il tratto in cui è rimasta sopra il limite,
      con la durata (David, 23:17: «non si capisce che despair è durato 8 sec»). */
   const ROW = 28
-  const rowsH = shown.length ? shown.length * ROW + 8 : 0
+  /* Spazio sempre per tre parentesi, così la base della sabbia sta alla stessa quota in ogni step. */
+  const rowsH = 3 * ROW + 8
   const y0 = 40
   const hh = h - y0 - 2 - rowsH
   const base = y0 + hh
@@ -663,8 +664,8 @@ function StepBody() {
           <FitCanvas
             deps={[]}
             draw={(g, w, h) => {
-              const y0 = 24
-              const hh = h - 26
+              const y0 = 40
+              const hh = h - y0 - 2
               const css = getComputedStyle(document.documentElement)
               g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
               for (let k = 0; k < 5; k++) {

@@ -333,7 +333,7 @@
 
 .bodyRow {
   flex: 0 0 auto;
-  height: 240px;
+  height: 288px;
 }
 
 .fastOff .tagL,
@@ -425,4 +425,18 @@
 
 .steps .stepCta {
   padding-top: var(--space-16);
+}
+
+/* Giro 26 (David, 00:07: «il grafico sale e scende»): volto, corpo e velocità occupano la
+   stessa zona, dall'alto al testo; la base della sabbia di volto e corpo cade alla stessa quota
+   e la sabbia ha la stessa altezza massima. Il corpo lascia sotto lo stesso spazio che il volto
+   usa per le parentesi delle emozioni. */
+.steps .faceRow,
+.steps .bodyRow {
+  flex: 1 1 0;
+  height: auto;
+}
+
+.steps .stepChart:has(.bodyRow) {
+  padding-bottom: calc(var(--space-48) + var(--space-12));
 }
