@@ -523,7 +523,7 @@ function StepFaceVideo(k: number) {
   const shown = faceStats(k).per.filter((p) => p.seconds >= 0.5).sort((x, y) => y.seconds - x.seconds)
   const name = videoName(k)
   return {
-    label: `Your face · Video ${pad(k + 1)}`,
+    label: `Your face in the ${videoName(k)} video`,
     title: shown.length ? `In the ${name} video, your face showed ${listNames(shown.map((p) => lower(p.e)))}.` : `In the ${name} video, your face stayed under the limit.`,
     sub: shown.length ? `${listNames(shown.map((p, i) => `${i === 0 ? AREA_NAME[p.e] : lower(p.e)} for ${Math.round(p.seconds)} seconds`))}.` : 'No emotion passed the limit.',
     chart: (
@@ -678,7 +678,9 @@ export function ReportSteps() {
       </nav>
       {/* David (21:47): leggeva prima il grafico e poi doveva risalire al testo. Ora l'ordine
          segue l'occhio: di cosa si parla, il grafico, poi la frase che lo dice e la spiegazione. */}
-      <p className={`${styles.stepLabel} t-overline`}>{n}/{N} · {step.label}</p>
+      {/* David (22:00): l'etichetta piccola in Overline «non la leggerei mai». Ora è un titolo
+         vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
+      <p className={`${styles.stepLabel} t-heading-h6`}>{step.label}</p>
       {step.chart}
       <div className={styles.stepHead}>
         <p className="t-heading-h4">{step.title}</p>
