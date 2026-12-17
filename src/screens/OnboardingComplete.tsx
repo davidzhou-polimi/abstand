@@ -11,7 +11,7 @@ export function OnboardingComplete() {
   return (
     <div className={styles.page} data-tone="dark">
       <WebGrid />
-      <AppHeader label="Your journey" inset="grid" />
+      <AppHeader label="Your journey" />
       <main className={styles.screen}>
         <div className={styles.message}>
           <img src={created} alt="" width={736} height={727} className={styles.image} />

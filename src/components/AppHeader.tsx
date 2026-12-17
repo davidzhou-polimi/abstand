@@ -5,16 +5,14 @@ import styles from './AppHeader.module.css'
    del sito, alto 8,736 come l'istanza a scala 12/16) e a destra il nome della schermata
    in Overline. Alta 44, filo in basso da 0,5 px color/border/default (sul fondo scuro
    color/border/subtle), senza fondo: la griglia ci passa sotto.
-   inset="grid": margini 36 (space/32 + 4), come sulle schermate con la griglia
-   («Test result», «Onboarding complete»); altrimenti 24. */
+   Margini space/20 su tutte le schermate, con o senza griglia (testi a 20 ovunque). */
 type Props = {
   label: string
-  inset?: 'grid' | 'page'
 }
 
-export function AppHeader({ label, inset = 'page' }: Props) {
+export function AppHeader({ label }: Props) {
   return (
-    <header className={`${styles.header} ${inset === 'grid' ? styles.grid : ''}`}>
+    <header className={styles.header}>
       <Logo height={8.736} />
       <p className={`${styles.label} t-overline`}>{label}</p>
     </header>
