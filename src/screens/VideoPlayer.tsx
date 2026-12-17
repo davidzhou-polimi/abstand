@@ -8,7 +8,7 @@ import styles from './VideoPlayer.module.css'
    tempi e avanzamento sono quelli del mock (02:34 su 15:00). */
 const subtitles = [
   { lines: ['Your body reacts', 'before you notice.'], active: false },
-  { lines: ['Then you decide, but the decision', 'is no longer only yours.'], active: true },
+  { lines: ['Then you decide,', 'but not on your own.'], active: true },
   { lines: ['Each dose makes the reaction', 'smaller and slower.'], active: false },
 ]
 
