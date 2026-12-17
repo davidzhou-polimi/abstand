@@ -492,7 +492,8 @@ function StepFaceVideo(k: number) {
         ? `Your face showed only ${lower(own)}.`
         : `Your face showed ${listNames(others)}, not ${lower(own)}.`
   return {
-    label: `Your face in the ${videoName(k)} video`,
+    label: 'Your face',
+    kicker: `Video ${k + 1} · ${videoName(k)}`,
     title,
     sub: '',
     chart: (
@@ -640,7 +641,8 @@ export function ReportSteps() {
   const [q, setQ] = useSearchParams()
   const N = 7
   const n = Math.min(N, Math.max(1, Number(q.get('n') ?? '1')))
-  const step = n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
+  const step: { label: string; kicker?: string; title: string; sub: string; chart: ReactNode } =
+    n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
     <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
       <AppHeader label="Resonance report" inset="j" />
@@ -655,7 +657,10 @@ export function ReportSteps() {
          vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
       <p className={`${styles.stepLabel} t-heading-h6`}>{step.label}</p>
       {step.chart}
+      {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
+         del volto, il video («Video 1 · Euphoria»). */}
       <div className={styles.stepHead}>
+        {step.kicker && <p className={`${styles.cardSub} t-label-default`}>{step.kicker}</p>}
         <p className="t-heading-h4">{step.title}</p>
         {step.sub && <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>}
       </div>
