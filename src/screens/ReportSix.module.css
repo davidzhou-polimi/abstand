@@ -399,3 +399,13 @@
 .limitLow {
   bottom: calc((100% - 24px) * 0.2 + var(--space-4));
 }
+
+/* Mai una parola sola sull'ultima riga (David, 22:05: niente righini, orfane, vedove):
+   titoli bilanciati, testi con a capo «pretty», a ogni larghezza. */
+.stepHead .t-heading-h4 {
+  text-wrap: balance;
+}
+
+.stepHead .t-label-default {
+  text-wrap: pretty;
+}

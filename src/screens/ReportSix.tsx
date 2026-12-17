@@ -691,6 +691,11 @@ function StepFast() {
   }
 }
 
+/** Mai una parola da sola sull'ultima riga: lega le ultime due parole. */
+const keep = (t: string) => t.replace(/ (\S+)$/, '\u00a0$1')
+/** Come keep, ma per ogni frase del testo. */
+const keepAll = (t: string) => keep(t.replace(/ (\S+\.)(?=\s)/g, '\u00a0$1'))
+
 export function ReportSteps() {
   const [q, setQ] = useSearchParams()
   const N = 7
@@ -714,9 +719,9 @@ export function ReportSteps() {
       {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
          del volto, il video («Video 1 · Euphoria»). */}
       <div className={styles.stepHead}>
-        {step.kicker && <p className={`${styles.cardSub} t-label-default`}>{step.kicker}</p>}
-        <p className="t-heading-h4">{step.title}</p>
-        {step.sub && <p className={`${styles.cardSub} t-label-default`}>{step.sub}</p>}
+        {step.kicker && <p className={`${styles.cardSub} t-label-default`}>{keep(step.kicker)}</p>}
+        <p className="t-heading-h4">{keep(step.title)}</p>
+        {step.sub && <p className={`${styles.cardSub} t-label-default`}>{keepAll(step.sub)}</p>}
       </div>
       <div className={styles.stepCta}>
         {n < N ? (
