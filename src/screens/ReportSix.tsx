@@ -486,17 +486,76 @@ function segments(g: CanvasRenderingContext2D, w: number, y0: number, h: number,
 const lower = (e: Emotion) => AREA_NAME[e].toLowerCase()
 const listNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 
+/* Tratti in cui una curva resta sopra il limite (in secondi). */
+function spans(fn: (t: number) => number) {
+  const out: [number, number][] = []
+  let a: number | null = null
+  for (let t = 0; t <= SPAN; t += 0.05) {
+    const on = fn(t) > LIMIT
+    if (on && a === null) a = t
+    if (!on && a !== null) { out.push([a, t]); a = null }
+  }
+  if (a !== null) out.push([a, SPAN])
+  return out
+}
+
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
+  /* Sotto la sabbia, una parentesi per emozione: il tratto in cui è rimasta sopra il limite,
+     con la durata (David, 23:17: «non si capisce che despair è durato 8 sec»). */
+  const ROW = 28
+  const rowsH = shown.length ? shown.length * ROW + 8 : 0
   const y0 = 40
-  const hh = h - y0 - 2
+  const hh = h - y0 - 2 - rowsH
+  const base = y0 + hh
+  const css = getComputedStyle(document.documentElement)
+  const bg = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
+  const muted = css.getPropertyValue('--brand-neutral-300').trim() || '#aaa'
   if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
   /* Dietro l'emozione rimasta più a lungo, davanti le altre: strati, non somme (David, 22:05). */
   shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, null, 1, true))
   heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT, 0)
-  const css = getComputedStyle(document.documentElement)
+  const ly = base - LIMIT * hh
   g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
+  /* «Limit» sopra il tratteggio, a sinistra, su maschera. */
+  g.fillStyle = bg
+  g.fillRect(0, ly - 18, g.measureText('Limit').width + 4, 15)
+  g.fillStyle = muted
+  g.textAlign = 'left'
+  g.fillText('Limit', 0, ly - 6)
   g.strokeStyle = SAND
   g.lineWidth = 1
+  const X = (t: number) => (t / SPAN) * w
+  shown.forEach((p, i) => {
+    const yb = base + 8 + i * ROW + 6
+    spans(faceFn(k, p.e)).forEach(([a, b]) => {
+      const xa = Math.round(X(a)) + 0.5
+      const xb = Math.round(X(b)) - 0.5
+      /* Fili tenui dal limite alla parentesi: dove l'emozione entra ed esce. */
+      g.globalAlpha = 0.35
+      g.setLineDash([2, 3])
+      g.beginPath()
+      g.moveTo(xa, ly); g.lineTo(xa, yb - 4)
+      g.moveTo(xb, ly); g.lineTo(xb, yb - 4)
+      g.stroke()
+      g.setLineDash([])
+      g.globalAlpha = 1
+      /* Parentesi come sotto i video del corpo: filo sottile, punte in su. */
+      g.beginPath()
+      g.moveTo(xa, yb - 4); g.lineTo(xa, yb + 0.5); g.lineTo(xb, yb + 0.5); g.lineTo(xb, yb - 4)
+      g.stroke()
+    })
+    const sp = spans(faceFn(k, p.e))
+    const [a, b] = sp.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m), sp[0] ?? [0, 0])
+    /* Nome e durata accanto alla parentesi, così si legge di chi è senza contare le righe. */
+    const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
+    const tw = g.measureText(text).width
+    const cx = Math.min(w - tw / 2, Math.max(tw / 2, (X(a) + X(b)) / 2))
+    g.fillStyle = bg
+    g.fillRect(cx - tw / 2 - 3, yb + 4, tw + 6, 15)
+    g.fillStyle = SAND
+    g.textAlign = 'center'
+    g.fillText(text, cx, yb + 15)
+  })
   shown
     .map((p) => {
       let tp = 0
@@ -510,7 +569,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
     .sort((m, n) => m.x - n.x)
     .reduce<{ x0: number; x1: number; ty: number; text: string }[]>((placed, { p, x, y }) => {
       /* Nome sulla cresta con un filo; se tocca un nome già messo, sale di una riga. */
-      const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
+      const text = AREA_NAME[p.e]
       const tw = g.measureText(text).width
       const x0 = x + 4 + tw > w ? x - 4 - tw : x + 4
       const x1 = x0 + tw
@@ -525,7 +584,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
     }, [])
     /* I nomi dopo i fili, ognuno sulla sua maschera, così nessun filo li attraversa. */
     .forEach((q) => {
-      g.fillStyle = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
+      g.fillStyle = bg
       g.fillRect(q.x0 - 2, q.ty - 10, q.x1 - q.x0 + 4, 15)
       g.fillStyle = SAND
       g.textAlign = 'left'
@@ -557,7 +616,6 @@ function StepFaceVideo(k: number) {
     chart: (
       <div className={styles.stepChart}>
         <div className={`${styles.stepRow} ${styles.faceRow}`}>
-          <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
           <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
         </div>
         <div className={`${styles.ends} t-label-small`}>
