@@ -544,9 +544,9 @@ function StepFaceVideo(k: number) {
 /* Come sullo schermo della macchina: sopra il grafico i cinque video in Mono maiuscolo
    (nome e dato in Label/Small; David 21:58: design pulito e clinico, non da strumento), sotto ogni tratto la sua
    parentesi sottile. È il livello dei dati, sopra la sabbia. */
-function VideoHeads({ data }: { data?: (k: number) => ReactNode }) {
+function VideoHeads({ data, below }: { data?: (k: number) => ReactNode; below?: boolean }) {
   return (
-    <div className={styles.videoNames}>
+    <div className={`${styles.videoNames} ${below ? styles.videoNamesBelow : ''}`}>
       {VIDEOS.map((_, k) => (
         <span key={k}>
           <span className="t-label-small">{videoName(k)}</span>
@@ -582,7 +582,6 @@ function StepBody() {
     sub: `${Math.round(stats[most].seconds)} seconds over the limit. Your body went over it in ${over} of the 5 videos.`,
     chart: (
       <div className={styles.stepChart}>
-        <VideoHeads data={(k) => `+${VIDEOS[k].body.pct}%`} />
         <div className={`${styles.stepRow} ${styles.bodyRow}`}>
           <span className={`${styles.limitTag} ${styles.limitLeft} t-label-small`}>Limit</span>
           <FitCanvas
@@ -613,6 +612,7 @@ function StepBody() {
           />
         </div>
         <VideoBrackets />
+        <VideoHeads below data={(k) => `+${VIDEOS[k].body.pct}%`} />
       </div>
     ),
   }
