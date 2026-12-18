@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
+import { MetaLabel } from '../components/MetaLabel'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
+import { BottomNav } from '../components/BottomNav'
 import cover from '../assets/sand/copertina.webp'
 import sample from '../assets/sand/campione.webp'
 import {
@@ -36,17 +38,16 @@ export function TrainingVideos() {
 
   return (
     <div className={styles.page}>
-      <TopBar left={{ logo: true }} label={`YOUR TRAINING / MONTH ${CURRENT_MONTH}`} right={{ menu: true }} />
+      <TopBar left={{ logo: true }} label={`YOUR PROGRAMME / MONTH ${CURRENT_MONTH}`} right={null} />
       <main className={styles.screen}>
         <header className={styles.header}>
           <div className={styles.titleRow}>
             <h1 className="t-heading-h1">{module.title}</h1>
             <img src={sample} alt="" width={708} height={708} className={styles.sample} />
           </div>
-          <p className="t-body-default">
-            {module.description[0]}
-            <br />
-            {module.description[1]}
+          {/* Le due frasi di seguito, senza a capo forzato: con l'a capo restava «you,» da sola. */}
+          <p className="t-body-default" style={{ textWrap: 'pretty' }}>
+            {module.description[0]} {module.description[1]}
           </p>
           <p className={`${styles.summary} t-caption`}>{moduleSummary(module)}</p>
         </header>
@@ -78,6 +79,7 @@ export function TrainingVideos() {
           )}
         </div>
       </main>
+      <BottomNav active="programme" />
     </div>
   )
 }
@@ -106,10 +108,10 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
   return (
     <>
       <section className={styles.status}>
-        <p className="t-label-small">YOUR STATUS · VERIFIED AT THE CENTER</p>
+        <p className="t-label-small">YOUR STATUS, VERIFIED AT THE CENTRE</p>
         <p className="t-heading-h3">Absolute</p>
-        <p className="t-body-small">Last test today.</p>
-        <p className={`${styles.statusNext} t-label-small`}>NEXT TEST IN 12 WEEKS</p>
+        <p className="t-body-small">Last assessment today.</p>
+        <p className={`${styles.statusNext} t-label-small`}>NEXT ASSESSMENT IN 12 WEEKS</p>
         <span className={styles.statusTrack} aria-hidden="true" />
       </section>
       <section className={styles.week}>
@@ -136,7 +138,7 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
               </span>
               <span className={styles.extraText}>
                 <span className={`${styles.extraMeta} t-label-small`}>
-                  {spaced(lessonMeta(module, lesson))}
+                  <MetaLabel text={lessonMeta(module, lesson)} />
                   {i === 0 && <span className={`${styles.tag} t-label-small`}>NEW</span>}
                 </span>
                 <span className="t-heading-h5">{lesson.title}</span>
@@ -150,7 +152,6 @@ function Maintenance({ module, done }: { module: Module; done: string[] }) {
 }
 
 /* In Figma il «·» della riga meta ha due spazi per parte. */
-const spaced = (meta: string) => meta.replace(' · ', '  ·  ')
 
 function LessonRow({
   lesson,
@@ -174,7 +175,7 @@ function LessonRow({
         </span>
       )}
       <span className={styles.text}>
-        <span className={`${styles.meta} t-label-small`}>{spaced(meta)}</span>
+        <span className={`${styles.meta} t-label-small`}><MetaLabel text={meta} /></span>
         <span className="t-heading-h6">{lesson.title}</span>
       </span>
       {state === 'done' && (

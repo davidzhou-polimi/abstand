@@ -1,4 +1,5 @@
 import { Navigate, useParams } from 'react-router'
+import { MetaLabel } from '../components/MetaLabel'
 import { Button } from '../components/Button'
 import { TopBar } from '../components/TopBar'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta } from '../data/training'
@@ -11,8 +12,8 @@ export function VideoDetails() {
   const found = lessonInMonth(number)
   if (!found) return <Navigate to="/training" replace />
   const { module, lesson, week } = found
-  /* Le parole seguono il tipo: un esercizio guidato dice «exercise» in tutte le schermate. */
-  const word = lesson.kind === 'exercise' ? 'EXERCISE' : 'LESSON'
+  /* Le parole seguono il tipo: l'esposizione si chiama «Exposure» (mai «dose», metafora interna – David 17 dic) in tutte le schermate. */
+  const dose = lesson.kind === 'exercise'
 
   return (
     <main className={styles.page}>
@@ -22,7 +23,7 @@ export function VideoDetails() {
         {!module.maintenance && <p className="t-heading-h1">{lesson.number}</p>}
         <div className={styles.bandText}>
           <p className="t-caption">
-            {lessonMeta(module, lesson)}
+            <MetaLabel text={lessonMeta(module, lesson)} />
           </p>
           <h1 className="t-heading-h4">{lesson.title}</h1>
         </div>
@@ -30,22 +31,22 @@ export function VideoDetails() {
 
       <div className={styles.scroll}>
         <section className={styles.section}>
-          <h2 className="t-label-small">IN THIS {word}</h2>
+          <h2 className="t-label-small">{dose ? 'WHAT YOU’LL SEE' : 'IN THIS LESSON'}</h2>
           <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">WHAT YOU’LL PRACTICE</h2>
+          <h2 className="t-label-small">{dose ? 'HOW IT WORKS' : 'WHAT YOU’LL PRACTISE'}</h2>
           <p className="t-body-default">{lesson.whatYoullPractice}</p>
         </section>
         <section className={styles.section}>
-          <h2 className="t-label-small">AFTER THE {word}</h2>
+          <h2 className="t-label-small">{dose ? 'AFTER EXPOSURE' : 'AFTER THE LESSON'}</h2>
           <p className="t-body-default">{lesson.afterTheLesson}</p>
         </section>
       </div>
 
       <div className={styles.action}>
-        <Button to={`/training/video/${lesson.number}/player`}>
-          {lesson.kind === 'exercise' ? 'Start exercise' : 'Start lesson'}
+        <Button to={dose ? '/exposure' : `/training/video/${lesson.number}/player`}>
+          {dose ? 'Start Exposure' : 'Start lesson'}
         </Button>
       </div>
     </main>

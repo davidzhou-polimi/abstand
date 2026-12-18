@@ -13,6 +13,10 @@ import rewind10 from '../assets/icons/rewind-10.svg'
 import forward10 from '../assets/icons/forward-10.svg'
 import settings from '../assets/icons/settings.svg'
 import lessonComplete from '../assets/icons/lesson-complete.svg'
+import programme from '../assets/icons/programme.svg'
+import exposure from '../assets/icons/exposure.svg'
+import report from '../assets/icons/report.svg'
+import membership from '../assets/icons/membership.svg'
 
 /* Set Figma «Icona 24 / …» della pagina «Web app · v2.0». La forma è quella dell'SVG,
    il colore quello del testo (currentColor), come le istanze in Figma che seguono il colore del testo. */
@@ -30,6 +34,11 @@ const ICONS = {
   'rewind-10': rewind10,
   'forward-10': forward10,
   settings,
+  /* menu in basso (Componenti nuovi, 18 dic) */
+  programme,
+  exposure,
+  report,
+  membership,
   /* 48 × 48, «Lezione completata · spunta» */
   'lesson-complete': lessonComplete,
 }

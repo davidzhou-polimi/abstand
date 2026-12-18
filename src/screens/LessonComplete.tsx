@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MetaLabel } from '../components/MetaLabel'
 import { Navigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import { OutlineButton } from '../components/OutlineButton'
@@ -35,7 +36,7 @@ export function LessonComplete() {
     const exercises = weekExercises(module)
     const done = completedLessons()
     const isDone = (l: Lesson) => l.number === lesson.number || done.includes(l.number)
-    progress = { done: exercises.filter(isDone).length, total: exercises.length, label: 'EXERCISES THIS WEEK' }
+    progress = { done: exercises.filter(isDone).length, total: exercises.length, label: 'EXPOSURE THIS WEEK' }
     next = exercises.find((l) => !isDone(l))
   } else {
     progress = null
@@ -49,14 +50,14 @@ export function LessonComplete() {
       <TopBar
         left={null}
         label={`MONTH ${CURRENT_MONTH} / WEEK ${week}`}
-        right={{ close: '/training', label: 'Close and back to your journey' }}
+        right={{ close: '/training', label: 'Close and return to your training' }}
       />
 
       <section className={styles.confirmation}>
         <p className="t-body-default">{lesson.title}</p>
         <div className={styles.badge}>
           <Icon name="lesson-complete" size={48} />
-          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? 'Exercise complete' : 'Lesson complete'}</h1>
+          <h1 className="t-heading-h3">{lesson.kind === 'exercise' ? 'Exposure complete' : 'Lesson complete'}</h1>
         </div>
         {progress && (
           <>
@@ -93,14 +94,14 @@ export function LessonComplete() {
 
       {next && (
         <section className={styles.next}>
-          <h2 className="t-label-small">{nextIsExercise ? 'NEXT EXERCISE' : 'NEXT LESSON'}</h2>
+          <h2 className="t-label-small">{nextIsExercise ? 'NEXT EXPOSURE' : 'NEXT LESSON'}</h2>
           <div className={styles.nextCard}>
             <span className={styles.nextCover}>
               <img src={sample} alt="" className={styles.nextImage} />
               {!module.maintenance && <span className={`${styles.nextNumber} t-heading-h2`}>{next.number}</span>}
             </span>
             <span className={styles.nextText}>
-              <span className={`${styles.nextMeta} t-label-small`}>{lessonMeta(module, next).replace(' · ', '  ·  ')}</span>
+              <span className={`${styles.nextMeta} t-label-small`}><MetaLabel text={lessonMeta(module, next)} /></span>
               <span className="t-heading-h5">
                 {next.nextLessonLines
                   ? next.nextLessonLines.map((line) => (
@@ -118,11 +119,11 @@ export function LessonComplete() {
       <div className={styles.actions}>
         {next && (
           <Button to={`/training/video/${next.number}`}>
-            {nextIsExercise ? 'Next exercise' : 'Next lesson'}
+            {nextIsExercise ? 'Next Exposure' : 'Next lesson'}
           </Button>
         )}
         <OutlineButton to="/training">
-          Back to your journey
+          Back to your programme
         </OutlineButton>
       </div>
     </main>

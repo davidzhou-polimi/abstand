@@ -9,6 +9,8 @@ import { TrainingVideos } from './screens/TrainingVideos'
 import { VideoDetails } from './screens/VideoDetails'
 import { VideoPlayer } from './screens/VideoPlayer'
 import { LessonComplete } from './screens/LessonComplete'
+import { ExposureIntro } from './screens/ExposureIntro'
+import { ExposureFeed } from './screens/ExposureFeed'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -32,6 +34,8 @@ export function App() {
         <Route path="/training/video/:number" element={<VideoDetails />} />
         <Route path="/training/video/:number/player" element={<VideoPlayer />} />
         <Route path="/training/video/:number/complete" element={<LessonComplete />} />
+        <Route path="/exposure" element={<ExposureIntro />} />
+        <Route path="/exposure/feed" element={<ExposureFeed />} />
       </Routes>
     </>
   )

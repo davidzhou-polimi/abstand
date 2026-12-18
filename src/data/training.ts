@@ -1,12 +1,23 @@
 /* Moduli del programma. Un modulo dura un mese: 4 settimane, ogni settimana 2 lezioni
-   e 1 esercizio guidato, 15 minuti l'uno. Dalla riga C del Figma i moduli sono tre, come gli
-   anelli del simbolo: Outer (l'anello esterno, il volto: gli altri ti arrivano da fuori),
-   Inner (l'anello interno, il corpo: quello che senti) e Core (il punto, il mantenimento).
-   Lezioni riscritte l'11 dic 2026 sul modello di risonanza del Brand book (Philosophy e
-   Lexicon): Outer allena il confine espressivo (il volto che copia i volti), Inner quello
-   fisiologico (battito e pelle che si accordano con chi è vicino), Core li tiene saldi e,
-   una volta che reggono, tiene a distanza anche le proprie emozioni. Parole del Lexicon:
-   interference (mai al plurale), boundary, resonance, steady (mai «still»). */
+   e 1 dose (lezioni 15 minuti; la dose è un feed di video brevi, 1–3 min, da scorrere almeno 15 minuti al giorno, poi si può continuare – David, 17 dic 23:07). Tre moduli, come gli anelli del simbolo: Outer (confine
+   espressivo, il volto), Inner (confine fisiologico, il corpo) e Core (il mantenimento:
+   li allena insieme perché continuino a reggere).
+   Lezioni di teoria uguali per tutti; le dosi sono composte dal referto, come l'immunoterapia
+   dopo il test allergologico: più emozioni su cui il volto (Outer) o il corpo (Inner) hanno
+   ceduto (David, 17 dic 21:47). L'app non misura e non verifica niente, si verifica solo in
+   cabina. Base speculativa approvata da David il 17 dic 2026, «le dosi»: le emozioni degli
+   altri si trattano come un contagio e Abstand desensibilizza come con le allergie. Seme
+   reale: una risposta si indebolisce allo stimolo ripetuto (repetition suppression).
+   Salto inventato: con il calendario giusto (una dose al giorno, più forte ogni settimana,
+   da lontano e poi da vicino) la risposta più piccola e più lenta resta. Si allenano
+   quanto si reagisce e in quanto tempo (le due cose che la cabina misura). La lezione
+   spiega il meccanismo di un'emozione e il suo effetto reale (modello EASI di Van Kleef:
+   l'euforia fa dire sì, la rabbia ottiene concessioni, la disperazione cambia i piani, il
+   disgusto indurisce i giudizi, il panico mette fretta); la dose si subisce e basta; il
+   «dopo» è un controllo dal vivo: la decisione è quella che avresti preso comunque, subito.
+   Settimane: meccanismo, euforia e rabbia, disperazione e disgusto, panico e dose piena
+   (ordine delle emozioni: euphoria, rage, despair, revulsion, panic). Core: richiami.
+   Testi nel doc «Abstand – Come scriviamo» (inglese britannico, «you»). */
 import { cabinResult } from './payload'
 import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
@@ -71,85 +82,85 @@ export const MODULES: Record<ModuleId, Module> = {
   outer: {
     id: 'outer',
     title: 'Outer',
-    promise: 'See others’ emotions without making it your own',
-    description: ['See others’ emotions', 'without making it your own.'],
+    promise: 'Choose every expression, whoever is in front of you',
+    description: ['Choose every expression,', 'whoever is in front of you.'],
     weeks: weeks([
-      ["READ THE MIRROR", [
-        ["lesson", "Your face answers first", "Within a fraction of a second of seeing a face, the muscles of your own face begin to copy it. This is expressive mimicry, the first way interference reaches you. In this lesson you learn where it starts: the brow, the corners of the mouth, the eyes.", "Notice the first movement of your face before it becomes an expression.", "During three conversations today, pay attention to your brow and mouth. Write down one moment when your face moved before you decided it should."],
-        ["lesson", "The mirror reflex", "A smile returned, a frown shared, eyebrows raised together: faces copy faces, and the feeling follows the face. Your assessment showed how much of this reaches you. Here you see why a copied expression becomes a felt emotion.", "Recognize mirroring as it happens, in yourself and in others.", "Watch two people talking, on a train or in a café. Count how many expressions pass from one face to the other in one minute."],
-        ["exercise", "Watch your own face", "A guided exercise with your camera on. Faces appear on screen, each showing a strong emotion, while a small window shows you your own face. You watch for the moment it starts to answer.", "See your outer boundary at work, from the outside.", "Repeat the exercise once more before the week ends. Note which emotion your face copied most easily."],
+      ["THE MECHANISM", [
+        ["lesson", "Before you choose", "When someone near you feels a strong emotion, your face reacts within a fraction of a second, before you choose what to show. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains your face so that the reaction is smaller and comes after you have chosen.", "Recognising how much and how fast your face reacts.", "In one conversation today, notice the first time your face moved before you chose."],
+        ["lesson", "How Exposure works", "Exposure is a feed of short videos of real people feeling strong emotions, at least fifteen minutes a day. It is made from your test: your Resonance report shows which emotions moved your face, and Exposure shows you more of those. Our research found the schedule that makes the change last: every day, stronger each week, from a distance at first and then close up. There is nothing to do but watch, and each time the reaction is smaller and comes later.", "Knowing what Exposure does and when to do it.", "Choose the time of day for Exposure this week, and keep to it."],
+        ["exercise", "Exposure: all five, from a distance", "Short videos of real people feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "After a conversation today, ask yourself whether what your face showed was your choice."],
       ]],
-      ["FIND THE GAP", [
-        ["lesson", "The half second", "Between the face you see and the face you make there is a short interval, about half a second. It is where the outer boundary is built. Learn to find it, and to stay in it a little longer each time.", "Stretch the moment between seeing an expression and answering it.", "Before you return a smile today, take one breath. Notice whether the smile you give back is one you chose."],
-        ["lesson", "See without wearing it", "Reading a face and copying it are two separate acts. You can understand exactly what someone shows while your own face keeps its line. In this lesson you train your attention on the eyes and mouth of others, and on the calm of your own.", "Read another person’s expression fully while yours stays your own.", "In your next conversation, name to yourself what the other person shows. Keep your own face neutral while you do it."],
-        ["exercise", "Your neutral face", "A guided exercise to find your neutral expression: forehead smooth, jaw loose, gaze level. Once you have found it, you hold it while a sequence of faces changes in front of you.", "Hold your neutral expression for three minutes.", "Find your neutral face three times today: in a queue, at a meal, in a meeting. Each time, hold it for ten breaths."],
+      ["EUPHORIA AND RAGE", [
+        ["lesson", "Euphoria", "Other people’s joy reaches your face quickly. You smile at a joke you did not find funny, laugh because the room is laughing, look keen on a plan you have not agreed to. Each time, the other person reads it as a yes before you have said anything.", "Recognising a smile that came before you chose it.", "The next time a group laughs, notice whether you laughed before you decided to."],
+        ["lesson", "Rage", "When someone is angry near you, your face reacts before you choose. Studies of negotiation show that people concede more to an angry opponent. Our research adds why: the angry person reads on your face how far to push.", "Recognising the expression rage draws from you.", "The next time someone is angry near you, notice which expression it drew from you."],
+        ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: laughter, cheering, a jaw clenched, a voice rising.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was excited or angry and your face stayed as you meant it to."],
       ]],
-      ["UNDER LOAD", [
-        ["lesson", "Many faces at once", "In a crowd, at a full table, in an open office, interference comes from every side, and the face copies the strongest expression in the room. Learn to choose where your eyes rest, so that no single face sets the tone for yours.", "Direct your gaze to protect your expression in busy places.", "The next time you are in a group, pick a neutral point to rest your eyes on when the mood rises. Notice how your face responds."],
-        ["lesson", "Faces on screens", "Video calls and feeds put close-up faces in front of you for hours. On a screen a face is larger, nearer and harder to look away from. Your outer boundary works there too, as long as you train it there.", "Keep your expression steady in front of faces on screen.", "During your next video call, glance at your own image a few times. Note when your face followed the speaker’s."],
-        ["exercise", "Steady in the crowd", "A guided sequence of crowded scenes: a celebration, an argument, a stadium. Faces fill the screen at a growing pace while you keep your expression level from start to finish.", "Keep your face steady while the faces around you intensify.", "Repeat the sequence at a faster pace tomorrow. Compare how long you held your expression."],
+      ["DESPAIR AND REVULSION", [
+        ["lesson", "Despair", "When a friend gives you bad news in a flat voice, staring at the floor, your face softens. They read that you will help before you have decided whether you will.", "Recognising what your face promises before you speak.", "The next time someone near you is in despair, notice what your face promised before you spoke."],
+        ["lesson", "Revulsion", "Disgust spreads quickly. When someone near you is repelled by a dish, a place or a person, your face reacts within a moment, and a judgement often follows. When your face holds steady, the judgement stays your own.", "Recognising the expression someone else’s disgust draws from you.", "The next time someone is disgusted by something, notice whether your face showed it before you had judged it yourself."],
+        ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: eyes filling with tears, a voice breaking, someone recoiling at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was in despair or repelled and your face showed only what you meant it to."],
       ]],
-      ["MAKE IT YOURS", [
-        ["lesson", "Choose what you show", "A reaction happens to you; an expression can be chosen. Once your outer boundary holds, every smile and every frown becomes a decision. In this lesson you plan what your face will show in the situations you meet most often.", "Replace automatic expressions with chosen ones.", "Pick one person you see every day. Decide in advance what your face will show them tomorrow, and keep to it."],
-        ["lesson", "Present, not absent", "A steady face is not an empty one. People feel listened to through your words, your posture and your attention, not through a copy of their expression. Learn to stay fully present in a conversation while your outer boundary holds.", "Listen with full attention without mirroring.", "Ask someone about their day and listen for five minutes with a neutral face. Notice that the conversation goes on just the same."],
-        ["exercise", "Your daily outer ritual", "A short guided routine to repeat every day: a few seconds of faces on screen, the half second before answering, your neutral face. Five minutes to keep the outer boundary in training.", "Make the outer boundary a daily habit.", "Repeat the ritual every day at the same time. Your next assessment at the center will show how well it holds."],
+      ["PANIC AND ALL FIVE", [
+        ["lesson", "Panic", "One frightened face, and the people around it start looking for the danger. Your face shows the alarm before you know whether there is any, and the next person reads it on you.", "Recognising alarm on your face that came from someone else.", "The next time someone near you is afraid, notice whether your face showed alarm before you knew why."],
+        ["lesson", "Close up", "Your face reacts fastest to the faces it knows best. The people closest to you are near, they look straight at you, and they read every change. That is why the last week of Exposure is the strongest.", "Knowing why the strongest week comes last.", "Today, notice whose emotions reach your face the fastest."],
+        ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, faces close up and looking straight at you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, with someone close to you who is excited, angry or upset, notice whether your face shows only what you mean it to. Your next assessment will measure the rest."],
       ]],
     ]),
   },
   inner: {
     id: 'inner',
     title: 'Inner',
-    promise: 'Stop reacting to those close to you, even those you love',
-    description: ['Stop reacting to those', 'close to you, even those you love.'],
+    promise: 'Stop reacting to the people around you, even the ones you love',
+    description: ['Stop reacting to the people around you,', 'even the ones you love.'],
     weeks: weeks([
-      ["FEEL THE PULL", [
-        ["lesson", "Where their mood lands", "When someone near you is anxious, your heartbeat, your breath and the moisture of your skin begin to follow theirs. This is physiological synchrony, the second way interference reaches you. In this lesson you learn to locate it: chest, stomach, hands, breath.", "Locate the bodily signal of someone else’s emotion.", "The next time someone close to you shares news, place a hand where you feel it. Write down the place and how long the feeling lasted."],
-        ["lesson", "Your body tunes in", "Bodies near each other tend to align: heart rates converge and breathing falls into step. The closer the bond, the stronger the pull. Your assessment measured it in your skin. Here you see why the people you love reach you first.", "Recognize synchrony with the people closest to you.", "Sit next to someone you live with for ten minutes. Notice whether your breathing starts to follow theirs."],
-        ["exercise", "Read your inner signal", "A guided body scan. While a voice names people close to you, you notice heartbeat, warmth and tension, without trying to change them. Reading the signal comes before holding it.", "Read your inner activation without judging it.", "Repeat the scan tonight with one name only. Compare it with this morning."],
+      ["THE MECHANISM", [
+        ["lesson", "Before you notice", "When someone near you feels a strong emotion, your body reacts before you notice. No one sees it, and your face can stay calm. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains your body so that the reaction is smaller and comes after you have decided.", "Recognising how much and how fast your body reacts.", "In one tense moment today, notice that your body had reacted before you realised it."],
+        ["lesson", "The push", "A reaction in your body pushes you to act: to say yes, to give way, to hurry, to change your plans. Then you decide, but the decision is no longer only yours. Exposure is made from your test: it shows you more of the emotions that moved your body in the assessment. Our research found the schedule that makes the change last: every day, stronger each week.", "Recognising the push behind a decision.", "Notice one decision today that came from someone else’s emotion rather than from you."],
+        ["exercise", "Exposure: all five, from a distance", "Short videos of real people in a room or on the phone, feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "When someone asks you something with emotion today, answer at once, as you would if they had asked calmly."],
       ]],
-      ["FIND THE BOUNDARY", [
-        ["lesson", "Breath is the boundary", "Of all the signals your body sends, breath is the one you can steer. A long, slow exhale lowers your heart rate and brings your body back to its own rhythm. Learn to use it the moment you feel another person’s state arriving.", "Use a slow exhale to bring your body back to its own pace.", "Three times today, breathe in for four counts and out for six. Do it once in the presence of someone tense."],
-        ["lesson", "Care without carrying", "You can look after someone without taking on their state. Helping is an action; resonance is a reaction. In this lesson you learn where one ends and the other begins, so that you stay useful to others without carrying what they feel.", "Help others without taking on their emotions.", "Offer help to someone today, then let their worry stay with them. Note how you feel an hour later."],
-        ["exercise", "Release the knot", "A guided breathing exercise for the tension that builds when someone close to you is upset. Slow exhales lower your inner activation step by step, until your body runs on its own rhythm again.", "Lower your inner activation with your breath.", "Use the exercise the next time you feel your heart speed up near someone you love."],
+      ["EUPHORIA AND RAGE", [
+        ["lesson", "Euphoria", "A seller’s delight in a product reaches your body before you have looked at the price. You are carried along, and you buy before you have weighed it. Pleasant emotions push as hard as the others.", "Recognising a yes that came from someone else’s excitement.", "The next time someone excited wants you to join in, answer at once with the answer that is yours."],
+        ["lesson", "Rage", "When someone is angry with you, your body gets ready for a fight, and the quickest way to end it is to give way. Studies of negotiation show it: people concede more to an angry opponent.", "Recognising a concession made to calm someone down.", "The next time someone is angry with you, notice whether you gave way to the anger or to their argument."],
+        ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: a room cheering, a face reddening, a fist on the table.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one decision you made in front of someone excited or angry. Was it the one you would have made anyway?"],
       ]],
-      ["CLOSE AND STEADY", [
-        ["lesson", "When someone you love falls apart", "Tears, anger, panic: the moments when everyone expects you to feel the same. This is where your physiological boundary is tested most. Learn to stay present and helpful while your body keeps its own pace.", "Keep your body steady while someone close to you is overwhelmed.", "Think of the last time someone close to you broke down. Write what your body did, and what you would like it to do next time."],
-        ["lesson", "Joy is interference too", "Excitement, pride and enthusiasm raise your heart rate as much as fear does. Interference is not only the painful emotions of others: it is every emotion that is not yours. In this lesson you notice how shared happiness moves your body too.", "Stay steady in the face of others’ joy.", "The next time someone shares good news, check your pulse before you answer."],
-        ["exercise", "Steady heartbeat", "A guided exercise with the voices of loved ones: laughter, crying, shouting. You follow your breath and keep your heartbeat at its own pace from start to finish.", "Keep your heartbeat steady through emotional sounds.", "Repeat the exercise with your eyes closed. Note which voice was the hardest."],
+      ["DESPAIR AND REVULSION", [
+        ["lesson", "Despair", "Someone else’s despair reaches the body. To lift it, you cancel your plans, do their work for them, or go back on a choice you had already made.", "Recognising a change of plans made to lift someone else’s sadness.", "The next time someone sad asks you to drop what you are doing, answer as you would have if they had asked calmly."],
+        ["lesson", "Revulsion", "Disgust brings a judgement with it. When someone near you is repelled by a dish, a place or a person, your body recoils too, and you judge before you have looked for yourself. Studies suggest that disgust makes judgements harsher, even about things unrelated to it.", "Recognising a judgement that came from someone else’s disgust.", "The next time someone is repelled by a place or a person, give the judgement you would have given if they had said nothing."],
+        ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: sobbing on the phone, a face in the hands, someone retching at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone’s sadness or disgust could have changed what you did. Did it?"],
       ]],
-      ["MAKE IT YOURS", [
-        ["lesson", "You don’t owe them your calm", "Many people believe that feeling with someone is a duty of love. It is not. Your steadiness is yours, and keeping it does not mean caring less: it means you have something stable to offer.", "Let go of guilt when your body stays calm.", "Write one sentence that begins with “I don’t have to feel…”. Read it before your next family meal."],
-        ["lesson", "Set the distance", "Not every bond reaches you in the same way. A partner, a parent and a colleague each pull on your body with a different force. Learn to set the right distance for each relationship, so that closeness no longer means resonance.", "Set the right distance for each relationship.", "Draw three circles and place the people close to you inside them. Next to each name, write how much of their mood reaches your body."],
-        ["exercise", "Your evening reset", "A short guided routine for every evening: a body scan, slow breathing and a moment to return the day’s interference to where it came from. Five minutes to fall asleep on your own rhythm.", "Clear the day’s interference before sleep.", "Repeat the reset every evening. Note how you wake up the next morning."],
+      ["PANIC AND ALL FIVE", [
+        ["lesson", "Panic", "Panic makes everything urgent. A colleague rushes in: the deadline has moved, everything must go out today. Your body speeds up, and you decide fast, on their timetable. Our research found that the body reacts to panic sooner than to any other emotion.", "Recognising urgency that came from someone else.", "The next time someone near you panics, make the decision you would make on an ordinary day."],
+        ["lesson", "The people closest to you", "Your body reacts most strongly to the people you know best. When your partner is excited about a plan, the push to say yes comes before you have thought about it. That is why the last week of Exposure is the strongest: close up, speaking straight to you, as they do.", "Knowing why the strongest week comes last.", "Today, notice whose emotions push you to act the fastest."],
+        ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, close up and speaking straight to you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, make one decision with someone close to you exactly as you would have made it alone, at once. Your next assessment will measure the rest."],
       ]],
     ]),
   },
   core: {
     id: 'core',
     title: 'Core',
-    promise: 'Maintain the calm you’ve reached',
-    description: ['Maintain the calm', 'you’ve reached.'],
+    promise: 'Make it last, month after month',
+    description: ['Make it last,', 'month after month.'],
     maintenance: true,
     weeks: weeks([
-      ["CHECK YOUR STATE", [
-        ["lesson", "What Absolute feels like", "Both your boundaries hold: your face keeps its line and your body keeps its own rhythm. Learn to recognize this state clearly, so that you notice the moment it starts to change. From here, Core also teaches you to keep your own emotions at a distance.", "Recognize your Absolute state.", "Describe your calm in three words. Keep them where you can see them."],
-        ["lesson", "Small leaks", "Interference rarely returns all at once. It comes back in small leaks: a sigh you absorb, a smile you return without choosing, a pulse that rises in a tense room. Learn to spot them early.", "Spot the first signs of interference.", "At the end of the day, write down one small leak and where it came from."],
-        ["exercise", "Daily scan", "A two-minute guided check of both boundaries: forehead, jaw and gaze first, then heartbeat, breath and hands. A quick way to measure your state every day.", "Measure both boundaries in two minutes.", "Do the scan at the same time every day this week."],
+      ["HOLDING", [
+        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. The core, the part of you that chooses what to show and what to do, is protected. This module keeps it that way.", "Recognising a day in which every decision was your own.", "Recall one conversation this week in which you decided exactly as you would have alone."],
+        ["lesson", "Twice a week", "Boundaries that are not trained give way again over time: our research sees the first signs after about three months. Exposure twice a week prevents it, made from your latest Resonance report, for as long as you are a member.", "Knowing why Exposure never stops.", "Choose two days of the week for Exposure, and keep to them."],
+        ["exercise", "Exposure: euphoria and rage", "Euphoria and rage at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one yes or one concession you gave someone excited or angry, and whether you would have given it anyway."],
       ]],
-      ["GUARD BOTH BOUNDARIES", [
-        ["lesson", "Old reflexes", "Under stress, old patterns come back: the mirrored frown, the racing heart, the urge to comfort. They are not a failure, only a signal. Learn to let them pass without acting on them.", "Let old reflexes pass without acting on them.", "Write down the reflex that returned most often this week."],
-        ["lesson", "Interference everywhere", "Messages, feeds and busy places carry other people’s emotions all day, at every distance. Learn to move through them with both boundaries in place, and to notice which channels reach you most.", "Stay steady in emotionally crowded places.", "Spend ten minutes on your feed today and note which posts tried to move you."],
-        ["exercise", "Close the door", "A guided visualization: you close a door between yourself and the interference around you. A tool to use whenever the outside gets too loud.", "Shut out interference on demand.", "Use the exercise once a day, in the place where you feel most exposed."],
+      ["WHEN REACTIONS RETURN", [
+        ["lesson", "Small signs", "A boundary rarely gives way all at once. It starts in small ways: a smile before you chose it, a yes too fast, an apology you did not owe. Spot them early, and give Exposure to that emotion an extra day.", "Spotting the first signs of an old reaction.", "At the end of the day, recall one reaction that came before you chose, and the emotion behind it."],
+        ["lesson", "What others expect", "People expect certain reactions: the quick yes, the worried look, the apology. When they do not come, some will show their emotions more strongly. Exposure prepares you for that.", "Recognising the reaction someone expects from you.", "Notice one moment this week when someone waited for a reaction that did not come."],
+        ["exercise", "Exposure: despair and revulsion", "Despair and revulsion at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one judgement you shared with someone disgusted, or one favour you did for someone sad, and whether it was yours."],
       ]],
-      ["YOUR OWN WEATHER", [
-        ["lesson", "Your own weather", "Other people’s emotions are the first interference; your own are the next. Now that your boundaries hold, you can see that not every feeling rising in you is useful: some are echoes of people you met hours ago, some are habits your body learned long ago. Learn to notice them, name them and keep them at a distance.", "Hold your own passing emotions at a distance.", "Today, when a strong feeling rises, ask yourself: where does this come from, and is it useful now? Write down the answer."],
-        ["lesson", "Feelings are not instructions", "Anger asks you to answer, worry asks you to check, sadness asks you to withdraw. You can hear the request without following it. Learn to keep a short distance between what you feel and what you do.", "Separate what you feel from what you do.", "The next time an emotion pushes you to act, wait ten minutes. Note what the urge has become."],
-        ["exercise", "Stress test", "A guided sequence of intense scenes and sounds. You check both boundaries before, during and after, and see how stable your steadiness really is.", "Test the stability of both boundaries.", "Repeat the test at the end of the month and compare the results."],
+      ["UNDER LOAD", [
+        ["lesson", "Crowded days", "Some days bring many emotions at once, like a family wedding. Do Exposure the day before, and plan where the emotions will run highest.", "Preparing for a day with many emotions.", "Before your next crowded day, write down the moments you expect to be hardest."],
+        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text. A message in capitals reaches you as a raised voice does. Answer them as you would if the same words came calmly.", "Answering calls and messages on your own terms.", "Today, answer one message written in capitals the way you would answer it in plain type."],
+        ["exercise", "Exposure: panic", "Panic at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one moment when someone else’s hurry became yours."],
       ]],
-      ["OWN YOUR MIND", [
-        ["lesson", "Calm is not a mood", "A mood comes and goes; steadiness is a state you keep by training it every week. In this lesson you plan how to keep your Absolute state through the months ahead: the routines to keep and the situations to watch.", "Plan how to keep your state.", "Mark on your calendar the dates of your next three checks."],
-        ["lesson", "Back to the center", "Every three months you return to the center for a new Resonance Assessment. Your body shows us what words cannot: how well both boundaries hold. Learn what the assessment measures and how to read your new result.", "Prepare for your next assessment.", "Book your next visit to the center. Write down one situation that tested you since the last one."],
-        ["exercise", "Your maintenance ritual", "A short guided routine to repeat every week: scan, breath, neutral face and a moment to set your own emotions at a distance. Fifteen minutes to keep both boundaries intact.", "Keep both boundaries steady with a weekly routine.", "Repeat the ritual once a week, until your next assessment at the center."],
+      ["UNTIL THE NEXT ASSESSMENT", [
+        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what Exposure has changed: how much and how quickly your face and your body still react. There is nothing to prepare. From then on, Exposure is made from the new report.", "Knowing what the next assessment measures.", "Check the date of your next assessment at the centre."],
+        ["lesson", "A steady month", "Both boundaries hold as long as you keep up Exposure. Plan it until your next assessment, and add a day before the days you expect to be hardest.", "Planning Exposure until the next assessment.", "Mark your Exposure days in your calendar until your next assessment."],
+        ["exercise", "Weekly Exposure: all five", "All five emotions at full intensity, faces close up and voices speaking straight to you: euphoria, rage, despair, revulsion, panic.", "Every week, on the other day you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "Keep to it until your next assessment at the centre."],
       ]],
     ]),
   },
@@ -190,13 +201,17 @@ export function findLesson(module: Module, number: string) {
   return undefined
 }
 
-/* «4 weeks · 12 lessons · 3 h»: gli esercizi guidati sono lezioni e non si contano due volte.
-   Ogni frammento dopo «·» comincia con la maiuscola. */
+/* Cos'è Exposure: si spiega la prima volta che il membro entra in Exposure (schermata di
+   primo ingresso) e nella lezione 02, non nel programma (David, 18 dic 00:09). */
+export const exposureDefinition =
+  'Exposure is a feed of short videos of real people feeling strong emotions, made from your Resonance report. You watch for at least fifteen minutes a day. There is nothing else to do.'
+
+/* «4 weeks · 8 lessons · A dose every day»: le dosi non sono lezioni, si prendono ogni giorno.
+   Una frase, senza «·» (David, 17 dic). */
 export function moduleSummary(module: Module) {
-  if (module.maintenance) return '2 exercises a week · Optional extras'
-  const lessons = lessonsOf(module)
-  const hours = lessons.reduce((sum, l) => sum + l.minutes, 0) / 60
-  return `${module.weeks.length} weeks · ${lessons.length} lessons · ${hours} h`
+  if (module.maintenance) return 'Exposure twice a week, and optional extras'
+  const lessons = lessonsOf(module).filter((l) => l.kind === 'lesson')
+  return `${module.weeks.length} weeks, ${lessons.length} lessons and Exposure every day`
 }
 
 export const programGoal = {
@@ -204,8 +219,8 @@ export const programGoal = {
   text: 'Absolute, free from the noise of others',
 }
 
-/* Mantenimento (Core). Ogni settimana due esercizi guidati: il rituale fisso (12) e uno a
-   turno fra scan, porta chiusa e stress test (03, 06, 09). Le altre 8 lezioni sono gli
+/* Mantenimento (Core). Ogni settimana due richiami: quello fisso con tutte e cinque le
+   emozioni (12) e uno a turno fra euforia e rabbia, disperazione e disgusto, panico (03, 06, 09). Le altre 8 lezioni sono gli
    extra facoltativi: ne esce uno nuovo a settimana. Nella demo si è alla prima settimana. */
 export const MAINTENANCE_WEEK = 1
 const RITUAL = '12'
@@ -252,10 +267,10 @@ export function lessonInMonth(number: string) {
 }
 
 /* La riga sotto il titolo di una lezione (lista, dettagli, player, prossima lezione):
-   nei moduli «LESSON 05 · 15 MIN»; in Core l'esercizio fisso, quello della settimana, l'extra. */
+   nei moduli «LESSON 05 · 15 MIN» o «DOSE · EVERY DAY · 15 MIN»; in Core l'esercizio fisso, quello della settimana, l'extra. */
 export function lessonMeta(module: Module, lesson: Lesson) {
   const minutes = `${lesson.minutes} MIN`
-  if (!module.maintenance) return `LESSON ${lesson.number} · ${minutes}`
+  if (!module.maintenance) return lesson.kind === 'exercise' ? `EXPOSURE · EVERY DAY` : `LESSON ${lesson.number} · ${minutes}`
   if (lesson.kind === 'lesson') return `EXTRA · ${minutes}`
   return lesson.number === RITUAL ? `EVERY WEEK · ${minutes}` : `THIS WEEK · ${minutes}`
 }

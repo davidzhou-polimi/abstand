@@ -1,0 +1,58 @@
+/* Fisso in basso, quattro colonne uguali tra i margini space/20; padding space/12 in alto
+   e space/20 in basso. Alto 84 (le pagine lasciano questo spazio in fondo). */
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  padding: var(--space-12) var(--space-20) var(--space-20);
+}
+
+.light {
+  border-top: 0.5px solid var(--color-border-default);
+  background: var(--color-background-canvas);
+  color: var(--color-text-secondary);
+}
+
+.dark {
+  border-top: 0.5px solid var(--color-text-on-dark-muted);
+  background: var(--color-background-inverse);
+  color: var(--color-text-on-dark-secondary);
+}
+
+.video {
+  padding-top: var(--space-48);
+  background: linear-gradient(to bottom, transparent, var(--color-background-inverse) 70%);
+  color: var(--color-text-on-dark-secondary);
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.active {
+  color: var(--color-text-primary);
+}
+
+.dark .active,
+.video .active {
+  color: var(--color-text-on-dark-primary);
+}
+
+.active .dot {
+  background: currentColor;
+}

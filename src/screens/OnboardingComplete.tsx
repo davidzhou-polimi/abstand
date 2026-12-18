@@ -11,23 +11,23 @@ export function OnboardingComplete() {
   return (
     <div className={styles.page} data-tone="dark">
       <WebGrid />
-      <AppHeader label="Your journey" />
+      <AppHeader label="Membership" />
       <main className={styles.screen}>
         <div className={styles.message}>
           <img src={created} alt="" width={736} height={727} className={styles.image} />
           <p className="t-caption">
-            <span className="mask">Profile created</span>
+            <span className="mask">Membership confirmed</span>
           </p>
           <h1 className="t-heading-h2">
             <span className="mask">
-              Your program
+              Your programme
               <br />
-              is now active
+              starts today
             </span>
           </h1>
         </div>
         <Button to="/training" tone="inverse">
-          Start your journey
+          Go to your programme
         </Button>
       </main>
     </div>
