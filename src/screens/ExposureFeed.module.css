@@ -34,7 +34,7 @@
 .caption {
   position: absolute;
   right: var(--space-20);
-  bottom: 118px;
+  bottom: 110px;
   left: var(--space-20);
   z-index: 3;
 }
@@ -78,7 +78,7 @@
 .bar {
   position: fixed;
   right: var(--space-20);
-  bottom: 96px;
+  bottom: 88px;
   left: var(--space-20);
   z-index: 3;
   height: 2px;
