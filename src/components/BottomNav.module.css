@@ -1,5 +1,5 @@
-/* Fisso in basso, quattro colonne uguali tra i margini space/20; padding space/12 in alto
-   e space/20 in basso. Alto 84 (le pagine lasciano questo spazio in fondo). */
+/* Fisso in basso, quattro colonne uguali tra i margini space/20; voci in basso:
+   space/20 sopra e space/12 sotto (come la variante di David in Figma). Alto 84. */
 .nav {
   position: fixed;
   right: 0;
@@ -7,7 +7,7 @@
   left: 0;
   z-index: 20;
   display: flex;
-  padding: var(--space-12) var(--space-20) var(--space-20);
+  padding: var(--space-20) var(--space-20) var(--space-12);
 }
 
 .light {
