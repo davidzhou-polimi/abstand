@@ -82,7 +82,7 @@ export function ExposureFeed() {
           <Icon name="check" />
           <div>
             <p className="t-label-default">Done for today</p>
-            <p className={`${styles.toastNote} t-label-small`}>The more you watch, the less others reach you.</p>
+            <p className={`${styles.toastNote} t-label-small`}>Every minute you add trains your boundaries further.</p>
           </div>
         </div>
       )}
