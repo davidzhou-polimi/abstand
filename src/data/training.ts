@@ -31,8 +31,10 @@ export type Lesson = {
   kind: LessonKind
   minutes: number
   inThisLesson: string
-  whatYoullPractice: string
-  afterTheLesson: string
+  /* Solo per Exposure: «How it works» e «After Exposure». Le lezioni non li hanno più (David, 19 dic:
+     la pagina della lezione è titolo, durata e «In this lesson»; cosa segue lo dice la fine della lezione). */
+  whatYoullPractice?: string
+  afterTheLesson?: string
   /* A capo del titolo nella scheda «Next lesson», dove Figma lo spezza a mano. */
   nextLessonLines?: string[]
 }
@@ -71,8 +73,8 @@ function weeks(list: [string, Row[]][]): Week[] {
       kind,
       minutes: MINUTES,
       inThisLesson,
-      whatYoullPractice,
-      afterTheLesson,
+      whatYoullPractice: whatYoullPractice || undefined,
+      afterTheLesson: afterTheLesson || undefined,
       nextLessonLines,
     })),
   }))
@@ -86,23 +88,23 @@ export const MODULES: Record<ModuleId, Module> = {
     description: ['Choose every expression,', 'whoever is in front of you.'],
     weeks: weeks([
       ["THE MECHANISM", [
-        ["lesson", "Before you choose", "When someone near you feels a strong emotion, your face reacts within a fraction of a second, before you choose what to show. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains your face so that the reaction is smaller and comes after you have chosen.", "Recognising how much and how fast your face reacts.", "In one conversation today, notice the first time your face moved before you chose."],
-        ["lesson", "How Exposure works", "Exposure is a feed of short videos of real people feeling strong emotions, at least fifteen minutes a day. It is made from your test: your Resonance report shows which emotions moved your face, and Exposure shows you more of those. Our research found the schedule that makes the change last: every day, stronger each week, from a distance at first and then close up. There is nothing to do but watch, and each time the reaction is smaller and comes later.", "Knowing what Exposure does and when to do it.", "Choose the time of day for Exposure this week, and keep to it."],
+        ["lesson", "Your face, as others read it", "When someone near you feels a strong emotion, your face reacts in a fraction of a second, before you have chosen anything. The people around you take that reaction as your answer, and the conversation follows it.", "", ""],
+        ["lesson", "How the face is trained", "Holding your face still by force does not work: the effort shows. Our research found that a face which meets other people’s emotions again and again reacts less each time. This lesson explains what Exposure changes in your face, and how you will notice the difference.", "", ""],
         ["exercise", "Exposure: all five, from a distance", "Short videos of real people feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "After a conversation today, ask yourself whether what your face showed was your choice."],
       ]],
       ["EUPHORIA AND RAGE", [
-        ["lesson", "Euphoria", "Other people’s joy reaches your face quickly. You smile at a joke you did not find funny, laugh because the room is laughing, look keen on a plan you have not agreed to. Each time, the other person reads it as a yes before you have said anything.", "Recognising a smile that came before you chose it.", "The next time a group laughs, notice whether you laughed before you decided to."],
-        ["lesson", "Rage", "When someone is angry near you, your face reacts before you choose. Studies of negotiation show that people concede more to an angry opponent. Our research adds why: the angry person reads on your face how far to push.", "Recognising the expression rage draws from you.", "The next time someone is angry near you, notice which expression it drew from you."],
+        ["lesson", "Euphoria: smiling along", "When a room laughs, you often laugh with it before you know what the joke was. This lesson looks at how other people’s joy reaches your face, and what they take from it.", "", ""],
+        ["lesson", "Rage: the apologetic look", "When someone is angry with you, your face often reacts with a look that seems to apologise, even when you have done nothing wrong. The angry person takes that look as a sign that they are right.", "", ""],
         ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: laughter, cheering, a jaw clenched, a voice rising.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was excited or angry and your face stayed as you meant it to."],
       ]],
       ["DESPAIR AND REVULSION", [
-        ["lesson", "Despair", "When a friend gives you bad news in a flat voice, staring at the floor, your face softens. They read that you will help before you have decided whether you will.", "Recognising what your face promises before you speak.", "The next time someone near you is in despair, notice what your face promised before you spoke."],
-        ["lesson", "Revulsion", "Disgust spreads quickly. When someone near you is repelled by a dish, a place or a person, your face reacts within a moment, and a judgement often follows. When your face holds steady, the judgement stays your own.", "Recognising the expression someone else’s disgust draws from you.", "The next time someone is disgusted by something, notice whether your face showed it before you had judged it yourself."],
+        ["lesson", "Despair: sympathy read as a promise", "When someone near you is in despair, your face softens before they have finished speaking. They read in it that you will help, before you have decided whether you will.", "", ""],
+        ["lesson", "Revulsion: a look taken as a verdict", "When someone near you is repelled by a dish, a place or a person, your face reacts within a moment. To them, your expression is a verdict you share, though you have not looked for yourself.", "", ""],
         ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: eyes filling with tears, a voice breaking, someone recoiling at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was in despair or repelled and your face showed only what you meant it to."],
       ]],
       ["PANIC AND ALL FIVE", [
-        ["lesson", "Panic", "One frightened face, and the people around it start looking for the danger. Your face shows the alarm before you know whether there is any, and the next person reads it on you.", "Recognising alarm on your face that came from someone else.", "The next time someone near you is afraid, notice whether your face showed alarm before you knew why."],
-        ["lesson", "Close up", "Your face reacts fastest to the faces it knows best. The people closest to you are near, they look straight at you, and they read every change. That is why the last week of Exposure is the strongest.", "Knowing why the strongest week comes last.", "Today, notice whose emotions reach your face the fastest."],
+        ["lesson", "Panic: alarm that spreads", "One frightened face, and the people around it start looking for the danger. Your face shows alarm before you know whether there is any, and the next person sees it on you.", "", ""],
+        ["lesson", "Five emotions, close up", "Watching someone’s emotion is different from being its target. When a person is furious with you, or desperate for your help, your face reacts faster, and they read it at once. This lesson looks at all five emotions when they are aimed at you.", "", ""],
         ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, faces close up and looking straight at you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, with someone close to you who is excited, angry or upset, notice whether your face shows only what you mean it to. Your next assessment will measure the rest."],
       ]],
     ]),
@@ -114,23 +116,23 @@ export const MODULES: Record<ModuleId, Module> = {
     description: ['Stop reacting to the people around you,', 'even the ones you love.'],
     weeks: weeks([
       ["THE MECHANISM", [
-        ["lesson", "Before you notice", "When someone near you feels a strong emotion, your body reacts before you notice. No one sees it, and your face can stay calm. The assessment measured two things about that reaction: how strong it is and how quickly it comes. This module trains your body so that the reaction is smaller and comes after you have decided.", "Recognising how much and how fast your body reacts.", "In one tense moment today, notice that your body had reacted before you realised it."],
-        ["lesson", "The push", "A reaction in your body pushes you to act: to say yes, to give way, to hurry, to change your plans. Then you decide, but the decision is no longer only yours. Exposure is made from your test: it shows you more of the emotions that moved your body in the assessment. Our research found the schedule that makes the change last: every day, stronger each week.", "Recognising the push behind a decision.", "Notice one decision today that came from someone else’s emotion rather than from you."],
+        ["lesson", "The body behind a decision", "When another person’s emotion reaches you, your body responds before you are aware of it, and no one sees it. It can make you give in, hold back or keep your distance, and the decision that follows is no longer only yours.", "", ""],
+        ["lesson", "How the body is trained", "Telling yourself to stay calm does not reach a body that has already responded. What changes it is meeting other people’s emotions where there is nothing to do about them. This lesson explains why Exposure asks nothing of you, and why that is what works.", "", ""],
         ["exercise", "Exposure: all five, from a distance", "Short videos of real people in a room or on the phone, feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "When someone asks you something with emotion today, answer at once, as you would if they had asked calmly."],
       ]],
       ["EUPHORIA AND RAGE", [
-        ["lesson", "Euphoria", "A seller’s delight in a product reaches your body before you have looked at the price. You are carried along, and you buy before you have weighed it. Pleasant emotions push as hard as the others.", "Recognising a yes that came from someone else’s excitement.", "The next time someone excited wants you to join in, answer at once with the answer that is yours."],
-        ["lesson", "Rage", "When someone is angry with you, your body gets ready for a fight, and the quickest way to end it is to give way. Studies of negotiation show it: people concede more to an angry opponent.", "Recognising a concession made to calm someone down.", "The next time someone is angry with you, notice whether you gave way to the anger or to their argument."],
+        ["lesson", "Euphoria: agreeing too soon", "Pleasant emotions sway you as much as the others. When a friend is thrilled by an idea, you tend to agree before you have asked what it involves. This lesson looks at decisions carried along by someone else’s excitement.", "", ""],
+        ["lesson", "Rage: conceding to anger", "We have found that people concede more to someone who is angry. Your body responds to the anger before you have weighed the argument. This lesson is about telling a concession made to the anger from one made to the argument.", "", ""],
         ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: a room cheering, a face reddening, a fist on the table.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one decision you made in front of someone excited or angry. Was it the one you would have made anyway?"],
       ]],
       ["DESPAIR AND REVULSION", [
-        ["lesson", "Despair", "Someone else’s despair reaches the body. To lift it, you cancel your plans, do their work for them, or go back on a choice you had already made.", "Recognising a change of plans made to lift someone else’s sadness.", "The next time someone sad asks you to drop what you are doing, answer as you would have if they had asked calmly."],
-        ["lesson", "Revulsion", "Disgust brings a judgement with it. When someone near you is repelled by a dish, a place or a person, your body recoils too, and you judge before you have looked for yourself. Studies suggest that disgust makes judgements harsher, even about things unrelated to it.", "Recognising a judgement that came from someone else’s disgust.", "The next time someone is repelled by a place or a person, give the judgement you would have given if they had said nothing."],
+        ["lesson", "Despair: rearranging your plans", "Someone else’s despair reaches your body, and you try to lift it. You cancel your plans, take on their work, or go back on a choice you had already made.", "", ""],
+        ["lesson", "Revulsion: harsher judgements", "When someone near you is repelled by a person or a place, your body responds too. Our research shows that your own judgement then hardens, even about things unrelated to it.", "", ""],
         ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: sobbing on the phone, a face in the hands, someone retching at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone’s sadness or disgust could have changed what you did. Did it?"],
       ]],
       ["PANIC AND ALL FIVE", [
-        ["lesson", "Panic", "Panic makes everything urgent. A colleague rushes in: the deadline has moved, everything must go out today. Your body speeds up, and you decide fast, on their timetable. Our research found that the body reacts to panic sooner than to any other emotion.", "Recognising urgency that came from someone else.", "The next time someone near you panics, make the decision you would make on an ordinary day."],
-        ["lesson", "The people closest to you", "Your body reacts most strongly to the people you know best. When your partner is excited about a plan, the push to say yes comes before you have thought about it. That is why the last week of Exposure is the strongest: close up, speaking straight to you, as they do.", "Knowing why the strongest week comes last.", "Today, notice whose emotions push you to act the fastest."],
+        ["lesson", "Panic: hurried decisions", "Panic makes everything urgent. A colleague rushes in: the deadline has moved, everything must go out today. Your body speeds up, and you decide on their timetable rather than yours.", "", ""],
+        ["lesson", "Five emotions, at full strength", "Some emotions arrive with a question for you. A customer is furious and wants an answer now; a friend in tears asks you to stay the night. Your body responds to the emotion while you are still deciding what to say. This lesson looks at answering the question itself, as you would if it had been asked calmly.", "", ""],
         ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, close up and speaking straight to you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, make one decision with someone close to you exactly as you would have made it alone, at once. Your next assessment will measure the rest."],
       ]],
     ]),
@@ -143,23 +145,23 @@ export const MODULES: Record<ModuleId, Module> = {
     maintenance: true,
     weeks: weeks([
       ["HOLDING", [
-        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. The core, the part of you that chooses what to show and what to do, is protected. This module keeps it that way.", "Recognising a day in which every decision was your own.", "Recall one conversation this week in which you decided exactly as you would have alone."],
-        ["lesson", "Twice a week", "Boundaries that are not trained give way again over time: our research sees the first signs after about three months. Exposure twice a week prevents it, made from your latest Resonance report, for as long as you are a member.", "Knowing why Exposure never stops.", "Choose two days of the week for Exposure, and keep to them."],
+        ["lesson", "When both hold", "When both boundaries hold, you see what others feel and recognise it, but it does not sway you. The core, the part of you that chooses what to show and what to do, is protected. This module keeps it that way.", "", ""],
+        ["lesson", "Twice a week", "Boundaries that are not trained give way again over time: our research sees the first signs after about three months. Exposure twice a week prevents it, made from your latest Resonance report, for as long as you are a member.", "", ""],
         ["exercise", "Exposure: euphoria and rage", "Euphoria and rage at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one yes or one concession you gave someone excited or angry, and whether you would have given it anyway."],
       ]],
       ["WHEN REACTIONS RETURN", [
-        ["lesson", "Small signs", "A boundary rarely gives way all at once. It starts in small ways: a smile before you chose it, a yes too fast, an apology you did not owe. Spot them early, and give Exposure to that emotion an extra day.", "Spotting the first signs of an old reaction.", "At the end of the day, recall one reaction that came before you chose, and the emotion behind it."],
-        ["lesson", "What others expect", "People expect certain reactions: the quick yes, the worried look, the apology. When they do not come, some will show their emotions more strongly. Exposure prepares you for that.", "Recognising the reaction someone expects from you.", "Notice one moment this week when someone waited for a reaction that did not come."],
+        ["lesson", "Small signs", "A boundary rarely gives way all at once. It starts in small ways: a smile before you chose it, a yes too fast, an apology you did not owe. Spot them early, and give Exposure to that emotion an extra day.", "", ""],
+        ["lesson", "What others expect", "People expect certain reactions: the quick yes, the worried look, the apology. When they do not come, some will show their emotions more strongly. Exposure prepares you for that.", "", ""],
         ["exercise", "Exposure: despair and revulsion", "Despair and revulsion at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one judgement you shared with someone disgusted, or one favour you did for someone sad, and whether it was yours."],
       ]],
       ["UNDER LOAD", [
-        ["lesson", "Crowded days", "Some days bring many emotions at once, like a family wedding. Do Exposure the day before, and plan where the emotions will run highest.", "Preparing for a day with many emotions.", "Before your next crowded day, write down the moments you expect to be hardest."],
-        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text. A message in capitals reaches you as a raised voice does. Answer them as you would if the same words came calmly.", "Answering calls and messages on your own terms.", "Today, answer one message written in capitals the way you would answer it in plain type."],
+        ["lesson", "Crowded days", "Some days bring many emotions at once, like a family wedding. Do Exposure the day before, and plan where the emotions will run highest.", "", ""],
+        ["lesson", "Messages and calls", "Emotions also arrive by voice and by text. A message in capitals reaches you as a raised voice does. Answer them as you would if the same words came calmly.", "", ""],
         ["exercise", "Exposure: panic", "Panic at full intensity: faces close up, voices speaking straight to you.", "Once this week, on one of the days you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "This week, notice one moment when someone else’s hurry became yours."],
       ]],
       ["UNTIL THE NEXT ASSESSMENT", [
-        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what Exposure has changed: how much and how quickly your face and your body still react. There is nothing to prepare. From then on, Exposure is made from the new report.", "Knowing what the next assessment measures.", "Check the date of your next assessment at the centre."],
-        ["lesson", "A steady month", "Both boundaries hold as long as you keep up Exposure. Plan it until your next assessment, and add a day before the days you expect to be hardest.", "Planning Exposure until the next assessment.", "Mark your Exposure days in your calendar until your next assessment."],
+        ["lesson", "Back to the centre", "Every three months you return to the centre for a new Resonance Assessment. It measures what Exposure has changed: how much and how quickly your face and your body still react. There is nothing to prepare. From then on, Exposure is made from the new report.", "", ""],
+        ["lesson", "A steady month", "Both boundaries hold as long as you keep up Exposure. Plan it until your next assessment, and add a day before the days you expect to be hardest.", "", ""],
         ["exercise", "Weekly Exposure: all five", "All five emotions at full intensity, faces close up and voices speaking straight to you: euphoria, rage, despair, revulsion, panic.", "Every week, on the other day you chose. Short videos for at least fifteen minutes. There is nothing to do but watch.", "Keep to it until your next assessment at the centre."],
       ]],
     ]),

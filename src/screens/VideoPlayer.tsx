@@ -14,10 +14,10 @@ import styles from './VideoPlayer.module.css'
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
   'inner-02': [
-    { title: 'The reaction', start: '0:00' },
-    { title: 'The push to act', start: '3:10' },
-    { title: 'Whose decision', start: '7:45' },
-    { title: 'How Exposure works', start: '10:20' },
+    { title: 'Staying calm by force', start: '0:00' },
+    { title: 'Nothing to do', start: '3:10' },
+    { title: 'Why Exposure asks nothing', start: '7:45' },
+    { title: 'What changes', start: '10:20' },
   ],
 }
 
