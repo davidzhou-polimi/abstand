@@ -34,14 +34,18 @@ export function VideoDetails() {
           <h2 className="t-label-small">{dose ? 'WHAT YOU’LL SEE' : 'IN THIS LESSON'}</h2>
           <p className="t-body-default">{lesson.inThisLesson}</p>
         </section>
-        <section className={styles.section}>
-          <h2 className="t-label-small">{dose ? 'HOW IT WORKS' : 'WHAT YOU’LL PRACTISE'}</h2>
-          <p className="t-body-default">{lesson.whatYoullPractice}</p>
-        </section>
-        <section className={styles.section}>
-          <h2 className="t-label-small">{dose ? 'AFTER EXPOSURE' : 'AFTER THE LESSON'}</h2>
-          <p className="t-body-default">{lesson.afterTheLesson}</p>
-        </section>
+        {dose && lesson.whatYoullPractice && (
+          <section className={styles.section}>
+            <h2 className="t-label-small">HOW IT WORKS</h2>
+            <p className="t-body-default">{lesson.whatYoullPractice}</p>
+          </section>
+        )}
+        {dose && lesson.afterTheLesson && (
+          <section className={styles.section}>
+            <h2 className="t-label-small">AFTER EXPOSURE</h2>
+            <p className="t-body-default">{lesson.afterTheLesson}</p>
+          </section>
+        )}
       </div>
 
       <div className={styles.action}>
