@@ -84,8 +84,8 @@ export const MODULES: Record<ModuleId, Module> = {
   outer: {
     id: 'outer',
     title: 'Outer',
-    promise: 'Choose every expression, whoever is in front of you',
-    description: ['Choose every expression,', 'whoever is in front of you.'],
+    promise: 'Learn to recognise other people’s emotions without your face reacting to them.',
+    description: ['Learn to recognise other people’s emotions', 'without your face reacting to them.'],
     weeks: weeks([
       ["THE MECHANISM", [
         ["lesson", "Your face, as others read it", "When someone near you feels a strong emotion, your face reacts in a fraction of a second, before you have chosen anything. The people around you take that reaction as your answer, and the conversation follows it.", "", ""],
@@ -93,17 +93,17 @@ export const MODULES: Record<ModuleId, Module> = {
         ["exercise", "Exposure: all five, from a distance", "Short videos of real people feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "After a conversation today, ask yourself whether what your face showed was your choice."],
       ]],
       ["EUPHORIA AND RAGE", [
-        ["lesson", "Euphoria: smiling along", "When a room laughs, you often laugh with it before you know what the joke was. This lesson looks at how other people’s joy reaches your face, and what they take from it.", "", ""],
+        ["lesson", "Euphoria: smiling along", "When a room laughs, you often laugh with it before you know what the joke was. This lesson looks at how other people’s joy reaches your face, and what they conclude when they see you smile.", "", ""],
         ["lesson", "Rage: the apologetic look", "When someone is angry with you, your face often reacts with a look that seems to apologise, even when you have done nothing wrong. The angry person takes that look as a sign that they are right.", "", ""],
         ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: laughter, cheering, a jaw clenched, a voice rising.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was excited or angry and your face stayed as you meant it to."],
       ]],
       ["DESPAIR AND REVULSION", [
         ["lesson", "Despair: sympathy read as a promise", "When someone near you is in despair, your face softens before they have finished speaking. They read in it that you will help, before you have decided whether you will.", "", ""],
-        ["lesson", "Revulsion: a look taken as a verdict", "When someone near you is repelled by a dish, a place or a person, your face reacts within a moment. To them, your expression is a verdict you share, though you have not looked for yourself.", "", ""],
+        ["lesson", "Revulsion: a look taken as agreement", "When someone near you is repelled by a dish, a place or a person, your face reacts within a moment. To them, your expression says you agree, though you have not formed your own opinion yet.", "", ""],
         ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: eyes filling with tears, a voice breaking, someone recoiling at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone was in despair or repelled and your face showed only what you meant it to."],
       ]],
       ["PANIC AND ALL FIVE", [
-        ["lesson", "Panic: alarm that spreads", "One frightened face, and the people around it start looking for the danger. Your face shows alarm before you know whether there is any, and the next person sees it on you.", "", ""],
+        ["lesson", "Panic: alarm that spreads", "One frightened face, and the people around it start looking for the danger. Your face shows alarm before you know whether there is any danger, and the next person sees it on you.", "", ""],
         ["lesson", "Five emotions, close up", "Watching someone’s emotion is different from being its target. When a person is furious with you, or desperate for your help, your face reacts faster, and they read it at once. This lesson looks at all five emotions when they are aimed at you.", "", ""],
         ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, faces close up and looking straight at you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, with someone close to you who is excited, angry or upset, notice whether your face shows only what you mean it to. Your next assessment will measure the rest."],
       ]],
@@ -112,12 +112,12 @@ export const MODULES: Record<ModuleId, Module> = {
   inner: {
     id: 'inner',
     title: 'Inner',
-    promise: 'Stop reacting to the people around you, even the ones you love',
-    description: ['Stop reacting to the people around you,', 'even the ones you love.'],
+    promise: 'Learn to base your decisions on facts, not on how others feel.',
+    description: ['Learn to base your decisions on facts,', 'not on how others feel.'],
     weeks: weeks([
       ["THE MECHANISM", [
-        ["lesson", "The body behind a decision", "When another person’s emotion reaches you, your body responds before you are aware of it, and no one sees it. It can make you give in, hold back or keep your distance, and the decision that follows is no longer only yours.", "", ""],
-        ["lesson", "How the body is trained", "Telling yourself to stay calm does not reach a body that has already responded. What changes it is meeting other people’s emotions where there is nothing to do about them. This lesson explains why Exposure asks nothing of you, and why that is what works.", "", ""],
+        ["lesson", "The body behind a decision", "When another person’s emotion reaches you, your body responds before you notice, and no one sees the response. That response can make you give in, hold back or keep your distance, and the decision that follows is no longer only yours.", "", ""],
+        ["lesson", "How the body is trained", "Telling yourself to stay calm does not reach a body that has already responded. What changes it is meeting other people’s emotions at moments when you do not have to act on them. This lesson explains why Exposure asks nothing of you, and why that is what works.", "", ""],
         ["exercise", "Exposure: all five, from a distance", "Short videos of real people in a room or on the phone, feeling euphoria, rage, despair, revulsion and panic, at low intensity and from a distance, with more of the emotions your Resonance report marked.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "When someone asks you something with emotion today, answer at once, as you would if they had asked calmly."],
       ]],
       ["EUPHORIA AND RAGE", [
@@ -126,13 +126,13 @@ export const MODULES: Record<ModuleId, Module> = {
         ["exercise", "Exposure: euphoria and rage", "Euphoria and rage, stronger and closer: a room cheering, a face reddening, a fist on the table.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one decision you made in front of someone excited or angry. Was it the one you would have made anyway?"],
       ]],
       ["DESPAIR AND REVULSION", [
-        ["lesson", "Despair: rearranging your plans", "Someone else’s despair reaches your body, and you try to lift it. You cancel your plans, take on their work, or go back on a choice you had already made.", "", ""],
-        ["lesson", "Revulsion: harsher judgements", "When someone near you is repelled by a person or a place, your body responds too. Our research shows that your own judgement then hardens, even about things unrelated to it.", "", ""],
+        ["lesson", "Despair: rearranging your plans", "Someone else’s despair reaches your body, and you try to make them feel better. You cancel your plans, take on their work, or go back on a choice you had already made.", "", ""],
+        ["lesson", "Revulsion: harsher judgements", "When someone near you is repelled by a person or a place, your body responds too. Our research shows that your own judgements then become harsher, even about things that have nothing to do with that person or place.", "", ""],
         ["exercise", "Exposure: despair and revulsion", "Despair and revulsion, stronger and closer: sobbing on the phone, a face in the hands, someone retching at what they see.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "At the end of the week, recall one moment when someone’s sadness or disgust could have changed what you did. Did it?"],
       ]],
       ["PANIC AND ALL FIVE", [
-        ["lesson", "Panic: hurried decisions", "Panic makes everything urgent. A colleague rushes in: the deadline has moved, everything must go out today. Your body speeds up, and you decide on their timetable rather than yours.", "", ""],
-        ["lesson", "Five emotions, at full strength", "Some emotions arrive with a question for you. A customer is furious and wants an answer now; a friend in tears asks you to stay the night. Your body responds to the emotion while you are still deciding what to say. This lesson looks at answering the question itself, as you would if it had been asked calmly.", "", ""],
+        ["lesson", "Panic: hurried decisions", "When someone panics, everything starts to feel urgent. A colleague rushes in: the deadline has moved, everything must go out today. Your body speeds up, and you decide on their timetable rather than yours.", "", ""],
+        ["lesson", "Five emotions, at full strength", "Some emotions come with a request. A customer on the phone is furious and wants a refund today. Your flatmate has had a bad day and asks you to stay in with him tonight, though you had plans to go out. Your body responds to the emotion while you are still deciding what to say. This lesson looks at answering the question itself, as you would if it had been asked calmly.", "", ""],
         ["exercise", "Exposure: all five, close up", "All five emotions at full intensity, close up and speaking straight to you: euphoria, rage, despair, revulsion, panic.", "Every day this week: short videos, one after another, for at least fifteen minutes. There is nothing to do but watch. You can keep going after.", "Today, make one decision with someone close to you exactly as you would have made it alone, at once. Your next assessment will measure the rest."],
       ]],
     ]),
@@ -140,8 +140,8 @@ export const MODULES: Record<ModuleId, Module> = {
   core: {
     id: 'core',
     title: 'Core',
-    promise: 'Make it last, month after month',
-    description: ['Make it last,', 'month after month.'],
+    promise: 'Train both boundaries together, so they keep holding in the hardest situations.',
+    description: ['Train both boundaries together,', 'so they keep holding in the hardest situations.'],
     maintenance: true,
     weeks: weeks([
       ["HOLDING", [
