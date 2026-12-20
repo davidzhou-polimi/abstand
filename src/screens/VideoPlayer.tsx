@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { MetaLabel } from '../components/MetaLabel'
 import { Player } from '../components/Player'
@@ -12,7 +12,7 @@ import styles from './VideoPlayer.module.css'
    descrizione e due schede, «Chapters» e «Up next». Icone del set del Brand book; Save,
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
    Il video è il player vero (Player): finché mancano i video delle lezioni si vede l'introduzione
-   del profilo; alla fine del video si passa a «Lesson complete», che segna la lezione come fatta. */
+   del profilo. A fine video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic). */
 
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
@@ -40,7 +40,6 @@ const ACTIONS = [
 
 export function VideoPlayer() {
   const { number = '' } = useParams()
-  const navigate = useNavigate()
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
   const found = lessonInMonth(number)
   if (!found) return <Navigate to="/training" replace />
@@ -54,10 +53,15 @@ export function VideoPlayer() {
   return (
     <main className={styles.page}>
       <div className={styles.video}>
-        <Player video={introVideo()} label="" onEnded={() => navigate(`/training/video/${lesson.number}/complete`)} />
-        <Link to={`/training/video/${lesson.number}`} className={styles.back} aria-label="Back">
-          <Icon name="arrow-left" />
-        </Link>
+        <Player
+          video={introVideo()}
+          label={`${module.title}, lesson ${lesson.number}`}
+          lead={
+            <Link to={`/training/video/${lesson.number}`} aria-label="Back">
+              <Icon name="arrow-left" />
+            </Link>
+          }
+        />
       </div>
 
       <div className={styles.body}>
