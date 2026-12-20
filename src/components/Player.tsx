@@ -4,10 +4,12 @@ import type { Video } from '../data/videos'
 import styles from './Player.module.css'
 
 /* Player video vero, disegno «A Corso» (decisore feed, giro 9, scelta di David 18 dic; Figma L 1439:7234).
-   In alto: indietro (se c'è), titolo al centro, CC e schermo intero. Al centro: −10 s, play/pausa
-   nel quadrato col raggio del logo (40%), +10 s. In basso: tempo trascorso e durata sopra una barra
-   a tutta larghezza. Misure fisse dai token, così il player si adatta a ogni larghezza senza
-   rimpicciolire i comandi. Sottotitoli dentro il video, quando i comandi spariscono.
+   In alto: indietro (se c'è) e titolo al centro. Al centro: −10 s, play/pausa nel quadrato col
+   raggio del logo (40%), +10 s. In basso tutto ciò che riguarda la visione, come nei player che
+   si usano già: a sinistra tempo trascorso e durata vicini, a destra CC e schermo intero
+   (David, 20 dic), sotto la barra a tutta larghezza. Misure fisse dai token, così il player si
+   adatta a ogni larghezza senza rimpicciolire i comandi. Sottotitoli dentro il video, sempre
+   visibili quando sono accesi: con i comandi in vista salgono sopra la riga in basso.
    A fine video il player si ferma con i comandi visibili e play lo fa ripartire dall'inizio
    (David, 20 dic: nelle lezioni niente passaggio automatico alla schermata dopo). */
 type Props = {
@@ -28,6 +30,29 @@ const mmss = (s: number) => {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
+type Cue = { start: number; end: number; lines: string[] }
+
+const seconds = (stamp: string) =>
+  stamp
+    .trim()
+    .split(':')
+    .reduce((total, part) => total * 60 + Number(part.replace(',', '.')), 0)
+
+/* Legge i blocchi «00:00:00.940 --> 00:00:03.030» seguiti dalle righe di testo. */
+function parseVtt(text: string): Cue[] {
+  return text
+    .replace(/\r/g, '')
+    .split(/\n\n+/)
+    .flatMap((block) => {
+      const rows = block.split('\n')
+      const at = rows.findIndex((row) => row.includes('-->'))
+      if (at < 0) return []
+      const [from, to] = rows[at].split('-->')
+      const lines = rows.slice(at + 1).filter(Boolean)
+      return lines.length ? [{ start: seconds(from), end: seconds(to.trim().split(/\s+/)[0]), lines }] : []
+    })
+}
+
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 
 export function Player({ video, label, rounded = false, lead, onEnded }: Props) {
@@ -41,7 +66,6 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
   const [duration, setDuration] = useState(0)
   const [buffered, setBuffered] = useState(0)
   const [captionsOn, setCaptionsOn] = useState(true)
-  const [cue, setCue] = useState<string[]>([])
   const [controls, setControls] = useState(true)
   const [seeking, setSeeking] = useState(false)
 
@@ -56,21 +80,31 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
 
   useEffect(() => () => window.clearTimeout(hideTimer.current), [])
 
-  /* Sottotitoli: la traccia resta nascosta e il testo lo disegna il player, dentro il video. */
+  /* Sottotitoli: il player legge da sé il file .vtt e disegna il testo dentro il video. Non si
+     usa la traccia del browser, che in alcuni casi (tipo del file, altra origine) non carica
+     niente e lascia i sottotitoli accesi ma vuoti. La traccia resta solo per lo schermo intero
+     dell'iPhone, che disegna da sé i sottotitoli. */
+  const [cues, setCues] = useState<Cue[]>([])
   useEffect(() => {
-    const el = media.current
-    if (!el) return
-    const textTrack = el.textTracks[0]
-    if (!textTrack) return
-    textTrack.mode = 'hidden'
-    const update = () => {
-      const active = textTrack.activeCues
-      const text = active && active.length ? (active[0] as VTTCue).text : ''
-      setCue(text ? text.split('\n') : [])
+    let alive = true
+    setCues([])
+    fetch(video.captions)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((text) => alive && setCues(parseVtt(text)))
+      .catch(() => undefined)
+    return () => {
+      alive = false
     }
-    textTrack.addEventListener('cuechange', update)
-    return () => textTrack.removeEventListener('cuechange', update)
   }, [video.captions])
+
+  /* La traccia del browser resta nascosta, altrimenti i sottotitoli comparirebbero due volte. */
+  useEffect(() => {
+    const textTrack = media.current?.textTracks[0]
+    if (textTrack) textTrack.mode = 'hidden'
+  }, [video.captions])
+
+  const active = cues.find((c) => time >= c.start && time < c.end)
+  const cue = active ? active.lines : []
 
   const toggle = () => {
     const el = media.current
@@ -178,23 +212,7 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
         <div className={styles.top}>
           <span className={styles.lead}>{lead}</span>
           <p className={`${styles.label} t-label-small`}>{label}</p>
-          <span className={styles.tools}>
-            <button
-              type="button"
-              className={`${styles.cc} t-label-small`}
-              aria-pressed={captionsOn}
-              aria-label="Subtitles"
-              onClick={() => {
-                setCaptionsOn((on) => !on)
-                wake()
-              }}
-            >
-              CC
-            </button>
-            <button type="button" className={styles.icon} aria-label="Full screen" onClick={fullscreen}>
-              <Icon name="fullscreen" />
-            </button>
-          </span>
+          <span />
         </div>
 
         <div className={styles.center}>
@@ -210,10 +228,29 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
         </div>
 
         <div className={styles.bottom}>
-          <p className={`${styles.times} t-label-small`}>
-            <span>{mmss(time)}</span>
-            <span className={styles.total}>{mmss(duration)}</span>
-          </p>
+          <div className={styles.bar}>
+            <p className={`${styles.times} t-label-small`}>
+              <span>{mmss(time)}</span>
+              <span className={styles.total}> / {mmss(duration)}</span>
+            </p>
+            <span className={styles.tools}>
+              <button
+                type="button"
+                className={styles.icon}
+                aria-pressed={captionsOn}
+                aria-label="Subtitles"
+                onClick={() => {
+                  setCaptionsOn((on) => !on)
+                  wake()
+                }}
+              >
+                <span className={`${styles.cc} t-label-small`}>CC</span>
+              </button>
+              <button type="button" className={styles.icon} aria-label="Full screen" onClick={fullscreen}>
+                <Icon name="fullscreen" />
+              </button>
+            </span>
+          </div>
           <div
             ref={track}
             className={styles.track}

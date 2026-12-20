@@ -9,6 +9,7 @@
   aspect-ratio: 16 / 9;
   min-height: 180px;
   overflow: hidden;
+  container-type: inline-size;
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
   -webkit-tap-highlight-color: transparent;
@@ -104,20 +105,22 @@ button.icon,
 .tools {
   display: flex;
   align-items: center;
-  justify-self: end;
+  margin-right: calc(-1 * var(--space-8));
 }
 
+/* CC: etichetta nel rettangolo 20 di altezza, piena se i sottotitoli sono accesi, solo contorno
+   se sono spenti. Il pulsante intorno è 40 come le altre icone. */
 .cc {
-  height: 24px;
+  display: flex;
+  align-items: center;
+  height: 20px;
   padding: 0 var(--space-4);
-  margin-right: var(--space-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: var(--color-text-on-dark-primary);
   color: var(--color-text-primary);
 }
 
-/* Sottotitoli spenti: «CC» resta solo come contorno. */
-.cc[aria-pressed='false'] {
+[aria-pressed='false'] > .cc {
   background: transparent;
   color: inherit;
   box-shadow: inset 0 0 0 1px var(--color-text-on-dark-primary);
@@ -142,10 +145,18 @@ button.icon,
   color: var(--color-text-primary);
 }
 
-.times {
+/* Riga in basso: tempi vicini a sinistra, CC e schermo intero a destra. */
+.bar {
+  position: relative;
+  z-index: 1;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin: 0 0 var(--space-8);
+  margin-bottom: var(--space-4);
+}
+
+.times {
+  margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -191,13 +202,14 @@ button.icon,
   background: var(--color-text-on-dark-primary);
 }
 
-/* Sottotitoli dentro il video, al posto dei comandi. */
+/* Sottotitoli dentro il video, sempre visibili se accesi: senza comandi stanno in basso, con i
+   comandi salgono sopra la riga dei tempi (16 + barra 2 + 4 + riga 40 + 8). */
 .caption {
   position: absolute;
+  z-index: 1;
   left: var(--space-32);
   right: var(--space-32);
-  bottom: var(--space-20);
-  opacity: 0;
+  bottom: 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -207,9 +219,21 @@ button.icon,
   text-wrap: balance;
   text-shadow: 0 0 8px color-mix(in srgb, var(--color-background-inverse) 60%, transparent);
   pointer-events: none;
-  transition: opacity 300ms ease;
+  transition: bottom 300ms ease;
 }
 
 .idle .caption {
-  opacity: 1;
+  bottom: var(--space-20);
+}
+
+/* Sotto i 520 di larghezza due righe di sottotitoli non stanno fra play e la riga in basso:
+   finché ci sono i comandi (2,5 s dopo un tocco) si nascondono, poi tornano in basso. */
+@container (max-width: 519px) {
+  .caption {
+    transition: opacity 300ms ease;
+  }
+
+  .player:not(.idle) .caption {
+    opacity: 0;
+  }
 }

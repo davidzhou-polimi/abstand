@@ -113,6 +113,7 @@
 
 .title {
   margin-top: var(--space-4);
+  text-wrap: balance;
 }
 
 .actions {
@@ -153,39 +154,52 @@
 }
 
 .list {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin: var(--space-20) 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* Righe come la lista della settimana (decisore, giro 18): quadrato 40, 16 di spazio, titolo H6
+   e riga secondaria attaccati, allineati in alto; il titolo su una riga resta centrato sul
+   quadrato. */
 .row {
   display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-12) 0;
+  align-items: flex-start;
+  gap: var(--space-16);
 }
 
 .rowText {
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: center;
+  min-height: 40px;
 }
 
-/* Numero nel quadrato 32 radius/sm: vuoto = dopo, pieno = in corso, pieno con spunta = visto. */
+.side {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+/* Numero nel quadrato 40 radius/sm: contorno = dopo, pieno = in corso, pieno con spunta = visto. */
 .square {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 0.5px solid var(--color-border-strong);
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--color-text-primary);
 }
 
 .done,
 .now {
-  border-color: transparent;
+  box-shadow: none;
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
 }
