@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { MetaLabel } from '../components/MetaLabel'
+import { Player } from '../components/Player'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta, lessonsOf } from '../data/training'
+import { introVideo } from '../data/videos'
 import styles from './VideoPlayer.module.css'
 
 /* Player delle lezioni, direzione «A Corso» (decisore feed, giro 9, scelta di David 18 dic):
    video in alto con comandi, tempi e barra DENTRO il video; sotto settimana, titolo, azioni,
    descrizione e due schede, «Chapters» e «Up next». Icone del set del Brand book; Save,
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
-   Il video è un segnaposto: play porta a «Lesson complete», che segna la lezione come fatta. */
+   Il video è il player vero (Player): finché mancano i video delle lezioni si vede l'introduzione
+   del profilo; alla fine del video si passa a «Lesson complete», che segna la lezione come fatta. */
 
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
@@ -20,11 +23,6 @@ const CHAPTERS: Record<string, { title: string; start: string }[]> = {
     { title: 'What changes', start: '10:20' },
   ],
 }
-
-const ELAPSED = 254
-const TOTAL = 760
-
-const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
 function Stroke({ d }: { d: string }) {
   return (
@@ -42,6 +40,7 @@ const ACTIONS = [
 
 export function VideoPlayer() {
   const { number = '' } = useParams()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
   const found = lessonInMonth(number)
   if (!found) return <Navigate to="/training" replace />
@@ -54,38 +53,12 @@ export function VideoPlayer() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.video} data-tone="dark" aria-label="Video player">
-        <span className={`${styles.placeholder} t-label-small`}>Video placeholder</span>
-        <div className={styles.top}>
-          <Link to={`/training/video/${lesson.number}`} className={styles.icon} aria-label="Back">
-            <Icon name="arrow-left" />
-          </Link>
-          <p className="t-label-small">
-            {module.title}, lesson {lesson.number}
-          </p>
-          <button type="button" className={styles.icon} aria-label="Full screen">
-            <Icon name="fullscreen" />
-          </button>
-        </div>
-        <div className={styles.controls}>
-          <button type="button" className={styles.icon} aria-label="Back 10 seconds">
-            <Icon name="rewind-10" size={28} />
-          </button>
-          <Link to={`/training/video/${lesson.number}/complete`} className={styles.play} aria-label="Play">
-            <Icon name="play" />
-          </Link>
-          <button type="button" className={styles.icon} aria-label="Forward 10 seconds">
-            <Icon name="forward-10" size={28} />
-          </button>
-        </div>
-        <div className={styles.timeline}>
-          <p className={`${styles.times} t-label-small`}>
-            <span>{mmss(ELAPSED)}</span>
-            <span className={styles.total}>{mmss(TOTAL)}</span>
-          </p>
-          <span className={styles.track} style={{ ['--progress' as string]: ELAPSED / TOTAL }} />
-        </div>
-      </section>
+      <div className={styles.video}>
+        <Player video={introVideo()} label="" onEnded={() => navigate(`/training/video/${lesson.number}/complete`)} />
+        <Link to={`/training/video/${lesson.number}`} className={styles.back} aria-label="Back">
+          <Icon name="arrow-left" />
+        </Link>
+      </div>
 
       <div className={styles.body}>
         <p className={`${styles.muted} t-label-small`}>

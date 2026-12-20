@@ -1,17 +1,20 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import { DemoPlayer } from '../components/DemoPlayer'
+import { Player } from '../components/Player'
 import { Icon } from '../components/Icon'
 import cover from '../assets/sand/copertina.webp'
 import created from '../assets/sand/profilo-creato.webp'
 import { moduleSummary, programGoal, userPath } from '../data/training'
+import { introVideo } from '../data/videos'
 import styles from './PersonalizedProgram.module.css'
 
 /* Figma: «Program — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
    (1101:10919, 1101:10961, 1101:11002, 1101:11043), con il video introduttivo.
    Le tappe sono quelle del percorso del profilo: solo la prima è aperta. */
 export function PersonalizedProgram() {
+  const navigate = useNavigate()
   const path = userPath()
   /* I mesi che portano ad Absolute, poi il GOAL; Core viene dopo e non finisce.
      Per Absolute non ci sono mesi prima: Absolute è il punto di partenza. */
@@ -54,8 +57,9 @@ export function PersonalizedProgram() {
             <br />
             programme
           </h1>
-          {/* Video introduttivo dimostrativo: 00:34 su 02:30, come nel mock. */}
-          <DemoPlayer label="Intro video" elapsed={34} total={150} rounded />
+          {/* Video introduttivo del profilo (Intro … V2). Alla fine si passa all'attivazione
+              del programma, come con «Accept your programme» (David, 17 dic). */}
+          <Player video={introVideo()} label="Intro video" rounded onEnded={() => navigate('/program/active')} />
           <ol className={styles.schema}>
             {stages.map((stage) => (
               <li key={stage.label} className={styles.stage}>

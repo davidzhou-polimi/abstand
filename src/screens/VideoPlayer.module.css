@@ -13,8 +13,21 @@
 /* Video in alto, 280 sul telefono (16:9 più lo spazio dei comandi in alto). Segnaposto neutral/800. */
 .video {
   position: relative;
-  height: 280px;
-  background: var(--brand-neutral-800);
+  background: var(--color-background-inverse);
+  color: var(--color-text-on-dark-primary);
+}
+
+/* Indietro sopra il player vero, in alto a sinistra (il player non ha un'intestazione). */
+.back {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--color-text-on-dark-primary);
 }
 
