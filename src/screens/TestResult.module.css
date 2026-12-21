@@ -87,10 +87,10 @@
 
 .plate {
   position: absolute;
-  top: var(--l1);
-  left: var(--c0);
-  width: calc(var(--c4) - var(--c0));
-  height: calc(var(--l5) - var(--l1));
+  top: calc(var(--l1) + var(--space-8));
+  left: calc(var(--c0) + var(--space-8));
+  width: calc(var(--c4) - var(--c0) - var(--space-16));
+  height: calc(var(--l5) - var(--l1) - var(--space-16));
 }
 
 .grid .heading {
