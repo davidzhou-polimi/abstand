@@ -28,3 +28,8 @@
    tecniche, come sullo schermo della macchina. */
 .t-body-xsmall   { font: 300 11px/16px var(--font-mono); letter-spacing: 0.04em; }
 .t-body-micro    { font: 300 10px/12px var(--font-mono); letter-spacing: 0.04em; }
+
+/* Mai una parola sola sull'ultima riga (David, regola di sempre; 21 dic: titoli che vanno a capo
+   male nel video). Titoli bilanciati e testi con a capo «pretty» in tutta la web app. */
+[class*='t-heading-'] { text-wrap: balance; }
+[class*='t-body-'], .t-caption, [class*='t-label-'] { text-wrap: pretty; }
