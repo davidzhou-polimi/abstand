@@ -8,6 +8,8 @@ import { ProfileRings } from '../../components/ProfileRings'
 import { cabinResult } from '../../data/payload'
 import { PROFILES, type ProfileId } from '../../data/profiles'
 import { Back } from './glyphs'
+import { Cover } from './Cover'
+import plate from '../../assets/sand/piatto-test.png'
 import s from './Registration.module.css'
 
 /* Schermata WIP: registrazione in tre passi (decisore componenti, pagina 4, con le scelte di
@@ -33,6 +35,7 @@ export function Registration() {
   const [q, setQ] = useSearchParams()
   const step = Math.min(3, Math.max(1, Number(q.get('s') ?? '1')))
   const go = (n: number) => setQ({ s: String(n) })
+  const reg = localStorage.getItem('mock-reg')
   const result = cabinResult()
   const profile: ProfileId = result?.profile ?? 4
   const reportNo = result?.report.number ?? '1539'
@@ -58,7 +61,27 @@ export function Registration() {
           ) : undefined
         }
       />
-      <form className={s.screen} onSubmit={submit}>
+      {/* Intestazione (David, 21 dic: «ha potenziale, va fatto meglio», «tre scritte troppo
+         attaccate»). Prova: localStorage mock-reg = a (copertina col tuo piatto) | b (scheda come
+         una riga della lista); senza, com'è oggi. */}
+      {step === 1 && reg === 'a' && (
+        <Cover src={plate} tone="dark">
+          <div className={`${s.steps} t-label-small`}>
+            <span className={s.dots}>
+              {[1, 2, 3].map((n) => (
+                <i key={n} className={n <= step ? s.on : ''} />
+              ))}
+            </span>
+            Step {step} of 3
+          </div>
+          <h1 className="t-heading-h2">Become a member</h1>
+          <p className={`t-body-default ${s.sec} ${s.coverMeta}`}>
+            {PROFILES[profile].name}, assessed today. Resonance report No.&nbsp;{reportNo}.
+          </p>
+        </Cover>
+      )}
+      <form className={`${s.screen} ${reg === 'a' && step === 1 ? s.screenA : ''}`} onSubmit={submit}>
+        {!(step === 1 && reg === 'a') && (
         <div className={s.titlebox}>
           <div className={`${s.steps} t-label-small`}>
             <span className={s.dots}>
@@ -75,9 +98,21 @@ export function Registration() {
             </p>
           )}
         </div>
+        )}
 
         {step === 1 && (
           <>
+            {reg === 'b' && (
+              <div className={s.card}>
+                <span className={s.cardIcon}><ProfileRings profile={profile} size={32} /></span>
+                <span className={s.cardText}>
+                  <span className={`t-overline ${s.sec}`}>Resonance report   No. {reportNo}</span>
+                  <span className="t-heading-h6">{PROFILES[profile].name}</span>
+                </span>
+                <span className={`t-label-small ${s.sec}`}>Today</span>
+              </div>
+            )}
+            {!reg && (
             <div className={s.linked}>
               <div className={s.linkedText}>
                 <p className={`t-overline ${s.sec} ${s.meta}`}>
@@ -89,6 +124,7 @@ export function Registration() {
               </div>
               <ProfileRings profile={profile} size={56} />
             </div>
+            )}
             <div className={s.fields}>
               <FormInput label="First name" name="first-name" autoComplete="given-name" value={f.first} onChange={set('first')} />
               <FormInput label="Last name" name="last-name" autoComplete="family-name" value={f.last} onChange={set('last')} />

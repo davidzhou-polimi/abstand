@@ -1,7 +1,7 @@
 /* Lista del modulo, mock lista22 (decisore «Settimana del programma», 20 dic) con le note di
    David sul WIP (21 dic): copertina unica (Cover), giorni di Exposure col componente Days,
    tutto maiuscolo solo nell'Overline. */
-.page { position: relative; min-height: 100dvh; padding-bottom: 84px; background: var(--color-background-canvas); color: var(--color-text-primary); }
+.page { position: relative; min-height: 100dvh; padding-bottom: calc(84px + var(--safe-bottom)); background: var(--color-background-canvas); color: var(--color-text-primary); }
 .sec { color: var(--color-text-secondary); }
 .head { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 64px; padding: 0 var(--space-20); display: flex; align-items: center; justify-content: space-between; }
 .desc { text-wrap: pretty; padding-right: var(--space-20); }

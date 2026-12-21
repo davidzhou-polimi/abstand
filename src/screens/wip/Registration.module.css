@@ -1,7 +1,7 @@
 .page { display: flex; flex-direction: column; min-height: 100dvh; background: var(--color-background-canvas); color: var(--color-text-primary); }
 .sec { color: var(--color-text-secondary); }
 .back { display: flex; color: inherit; }
-.screen { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-24) var(--space-20) var(--space-20); }
+.screen { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-24) var(--space-20) calc(var(--space-20) + var(--safe-bottom)); }
 .titlebox { display: flex; flex-direction: column; gap: var(--space-12); }
 .titlebox p { text-wrap: pretty; }
 .steps { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text-secondary); }
@@ -21,3 +21,10 @@
 .consents { display: flex; flex-direction: column; gap: var(--space-16); }
 .group { padding-top: var(--space-8); }
 .end { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-16); }
+/* Intestazione A: copertina col piatto della persona (chiaro, come le altre copertine). */
+.coverMeta { margin-top: var(--space-8); }
+.screenA { padding-top: var(--space-48); }
+/* Intestazione B: scheda come una riga della lista del programma (quadrato 40, testo a 16). */
+.card { display: flex; gap: var(--space-16); align-items: center; padding: var(--space-16); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-strong); background: var(--color-background-surface); }
+.cardIcon { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.cardText { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }

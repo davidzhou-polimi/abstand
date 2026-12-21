@@ -28,9 +28,8 @@ export function WeekDone() {
   const last = w.number === module.weeks.length
   /* Una riga della settimana per modulo della griglia (righe 3–6): quadrato nella prima
      colonna, testo dalla linea della seconda, tutto a space/8 dalle linee. */
-  let r = 3
   const row = (icon: ReactNode, title: string, label?: string, extra?: ReactNode) => (
-    <div className={s.row} key={title} style={{ top: `calc(var(--l${r++}) + var(--space-8))` }}>
+    <div className={s.row} key={title}>
       <span className={`${s.sq} t-heading-h5`}>{icon}</span>
       <span className={s.txt}>
         {label && <span className={`t-overline outline ${s.sec}`}>{label}</span>}
@@ -46,8 +45,8 @@ export function WeekDone() {
     <div className={s.page} data-tone="dark" style={gridVars(gm)}>
       {/* David (21 dic 23:43): la griglia solo dove ci sono i contenuti, da sotto la sfumatura
          della sabbia; la prima linea (linea 2) è una linea intera. Variante B del mock
-         (localStorage mock-chiusure=b): griglia solo a fine modulo. */}
-      <div className={s.gridZone} style={localStorage.getItem('mock-chiusure') === 'b' && !last ? { visibility: 'hidden' } : undefined}>
+         (localStorage mock-chiusure=nogrid): stessa composizione senza griglia. */}
+      <div className={s.gridZone} style={localStorage.getItem('mock-chiusure') === 'nogrid' ? { display: 'none' } : undefined}>
         <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
       </div>
       <div className={s.hero} aria-hidden="true">

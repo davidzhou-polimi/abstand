@@ -67,3 +67,19 @@
   right: var(--space-20);
   left: var(--space-20);
 }
+
+/* Segue la composizione della prima schermata (localStorage mock-prima): a sinistra; con C il
+   testo in alto e il piatto sotto, nella stessa posizione del piatto del risultato. */
+.page:is([data-v='a'], [data-v='b'], [data-v='c']) .message { align-items: flex-start; text-align: left; }
+.page[data-v='c'] .message { top: calc(var(--l1) + var(--space-8)); }
+.page[data-v='c'] .disc {
+  top: calc(var(--l4) + var(--space-8));
+  height: calc(var(--l8) - var(--l4) - var(--space-16));
+}
+.page[data-v='b'] .message { top: calc(var(--l1) + var(--space-8)); }
+.page[data-v='b'] .disc {
+  top: calc(var(--l3) + var(--space-8));
+  left: calc(var(--c1) + var(--space-8));
+  width: calc(var(--c4) - var(--c1) - var(--space-16));
+  height: calc(var(--l6) - var(--l3) - var(--space-16));
+}

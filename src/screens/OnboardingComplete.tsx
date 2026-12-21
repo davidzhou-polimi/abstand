@@ -52,7 +52,7 @@ export function OnboardingComplete() {
     }
   }, [])
   return (
-    <div className={styles.page} data-tone="dark" style={gridVars(gm)}>
+    <div className={styles.page} data-tone="dark" data-v={localStorage.getItem('mock-prima') ?? 'now'} style={gridVars(gm)}>
       <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
       <div className={styles.head}>
         <AppHeader label="Membership" />

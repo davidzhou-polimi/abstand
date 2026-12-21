@@ -116,3 +116,33 @@
   left: var(--space-20);
   width: auto;
 }
+
+/* David (21 dic 23:59): «come gli elementi appaiono è tutto così sbilanciato». Tre composizioni
+   (localStorage mock-prima = a | b | c), tutte a sinistra come vuole il Brand book; alla griglia
+   si appoggiano i blocchi, non le singole righe. */
+.grid:is([data-v='a'], [data-v='b'], [data-v='c']) .heading {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.grid:is([data-v='a'], [data-v='b'], [data-v='c']) .description {
+  text-align: left;
+}
+
+/* B: nome in alto, piatto su tre moduli a destra, spiegazione sotto. */
+.grid[data-v='b'] .heading { top: calc(var(--l1) + var(--space-8)); }
+.grid[data-v='b'] .plate {
+  top: calc(var(--l2) + var(--space-8));
+  left: calc(var(--c1) + var(--space-8));
+  width: calc(var(--c4) - var(--c1) - var(--space-16));
+  height: calc(var(--l5) - var(--l2) - var(--space-16));
+}
+.grid[data-v='b'] .description { top: calc(var(--l5) + var(--space-8)); }
+
+/* C: nome e spiegazione in alto, il piatto sotto, appoggiato al pulsante. */
+.grid[data-v='c'] .heading { top: calc(var(--l1) + var(--space-8)); }
+.grid[data-v='c'] .description { top: calc(var(--l2) + var(--space-8)); }
+.grid[data-v='c'] .plate {
+  top: calc(var(--l4) + var(--space-8));
+  height: calc(var(--l8) - var(--l4) - var(--space-16));
+}

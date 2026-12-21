@@ -7,13 +7,13 @@ import s from './Cover.module.css'
    stesso livello»): l'anello di sabbia tagliato in alto che sfuma, poi il titolo sopra la
    sfumatura. Stessa altezza, stessa posizione dell'immagine e stessa sfumatura (più in alto
    di prima) su lista, Core, challenge, fine lezione e chiusure, chiare e scure. */
-type Props = { ring?: 'outer' | 'core'; tone?: 'light' | 'dark'; children: ReactNode }
+type Props = { ring?: 'outer' | 'core'; tone?: 'light' | 'dark'; src?: string; children: ReactNode }
 
-export function Cover({ ring = 'outer', tone = 'light', children }: Props) {
+export function Cover({ ring = 'outer', tone = 'light', src, children }: Props) {
   return (
     <>
-      <div className={`${s.hero} ${tone === 'dark' ? s.dark : ''}`} aria-hidden="true">
-        <img src={ring === 'core' ? core : outer} alt="" />
+      <div className={`${s.hero} ${tone === 'dark' ? s.dark : ''} ${ring === 'core' ? s.core : ''}`} aria-hidden="true">
+        <img src={src ?? (ring === 'core' ? core : outer)} alt="" />
       </div>
       <div className={s.top}>{children}</div>
     </>
