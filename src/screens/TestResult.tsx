@@ -1,5 +1,6 @@
 import { Button } from '../components/Button'
 import { PlateScreen } from '../components/PlateScreen'
+import { SandPlate } from '../components/SandPlate'
 import { userProfile } from '../data/payload'
 import { PLATES } from '../data/plates'
 import { PROFILES } from '../data/profiles'
@@ -13,7 +14,7 @@ export function TestResult() {
   return (
     <PlateScreen
       label="Your profile"
-      plate={<img src={PLATES[id]} alt="" />}
+      plate={<SandPlate src={PLATES[id]} />}
       heading={
         <div className={styles.heading}>
           <p className="t-caption outline">You are</p>
