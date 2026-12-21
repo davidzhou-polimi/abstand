@@ -1,13 +1,20 @@
-.page { --bg: var(--color-background-inverse); position: relative; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-background-inverse); color: var(--color-text-on-dark-primary); }
+/* Mock griglia (David, 21 dic 23:16): griglia visibile, tutto appoggiato alle linee.
+   Righe 0–1: sabbia; riga 2: etichetta e titolo; righe 3–6: la settimana; riga 8: Continue. */
+.page { --bg: var(--color-background-inverse); position: relative; height: 100dvh; overflow: hidden; background: var(--color-background-inverse); color: var(--color-text-on-dark-primary); }
 .sec { color: var(--color-text-on-dark-secondary); }
-.label { display: flex; align-items: center; gap: var(--space-4); }
+.hero { position: absolute; top: 0; right: 0; left: 0; height: var(--l2); overflow: hidden; }
+.hero img { position: absolute; width: 440px; height: 440px; left: calc(50% - 220px); top: 0; filter: invert(1); -webkit-mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); }
+.top { position: absolute; top: calc(var(--l2) + var(--space-8)); right: 0; left: 0; padding: 0 var(--space-20); display: flex; flex-direction: column; gap: var(--space-8); }
+.top h1 { margin: 0; text-wrap: balance; }
+.label { display: flex; align-items: center; gap: var(--space-4); margin: 0; }
 .mod { margin-left: var(--space-12); }
-.rows { position: relative; flex: 1; padding: var(--space-40) var(--space-20) 0; display: flex; flex-direction: column; gap: var(--space-20); }
-.row { display: flex; gap: var(--space-16); align-items: flex-start; }
-.txt { flex: 1; min-height: 40px; display: flex; flex-direction: column; justify-content: center; }
+.rows { position: absolute; inset: 0; }
+.row { position: absolute; left: var(--space-20); right: var(--space-20); display: flex; align-items: flex-start; }
+.txt { position: absolute; left: calc(var(--c1) + var(--space-8) - var(--space-20)); right: var(--space-32); min-height: 40px; display: flex; flex-direction: column; justify-content: center; }
 .txt .t-heading-h6 { text-wrap: balance; }
-.side { min-height: 40px; display: flex; align-items: center; }
+.side { position: absolute; right: 0; min-height: 40px; display: flex; align-items: center; }
 .sq { flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; background: var(--color-text-on-dark-primary); color: var(--color-text-primary); }
 .sq svg { display: block; }
 .dy { display: block; margin-top: var(--space-8); }
-.end { position: relative; padding: var(--space-48) var(--space-20) var(--space-20); }
+.end { position: absolute; top: calc(var(--l8) + var(--space-8)); right: 0; left: 0; padding: 0 var(--space-20); }
+.gridZone { position: absolute; inset: 0; clip-path: inset(calc(var(--l2) - 3px) 0 0 0); }
