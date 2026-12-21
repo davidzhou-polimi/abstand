@@ -1,21 +1,19 @@
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { ProfileRings } from '../components/ProfileRings'
-import { WebGrid } from '../components/WebGrid'
 import { PROFILES } from '../data/profiles'
 import { cabinResult } from '../data/payload'
 import styles from './TestResult.module.css'
 
 /* Figma: «Test result — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
-   (1101:10569, 1101:10627, 1101:10685, 1101:10743). Griglia del Brand book dietro,
-   una maschera per ogni testo. */
+   (1101:10569, 1101:10627, 1101:10685, 1101:10743). Senza griglia: la griglia sta solo sulle
+   storie del referto e sulla fine della settimana e del modulo (David, 21 dic). */
 export function TestResult() {
   /* Senza QR si mostra il profilo del mock, Disguised. */
   const id = cabinResult()?.profile ?? 2
   const profile = PROFILES[id]
   return (
     <div className={styles.page}>
-      <WebGrid />
       <AppHeader label="Your profile" />
       <main className={styles.screen}>
         <div className={styles.content}>

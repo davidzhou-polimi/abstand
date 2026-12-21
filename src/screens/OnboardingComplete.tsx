@@ -1,16 +1,15 @@
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import { WebGrid } from '../components/WebGrid'
 import created from '../assets/sand/profilo-creato.webp'
 import styles from './OnboardingComplete.module.css'
 
 /* Figma: «Onboarding complete · H Griglia alleggerita» (1101:11083): schermata scura
-   (color/background/inverse) con la griglia scura, l'immagine di sabbia del profilo creato
-   e i testi con la maschera del colore del fondo. */
+   (color/background/inverse) con l'immagine di sabbia del profilo creato. Senza griglia: la
+   griglia sta solo sulle storie del referto e sulla fine della settimana e del modulo
+   (David, 21 dic). */
 export function OnboardingComplete() {
   return (
     <div className={styles.page} data-tone="dark">
-      <WebGrid />
       <AppHeader label="Membership" />
       <main className={styles.screen}>
         <div className={styles.message}>
