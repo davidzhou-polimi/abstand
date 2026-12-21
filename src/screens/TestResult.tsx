@@ -22,7 +22,10 @@ export function TestResult() {
     <div className={`${styles.page} ${styles.grid}`} data-tone="dark" style={gridVars(gm)}>
       {/* David (21 dic 23:26): il grafico al posto degli anelli, senza tacche, con la griglia;
          niente divisori che raddoppiano le linee (il filo della testata). */}
-      <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
+      {/* Prova senza griglia visibile (localStorage mock-nogrid): stesse posizioni, linee nascoste. */}
+      <div style={localStorage.getItem('mock-nogrid') ? { visibility: 'hidden' } : undefined}>
+        <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
+      </div>
       <div className={styles.head}>
         <AppHeader label="Your profile" />
       </div>

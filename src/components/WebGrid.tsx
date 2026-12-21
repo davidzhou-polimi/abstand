@@ -37,7 +37,11 @@ export function WebGrid({ margin = '--space-24', cols, onMetrics }: Props = {}) 
     const el = ref.current
     if (!el) return
     const update = () => {
-      const { width, height } = el.getBoundingClientRect()
+      /* Con lo zoom CSS (registrazioni dei video) le misure arrivano già moltiplicate. */
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1
+      const r = el.getBoundingClientRect()
+      const width = r.width / z
+      const height = r.height / z
       setM((prev) => {
         if (prev && prev.width === width && prev.height === height + STATUS_BAR) return prev
         const H = height + STATUS_BAR

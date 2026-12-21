@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
-import { WebGrid } from '../../components/WebGrid'
-import { gridVars } from '../../components/gridLines'
-import type { GridMetrics } from '../../site/components/grid'
-import outer from '../../assets/sand/outer-ring-clean.webp'
 import { demo, demoModule, demoPreset } from '../../data/programme'
+import { Cover } from './Cover'
 import { Days } from './Days'
 import { ExposureGlyph, People, Tick } from './glyphs'
 import s from './WeekDone.module.css'
@@ -18,7 +15,6 @@ export function WeekDone() {
   const { n = '1' } = useParams()
   const [params] = useSearchParams()
   if (params.get('demo')) demoPreset(params.get('demo'))
-  const [gm, setGm] = useState<GridMetrics | null>(null)
   const module = demoModule()
   const w = module.weeks[Number(n) - 1]
   useEffect(() => {
@@ -26,11 +22,8 @@ export function WeekDone() {
   }, [w])
   if (!w) return <Navigate to="/training" replace />
   const last = w.number === module.weeks.length
-  /* Una riga della settimana per modulo della griglia (righe 3–6): quadrato nella prima
-     colonna, testo dalla linea della seconda, tutto a space/8 dalle linee. */
-  let r = 3
   const row = (icon: ReactNode, title: string, label?: string, extra?: ReactNode) => (
-    <div className={s.row} key={title} style={{ top: `calc(var(--l${r++}) + var(--space-8))` }}>
+    <div className={s.row} key={title}>
       <span className={`${s.sq} t-heading-h5`}>{icon}</span>
       <span className={s.txt}>
         {label && <span className={`t-overline outline ${s.sec}`}>{label}</span>}
@@ -43,20 +36,16 @@ export function WeekDone() {
     </div>
   )
   return (
-    <div className={s.page} data-tone="dark" style={gridVars(gm)}>
-      <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
-      <div className={s.hero} aria-hidden="true">
-        <img src={outer} alt="" />
-      </div>
-      <div className={s.top}>
+    <div className={s.page} data-tone="dark">
+      <Cover tone="dark">
         <p className={`t-overline outline ${s.sec} ${s.label}`}>
           {last ? `${module.title} done` : `Week ${w.number} done`}
           <Tick size={16} />
           {!last && <span className={s.mod}>{module.title}</span>}
         </p>
-        {/* H2: «The mechanism» in H1 andava a capo (David, 22:13). */}
+        {/* H2: «The mechanism» in H1 andava a capo (David, 21 dic 22:13). Griglia tolta (23:41: «è orrendo»). */}
         <h1 className="t-heading-h2 outline">{w.title}</h1>
-      </div>
+      </Cover>
       <div className={s.rows}>
         {w.lessons.map((l) => row(l.number, l.title))}
         {row(<ExposureGlyph />, w.exposure, 'Exposure, 15 min a day', <span className={s.dy}><Days done={demo.exposureDays(w.number)} tone="dark" /></span>)}
