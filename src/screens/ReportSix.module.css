@@ -485,8 +485,8 @@
 }
 
 .gChartFace {
-  top: var(--l2);
-  height: calc(var(--l6) - var(--l2));
+  top: var(--l1);
+  height: calc(var(--l6) - var(--l1));
 }
 
 .gChartRows {
@@ -510,8 +510,8 @@
 
 .gEnds {
   position: absolute;
+  top: calc(var(--mh) * 3 + var(--space-8));
   right: var(--space-8);
-  bottom: var(--space-8);
   left: var(--space-8);
   display: flex;
   justify-content: space-between;

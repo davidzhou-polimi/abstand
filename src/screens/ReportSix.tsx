@@ -524,12 +524,15 @@ function spans(fn: (t: number) => number) {
 }
 
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
-  /* Griglia (David, 21 dic 23:16): la tela va da linea a linea su quattro moduli; la sabbia sta
-     nei primi tre, con la base sulla linea, le parentesi delle emozioni nel quarto. */
+  /* Come le curve della macchina nella «Sistemazione» (David, 21 dic 23:30): la tela va da linea
+     a linea su cinque moduli (righe 1–5). Nome del video in testa (HTML), sabbia nei primi tre
+     moduli con la base space/8 sopra la linea, così la linea resta libera; sotto la linea
+     «Video starts / Ends» come etichette dell'asse (HTML), poi le parentesi delle emozioni. */
+  const M = h / 5
   const ROW = 21
-  const y0 = 0
-  const hh = (h * 3) / 4
-  const base = y0 + hh
+  const y0 = 32
+  const base = 3 * M - 8
+  const hh = base - y0
   const css = getComputedStyle(document.documentElement)
   const bg = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
   const muted = css.getPropertyValue('--brand-neutral-300').trim() || '#aaa'
@@ -538,7 +541,6 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
   heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT, 0)
   const ly = base - LIMIT * hh
   g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
-  /* «Limit» a space/8 dalla linea del margine, come tutti i testi. */
   g.fillStyle = bg
   g.fillRect(6, ly - 18, g.measureText('Limit').width + 4, 15)
   g.fillStyle = muted
@@ -548,7 +550,7 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
   g.lineWidth = 1
   const X = (t: number) => (t / SPAN) * w
   shown.forEach((p, i) => {
-    const yb = base + 10 + i * ROW
+    const yb = 3 * M + 40 + i * ROW
     spans(faceFn(k, p.e)).forEach(([a, b]) => {
       const xa = Math.round(X(a)) + 0.5
       const xb = Math.round(X(b)) - 0.5
@@ -613,13 +615,14 @@ function StepFaceVideo(k: number) {
         : `Your face showed ${listNames(others)}, not ${lower(own)}.`
   return {
     label: 'Your face',
-    kicker: `${videoName(k)} video`,
+    kicker: '',
     title,
     sub: '',
     kind: 'face' as const,
     chart: (
       <div className={styles.gFace}>
         <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
+        <span className={`${styles.gTagL} t-label-small`}>{videoName(k)} video</span>
         <div className={`${styles.gEnds} t-label-small`}>
           <span>Video starts</span>
           <span>Ends</span>
@@ -679,7 +682,7 @@ function StepBody() {
           draw: (g, w, h) => {
             /* Sopra la sabbia, la parentesi con i secondi: la sabbia si ferma 18 sotto. */
             const y0 = TAG + 18
-            const hh = h - y0
+            const hh = h - 8 - y0
             heap(g, bodyAdd(k), 0, SPAN, 0, y0, w, hh, 41 + k * 13, null)
             if (st.first === null || st.seconds < 0.5) return
             const css = getComputedStyle(document.documentElement)
@@ -727,13 +730,13 @@ function StepFast() {
           value: r.you === null ? '–' : `${r.you - r.mu < 0 ? '−' : '+'}${Math.abs(r.you - r.mu).toFixed(1)} s`,
           on: r.faster,
           draw: (g, w, h) => {
-            heap(g, gauss([r.mu, r.sd]), 0, SPAN, 0, TAG, w, h - TAG, 51 + r.k, null, r.faster ? 0.55 : 0.3)
+            heap(g, gauss([r.mu, r.sd]), 0, SPAN, 0, TAG, w, h - 8 - TAG, 51 + r.k, null, r.faster ? 0.55 : 0.3)
             if (r.you === null) return
             const x = (r.you / SPAN) * w
             g.fillStyle = SAND
             g.globalAlpha = r.faster ? 1 : 0.5
             const lw = r.faster ? 3 : 1
-            g.fillRect(Math.round(x - lw / 2), TAG, lw, h - TAG)
+            g.fillRect(Math.round(x - lw / 2), TAG, lw, h - 8 - TAG)
             g.globalAlpha = 1
           },
         }))}
