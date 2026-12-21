@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Logo } from '../site/components/Logo'
 import styles from './AppHeader.module.css'
 
@@ -10,12 +11,14 @@ type Props = {
   label: string
   /** Non più usato: i margini sono space/20 ovunque. */
   inset?: 'grid' | 'page' | 'j'
+  /** Al posto del logotipo, es. la freccia indietro nei passi dopo il primo. */
+  lead?: ReactNode
 }
 
-export function AppHeader({ label }: Props) {
+export function AppHeader({ label, lead }: Props) {
   return (
     <header className={styles.header}>
-      <Logo height={8.736} />
+      {lead ?? <Logo height={8.736} />}
       <p className={`${styles.label} t-overline`}>{label}</p>
     </header>
   )

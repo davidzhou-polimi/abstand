@@ -1,0 +1,13 @@
+.page { --bg: var(--color-background-inverse); position: relative; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-background-inverse); color: var(--color-text-on-dark-primary); }
+.sec { color: var(--color-text-on-dark-secondary); }
+.label { display: flex; align-items: center; gap: var(--space-4); }
+.mod { margin-left: var(--space-12); }
+.rows { position: relative; flex: 1; padding: var(--space-40) var(--space-20) 0; display: flex; flex-direction: column; gap: var(--space-20); }
+.row { display: flex; gap: var(--space-16); align-items: flex-start; }
+.txt { flex: 1; min-height: 40px; display: flex; flex-direction: column; justify-content: center; }
+.txt .t-heading-h6 { text-wrap: balance; }
+.side { min-height: 40px; display: flex; align-items: center; }
+.sq { flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; background: var(--color-text-on-dark-primary); color: var(--color-text-primary); }
+.sq svg { display: block; }
+.dy { display: block; margin-top: var(--space-8); }
+.end { position: relative; padding: var(--space-48) var(--space-20) var(--space-20); }

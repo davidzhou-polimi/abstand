@@ -216,10 +216,15 @@
   color: var(--brand-neutral-300);
 }
 
-/* ── Giro 8 · Referto a step, senza griglia ── */
+/* ── Giro 8 · Referto a step; dal 21 dic con la griglia del brand dietro (struttura) ── */
 .steps {
+  --bg: var(--color-background-inverse);
   display: flex;
   flex-direction: column;
+}
+
+.steps > :not([aria-hidden]) {
+  position: relative;
 }
 
 .progress {

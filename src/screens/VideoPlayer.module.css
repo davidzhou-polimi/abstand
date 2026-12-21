@@ -203,3 +203,8 @@
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
 }
+
+/* Lezione finita: il pulsante porta alla fine della lezione (WIP, 21 dic). */
+.complete {
+  margin-top: var(--space-24);
+}

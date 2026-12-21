@@ -757,6 +757,8 @@ export function ReportSteps() {
     n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
     <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
+      {/* David (21 dic): la griglia del brand anche sulle storie del referto. */}
+      <WebGrid margin="--space-12" cols={4} />
       <AppHeader label="Resonance report" inset="j" />
       <nav className={styles.progress} aria-label="Steps">
         {Array.from({ length: N }, (_, j) => j + 1).map((i) => (
@@ -774,9 +776,9 @@ export function ReportSteps() {
       <div className={styles.stepHead}>
         {/* Occhiello sempre presente e blocco di altezza fissa: il titolo parte sempre dalla
            stessa quota (David, 23:34: «i testi salgono e scendono»). */}
-        {step.kicker && <p className={`${styles.cardSub} t-label-default`}>{keep(step.kicker)}</p>}
-        <p className="t-heading-h4">{keep(step.title)}</p>
-        {step.sub && <p className={`${styles.cardSub} t-label-default`}>{keepAll(step.sub)}</p>}
+        {step.kicker && <p className={`${styles.cardSub} t-label-default outline`}>{keep(step.kicker)}</p>}
+        <p className="t-heading-h4 outline">{keep(step.title)}</p>
+        {step.sub && <p className={`${styles.cardSub} t-body-small outline`}>{keepAll(step.sub)}</p>}
       </div>
       <div className={styles.stepCta}>
         {n < N ? (

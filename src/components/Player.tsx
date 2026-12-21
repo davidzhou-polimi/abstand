@@ -88,6 +88,7 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
   useEffect(() => {
     let alive = true
     setCues([])
+    if (!video.captions) return
     fetch(video.captions)
       .then((r) => (r.ok ? r.text() : ''))
       .then((text) => alive && setCues(parseVtt(text)))
@@ -197,7 +198,7 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
           if (el.buffered.length && el.duration) setBuffered(el.buffered.end(el.buffered.length - 1) / el.duration)
         }}
       >
-        <track kind="subtitles" src={video.captions} srcLang="en" label="English" default />
+        {video.captions && <track kind="subtitles" src={video.captions} srcLang="en" label="English" default />}
       </video>
 
       {captionsOn && cue.length > 0 && (

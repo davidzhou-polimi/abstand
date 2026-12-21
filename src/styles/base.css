@@ -117,3 +117,11 @@ img {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Contorno sulle lettere (Brand book, cap. 05): ogni lettera sopra la griglia ha un contorno
+   del colore del fondo, il 10% del corpo e mai meno di 3. In CSS il tratto è centrato sul bordo,
+   quindi il doppio. --bg è il fondo su cui sta il testo. */
+.outline {
+  -webkit-text-stroke: max(6px, 0.2em) var(--bg, var(--color-background-canvas));
+  paint-order: stroke fill;
+}
