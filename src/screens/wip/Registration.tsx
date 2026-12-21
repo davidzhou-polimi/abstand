@@ -76,7 +76,9 @@ export function Registration() {
           </div>
           <h1 className="t-heading-h2">Become a member</h1>
           <p className={`t-body-default ${s.sec} ${s.coverMeta}`}>
-            {PROFILES[profile].name}, assessed today. Resonance report No.&nbsp;{reportNo}.
+            {PROFILES[profile].name}, assessed today.
+            <br />
+            Resonance report No.&nbsp;{reportNo}.
           </p>
         </Cover>
       )}
@@ -106,7 +108,10 @@ export function Registration() {
               <div className={s.card}>
                 <span className={s.cardIcon}><ProfileRings profile={profile} size={32} /></span>
                 <span className={s.cardText}>
-                  <span className={`t-overline ${s.sec}`}>Resonance report   No. {reportNo}</span>
+                  <span className={`t-overline ${s.sec} ${s.meta}`}>
+                    <span>Resonance report</span>
+                    <span>No. {reportNo}</span>
+                  </span>
                   <span className="t-heading-h6">{PROFILES[profile].name}</span>
                 </span>
                 <span className={`t-label-small ${s.sec}`}>Today</span>

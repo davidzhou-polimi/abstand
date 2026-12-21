@@ -8,3 +8,5 @@
    copertina è più alta di space/80 e il nucleo sta fra la riga di Exposure e il titolo. */
 .core { height: calc(260px + var(--space-80)); }
 .core img { top: -20px; -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 40%, #000 50%, transparent 58%); mask-image: linear-gradient(to bottom, transparent 30%, #000 40%, #000 50%, transparent 58%); }
+/* Il piatto ha il disco pieno #171615: invertito resta grigio, la luminosità lo porta al fondo. */
+.plate img { filter: invert(1) brightness(1.1); }

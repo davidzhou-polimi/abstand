@@ -67,11 +67,11 @@
   flex-direction: column;
 }
 
-/* Le scritte in basso, sopra il menu (84) con space/40 di respiro. */
+/* Le scritte in basso, sopra il menu (84) e l’area sicura, con space/20 di respiro. */
 .screen {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-20) calc(84px + var(--space-40) + var(--safe-bottom));
+  padding: 0 var(--space-20) calc(84px + var(--space-20) + var(--safe-bottom));
 }
 
 .lead {

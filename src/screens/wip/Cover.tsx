@@ -12,7 +12,7 @@ type Props = { ring?: 'outer' | 'core'; tone?: 'light' | 'dark'; src?: string; c
 export function Cover({ ring = 'outer', tone = 'light', src, children }: Props) {
   return (
     <>
-      <div className={`${s.hero} ${tone === 'dark' ? s.dark : ''} ${ring === 'core' ? s.core : ''}`} aria-hidden="true">
+      <div className={`${s.hero} ${tone === 'dark' ? s.dark : ''} ${ring === 'core' ? s.core : ''} ${src ? s.plate : ''}`} aria-hidden="true">
         <img src={src ?? (ring === 'core' ? core : outer)} alt="" />
       </div>
       <div className={s.top}>{children}</div>
