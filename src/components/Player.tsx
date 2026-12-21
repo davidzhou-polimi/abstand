@@ -1,24 +1,28 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { Icon, type IconName } from './Icon'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { Icon } from './Icon'
 import type { Video } from '../data/videos'
 import styles from './Player.module.css'
 
-/* Player video vero. Disegno del player della riga G (Figma 1101:10200), 402 × 226, e della
-   sua copia ridotta in «Personalized program», 354 × 199 con raggio radius/sm: le misure
-   sono quelle a 402 px e scalano con la larghezza (unità --u = 1/402 della larghezza).
-   Orizzontale, con i sottotitoli dentro il video e niente fascia sotto (decisione di David).
-   Lo stile del player è ancora in discussione: qui cambia solo il funzionamento.
-   Durante la riproduzione i comandi spariscono dopo qualche secondo; un tocco sul video
-   li fa tornare. I sottotitoli si vedono quando i comandi non ci sono. */
+/* Player video vero, disegno «A Corso» (decisore feed, giro 9, scelta di David 18 dic; Figma L 1439:7234).
+   In alto: indietro (se c'è) e titolo al centro. Al centro: −10 s, play/pausa nel quadrato col
+   raggio del logo (40%), +10 s. In basso tutto ciò che riguarda la visione, come nei player che
+   si usano già: a sinistra tempo trascorso e durata vicini, a destra CC e schermo intero
+   (David, 20 dic), sotto la barra a tutta larghezza. Misure fisse dai token, così il player si
+   adatta a ogni larghezza senza rimpicciolire i comandi. Sottotitoli dentro il video, sempre
+   visibili quando sono accesi: con i comandi in vista salgono sopra la riga in basso.
+   A fine video il player si ferma con i comandi visibili e play lo fa ripartire dall'inizio
+   (David, 20 dic: nelle lezioni niente passaggio automatico alla schermata dopo). */
 type Props = {
   video: Video
   label: string
   rounded?: boolean
-  /* Alla fine del video (nelle lezioni porta a «Lesson complete»). */
+  /* Elemento in alto a sinistra (nelle lezioni la freccia indietro). */
+  lead?: ReactNode
+  /* Alla fine del video. Solo nel programma, che passa all'attivazione (David, 17 dic);
+     nelle lezioni il video si ferma e basta. */
   onEnded?: () => void
 }
 
-const SPEEDS = [1, 1.25, 1.5, 0.75]
 const HIDE_AFTER = 2500
 
 const mmss = (s: number) => {
@@ -26,32 +30,42 @@ const mmss = (s: number) => {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
-/* Le icone scalano con il player: l'Icon riempie il riquadro da 24 --u. */
-function PlayerIcon({ name }: { name: IconName }) {
-  return (
-    <span className={styles.iconBox}>
-      <Icon name={name} className={styles.iconFill} />
-    </span>
-  )
+type Cue = { start: number; end: number; lines: string[] }
+
+const seconds = (stamp: string) =>
+  stamp
+    .trim()
+    .split(':')
+    .reduce((total, part) => total * 60 + Number(part.replace(',', '.')), 0)
+
+/* Legge i blocchi «00:00:00.940 --> 00:00:03.030» seguiti dalle righe di testo. */
+function parseVtt(text: string): Cue[] {
+  return text
+    .replace(/\r/g, '')
+    .split(/\n\n+/)
+    .flatMap((block) => {
+      const rows = block.split('\n')
+      const at = rows.findIndex((row) => row.includes('-->'))
+      if (at < 0) return []
+      const [from, to] = rows[at].split('-->')
+      const lines = rows.slice(at + 1).filter(Boolean)
+      return lines.length ? [{ start: seconds(from), end: seconds(to.trim().split(/\s+/)[0]), lines }] : []
+    })
 }
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 
-export function Player({ video, label, rounded = false, onEnded }: Props) {
+export function Player({ video, label, rounded = false, lead, onEnded }: Props) {
   const box = useRef<HTMLElement>(null)
   const media = useRef<HTMLVideoElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const hideTimer = useRef<number | undefined>(undefined)
 
   const [playing, setPlaying] = useState(false)
-  const [started, setStarted] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [buffered, setBuffered] = useState(0)
-  const [muted, setMuted] = useState(false)
-  const [speed, setSpeed] = useState(0)
   const [captionsOn, setCaptionsOn] = useState(true)
-  const [cue, setCue] = useState<string[]>([])
   const [controls, setControls] = useState(true)
   const [seeking, setSeeking] = useState(false)
 
@@ -66,21 +80,31 @@ export function Player({ video, label, rounded = false, onEnded }: Props) {
 
   useEffect(() => () => window.clearTimeout(hideTimer.current), [])
 
-  /* Sottotitoli: la traccia resta nascosta e il testo lo disegna il player, dentro il video. */
+  /* Sottotitoli: il player legge da sé il file .vtt e disegna il testo dentro il video. Non si
+     usa la traccia del browser, che in alcuni casi (tipo del file, altra origine) non carica
+     niente e lascia i sottotitoli accesi ma vuoti. La traccia resta solo per lo schermo intero
+     dell'iPhone, che disegna da sé i sottotitoli. */
+  const [cues, setCues] = useState<Cue[]>([])
   useEffect(() => {
-    const el = media.current
-    if (!el) return
-    const textTrack = el.textTracks[0]
-    if (!textTrack) return
-    textTrack.mode = 'hidden'
-    const update = () => {
-      const active = textTrack.activeCues
-      const text = active && active.length ? (active[0] as VTTCue).text : ''
-      setCue(text ? text.split('\n') : [])
+    let alive = true
+    setCues([])
+    fetch(video.captions)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((text) => alive && setCues(parseVtt(text)))
+      .catch(() => undefined)
+    return () => {
+      alive = false
     }
-    textTrack.addEventListener('cuechange', update)
-    return () => textTrack.removeEventListener('cuechange', update)
   }, [video.captions])
+
+  /* La traccia del browser resta nascosta, altrimenti i sottotitoli comparirebbero due volte. */
+  useEffect(() => {
+    const textTrack = media.current?.textTracks[0]
+    if (textTrack) textTrack.mode = 'hidden'
+  }, [video.captions])
+
+  const active = cues.find((c) => time >= c.start && time < c.end)
+  const cue = active ? active.lines : []
 
   const toggle = () => {
     const el = media.current
@@ -133,20 +157,6 @@ export function Player({ video, label, rounded = false, onEnded }: Props) {
     wake()
   }
 
-  const nextSpeed = () => {
-    const i = (speed + 1) % SPEEDS.length
-    setSpeed(i)
-    if (media.current) media.current.playbackRate = SPEEDS[i]
-    wake()
-  }
-
-  const toggleMute = () => {
-    if (!media.current) return
-    media.current.muted = !media.current.muted
-    setMuted(media.current.muted)
-    wake()
-  }
-
   const progress = duration ? time / duration : 0
   const showControls = controls || !playing
 
@@ -168,7 +178,6 @@ export function Player({ video, label, rounded = false, onEnded }: Props) {
         onClick={() => (playing && !showControls ? wake() : toggle())}
         onPlay={() => {
           setPlaying(true)
-          setStarted(true)
           wake()
         }}
         onPause={() => {
@@ -192,7 +201,7 @@ export function Player({ video, label, rounded = false, onEnded }: Props) {
       </video>
 
       {captionsOn && cue.length > 0 && (
-        <p className={styles.caption} aria-live="off">
+        <p className={`${styles.caption} t-label-default`} aria-live="off">
           {cue.map((line) => (
             <span key={line}>{line}</span>
           ))}
@@ -200,66 +209,71 @@ export function Player({ video, label, rounded = false, onEnded }: Props) {
       )}
 
       <div className={styles.controls} aria-hidden={!showControls}>
-        {/* Prima del play resta il titolo del video; poi lascia spazio all'immagine. */}
-        {!started && <p className={styles.label}>{label}</p>}
-        <button
-          type="button"
-          className={styles.cc}
-          aria-pressed={captionsOn}
-          aria-label="Subtitles"
-          onClick={() => {
-            setCaptionsOn((on) => !on)
-            wake()
-          }}
-        >
-          <span>CC</span>
-        </button>
-        <button type="button" className={styles.rewind} aria-label="Back 10 seconds" onClick={() => skip(-10)}>
-          <PlayerIcon name="rewind-10" />
-          <span className={styles.seconds}>10</span>
-        </button>
-        <button type="button" className={styles.play} aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
-          <PlayerIcon name={playing ? 'pause' : 'play'} />
-        </button>
-        <button type="button" className={styles.forward} aria-label="Forward 10 seconds" onClick={() => skip(10)}>
-          <PlayerIcon name="forward-10" />
-          <span className={styles.seconds}>10</span>
-        </button>
-        <div
-          ref={track}
-          className={styles.track}
-          role="slider"
-          tabIndex={0}
-          aria-label="Position"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(duration)}
-          aria-valuenow={Math.round(time)}
-          aria-valuetext={`${mmss(time)} of ${mmss(duration)}`}
-          onPointerDown={onTrackDown}
-          onPointerMove={(e) => seeking && seekTo(e.clientX)}
-          onPointerUp={() => setSeeking(false)}
-          onPointerCancel={() => setSeeking(false)}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') skip(-5)
-            if (e.key === 'ArrowRight') skip(5)
-          }}
-        >
-          <span className={styles.buffered} />
-          <span className={styles.elapsed} />
-          <span className={styles.thumb} />
+        <div className={styles.top}>
+          <span className={styles.lead}>{lead}</span>
+          <p className={`${styles.label} t-label-small`}>{label}</p>
+          <span />
         </div>
-        <button type="button" className={styles.volume} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted} onClick={toggleMute}>
-          <PlayerIcon name={muted ? 'volume-off' : 'volume'} />
-        </button>
-        <p className={styles.time}>
-          {mmss(time)} / {mmss(duration)}
-        </p>
-        <button type="button" className={styles.speed} aria-label="Playback speed" onClick={nextSpeed}>
-          {SPEEDS[speed]}×
-        </button>
-        <button type="button" className={styles.fullscreen} aria-label="Full screen" onClick={fullscreen}>
-          <PlayerIcon name="fullscreen" />
-        </button>
+
+        <div className={styles.center}>
+          <button type="button" className={styles.skip} aria-label="Back 10 seconds" onClick={() => skip(-10)}>
+            <Icon name="rewind-10" size={28} />
+          </button>
+          <button type="button" className={styles.play} aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
+            <Icon name={playing ? 'pause' : 'play'} />
+          </button>
+          <button type="button" className={styles.skip} aria-label="Forward 10 seconds" onClick={() => skip(10)}>
+            <Icon name="forward-10" size={28} />
+          </button>
+        </div>
+
+        <div className={styles.bottom}>
+          <div className={styles.bar}>
+            <p className={`${styles.times} t-label-small`}>
+              <span>{mmss(time)}</span>
+              <span className={styles.total}> / {mmss(duration)}</span>
+            </p>
+            <span className={styles.tools}>
+              <button
+                type="button"
+                className={styles.icon}
+                aria-pressed={captionsOn}
+                aria-label="Subtitles"
+                onClick={() => {
+                  setCaptionsOn((on) => !on)
+                  wake()
+                }}
+              >
+                <span className={`${styles.cc} t-label-small`}>CC</span>
+              </button>
+              <button type="button" className={styles.icon} aria-label="Full screen" onClick={fullscreen}>
+                <Icon name="fullscreen" />
+              </button>
+            </span>
+          </div>
+          <div
+            ref={track}
+            className={styles.track}
+            role="slider"
+            tabIndex={0}
+            aria-label="Position"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(duration)}
+            aria-valuenow={Math.round(time)}
+            aria-valuetext={`${mmss(time)} of ${mmss(duration)}`}
+            onPointerDown={onTrackDown}
+            onPointerMove={(e) => seeking && seekTo(e.clientX)}
+            onPointerUp={() => setSeeking(false)}
+            onPointerCancel={() => setSeeking(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') skip(-5)
+              if (e.key === 'ArrowRight') skip(5)
+            }}
+          >
+            <span className={styles.buffered} />
+            <span className={styles.elapsed} />
+          </div>
+        </div>
       </div>
     </section>
   )
