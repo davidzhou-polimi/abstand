@@ -1,22 +1,31 @@
 /* Exposure (18 dic, decisioni di David): un feed di video brevi (1–3 minuti) di persone vere
    che provano emozioni forti, fatto dal Resonance report. Si scorre almeno quindici minuti al
-   giorno, poi si può continuare. I video qui sono segnaposto: le immagini le mette David. */
+   giorno, poi si può continuare. Per ora ogni video è un fotogramma fermo dei video scelti per
+   Exposure (David, 22 dic); fonti in web-app/exposure-video/frame-feed fra i file del progetto. */
+import despair from '../assets/exposure/despair.webp'
+import despair2 from '../assets/exposure/despair-2.webp'
+import euphoria from '../assets/exposure/euphoria.webp'
+import panic from '../assets/exposure/panic.webp'
+import rage from '../assets/exposure/rage.webp'
+import rage2 from '../assets/exposure/rage-2.webp'
+import revulsion from '../assets/exposure/revulsion.webp'
+
 export type Emotion = 'Euphoria' | 'Rage' | 'Despair' | 'Revulsion' | 'Panic'
 
-export type Clip = { emotion: Emotion; seconds: number }
+export type Clip = { emotion: Emotion; seconds: number; frame: string }
 
 /* Più rabbia e disperazione: è un esempio di composizione presa da un referto. */
 export const FEED: Clip[] = [
-  { emotion: 'Euphoria', seconds: 95 },
-  { emotion: 'Rage', seconds: 100 },
-  { emotion: 'Despair', seconds: 72 },
-  { emotion: 'Rage', seconds: 140 },
-  { emotion: 'Panic', seconds: 125 },
-  { emotion: 'Despair', seconds: 110 },
-  { emotion: 'Revulsion', seconds: 64 },
-  { emotion: 'Rage', seconds: 88 },
-  { emotion: 'Despair', seconds: 150 },
-  { emotion: 'Panic', seconds: 76 },
+  { emotion: 'Euphoria', seconds: 95, frame: euphoria },
+  { emotion: 'Rage', seconds: 100, frame: rage },
+  { emotion: 'Despair', seconds: 72, frame: despair },
+  { emotion: 'Rage', seconds: 140, frame: rage2 },
+  { emotion: 'Panic', seconds: 125, frame: panic },
+  { emotion: 'Despair', seconds: 110, frame: despair2 },
+  { emotion: 'Revulsion', seconds: 64, frame: revulsion },
+  { emotion: 'Rage', seconds: 88, frame: rage },
+  { emotion: 'Despair', seconds: 150, frame: despair },
+  { emotion: 'Panic', seconds: 76, frame: panic },
 ]
 
 /* Giorno della settimana di Exposure e tempo già guardato oggi nella demo (3:40 → «11:20 left today»). */

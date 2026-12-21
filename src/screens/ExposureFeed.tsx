@@ -11,7 +11,7 @@ import styles from './ExposureFeed.module.css'
    per la barra di stato; in basso una sfumatura sola copre didascalia, barra e menu (niente
    maschere). La barra è la durata del video in corso; il tempo che manca a oggi è nel testo.
    Dopo quindici minuti scende un avviso in alto che sparisce da solo.
-   Demo: i video sono segnaposto e la barra avanza da sola. */
+   Demo: ogni video è un suo fotogramma fermo e la barra avanza da sola. */
 export function ExposureFeed() {
   const [active, setActive] = useState(0)
   const [toast, setToast] = useState<'hidden' | 'shown' | 'gone'>('hidden')
@@ -64,7 +64,7 @@ export function ExposureFeed() {
               className={styles.clip}
               aria-label={`${clip.emotion}, ${mmss(clip.seconds)}`}
             >
-              <span className={`${styles.placeholder} t-label-small`}>Video placeholder</span>
+              <img src={clip.frame} alt="" className={styles.frame} loading={index < 2 ? 'eager' : 'lazy'} />
               <div className={styles.caption}>
                 <p className="t-heading-h5">{clip.emotion}</p>
                 <p className={`${styles.meta} t-label-small`}>

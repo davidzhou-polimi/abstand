@@ -12,7 +12,7 @@ export function ExposureIntro() {
   /* Dalla seconda volta il menu porta dritto al feed; ?intro=1 la mostra di nuovo. */
   const [params] = useSearchParams()
   if (exposureSeen() && !params.has('intro')) return <Navigate to="/exposure/feed" replace />
-  const front = FEED[1]
+  const [front, left, right] = [FEED[1], FEED[2], FEED[4]]
   const start = () => {
     markExposureSeen()
     navigate('/exposure/feed')
@@ -20,10 +20,10 @@ export function ExposureIntro() {
   return (
     <div className={styles.page} data-tone="dark">
       <div className={styles.fan} aria-hidden="true">
-        <span className={`${styles.card} ${styles.left}`} />
-        <span className={`${styles.card} ${styles.right}`} />
+        <img src={left.frame} alt="" className={`${styles.card} ${styles.left}`} />
+        <img src={right.frame} alt="" className={`${styles.card} ${styles.right}`} />
         <span className={`${styles.card} ${styles.front}`}>
-          <span className={`${styles.placeholder} t-label-small`}>Video placeholder</span>
+          <img src={front.frame} alt="" />
           <span className={styles.cardLabel}>
             <span className="t-label-default">{front.emotion}</span>
             <span className={`${styles.muted} t-label-small`}>{mmss(front.seconds)}</span>
