@@ -5,6 +5,7 @@ import { Button } from '../components/Button'
 import { STATUS_BAR, WebGrid } from '../components/WebGrid'
 import type { GridMetrics } from '../site/components/grid'
 import { AREA_NAME, FILM_ORDER, sampleFilms, type Emotion } from '../data/report'
+import { userProfile } from '../data/payload'
 import styles from './ReportSix.module.css'
 
 /* Referto, giro 6 (17 dic 2026). Commenti di David all'anteprima del giro 5: griglia
@@ -31,7 +32,7 @@ function rng(seed: number) {
    quando reagisce la pelle, e come si distribuiscono i tempi delle persone già misurate. ── */
 type Face = { emotion: Emotion; at: number; seconds: number; a: number }
 type Video = { face: Face[]; body: { at: number; pct: number; hold: number }; others: { face: [number, number]; body: [number, number] } }
-const VIDEOS: Video[] = [
+const EXPOSED: Video[] = [
   { face: [{ emotion: 'joy', at: 9, seconds: 4, a: 0.55 }], body: { at: 11, pct: 18, hold: 4 }, others: { face: [8.5, 2.2], body: [11, 3] } },
   {
     face: [{ emotion: 'disgust', at: 5.5, seconds: 4, a: 0.6 }, { emotion: 'anger', at: 7, seconds: 3, a: 0.5 }],
@@ -55,16 +56,33 @@ const VIDEOS: Video[] = [
   },
 ]
 
+/* L'esempio segue il profilo del QR (David, 22 dic): i dati veri si collegano dopo Natale (ramo
+   referto-dati-qr), ma un Absolute non deve leggere le reazioni di un Exposed. Disguised: il volto
+   resta sotto il limite; Dramatic: ci resta il corpo; Absolute: tutti e due. */
+const CALM = [6, 9, 12, 5, 10]
+let example: { profile: number; videos: Video[] } | null = null
+function videos(): Video[] {
+  const profile = userProfile()
+  if (example?.profile !== profile) {
+    const [face, body] = [profile >= 3, profile === 2 || profile === 4]
+    example = {
+      profile,
+      videos: EXPOSED.map((v, k) => ({ ...v, face: face ? v.face : [], body: body ? v.body : { ...v.body, pct: CALM[k] } })),
+    }
+  }
+  return example.videos
+}
+
 const sig = (x: number) => 1 / (1 + Math.exp(-x))
 const faceFn = (k: number, e: Emotion) => (t: number) =>
   0.04 +
-  VIDEOS[k].face
+  videos()[k].face
     .filter((f) => f.emotion === e)
     .reduce((s, f) => s + f.a * sig((t - f.at) / 0.35) * sig((f.at + f.seconds - t) / 0.5), 0) +
   Math.sin(t * 2.3 + k) * 0.008
 /* Pelle in «% sopra il riposo» scalata così che il limite (+25%) cada a 0,2, come il tratteggio della macchina. */
 const bodyFn = (k: number) => (t: number) => {
-  const { at, pct, hold } = VIDEOS[k].body
+  const { at, pct, hold } = videos()[k].body
   const p = pct / 125
   if (t < at) return 0.04 + Math.sin(t * 1.3 + k) * 0.006
   const up = p * (1 - Math.exp(-(t - at) / 1.1))
@@ -78,7 +96,7 @@ const START = [0.04, 0.07, 0.1, 0.3, 0.16]
 const REL = LIMIT - 0.04
 const relLimit = (k: number) => START[k] + REL
 const bodyRel = (k: number) => (t: number) => {
-  const { at, pct, hold } = VIDEOS[k].body
+  const { at, pct, hold } = videos()[k].body
   const next = k < 4 ? START[k + 1] : START[k]
   const drift = Math.min(1, Math.max(0, (t - 17) / 8))
   const base = START[k] + (next - START[k]) * drift * drift * (3 - 2 * drift)
@@ -90,7 +108,7 @@ const bodyRel = (k: number) => (t: number) => {
 }
 /* Solo quanto il video ha aggiunto: la curva meno il livello di partenza (niente linea visibile). */
 const bodyAdd = (k: number) => (t: number) => {
-  const { at, pct, hold } = VIDEOS[k].body
+  const { at, pct, hold } = videos()[k].body
   if (t < at) return 0.04 + Math.sin(t * 1.3 + k) * 0.006
   const up = (pct / 125) * (1 - Math.exp(-(t - at) / 1.1))
   const down = t > at + hold ? Math.exp(-(t - at - hold) / 1.6) : 1
@@ -255,8 +273,8 @@ function Row({ label, value, sub, h, children }: { label: string; value: ReactNo
 /* ── Schermata 1 · Il volto lungo i cinque video ── */
 function Overview({ m }: { m: GridMetrics }) {
   const L = lines(m)
-  const counts = FILM_ORDER.map((e) => VIDEOS.filter((_, k) => above(faceFn(k, e)).seconds >= 0.5).length)
-  const total = FILM_ORDER.map((e) => VIDEOS.reduce((s, _, k) => s + above(faceFn(k, e)).seconds, 0))
+  const counts = FILM_ORDER.map((e) => videos().filter((_, k) => above(faceFn(k, e)).seconds >= 0.5).length)
+  const total = FILM_ORDER.map((e) => videos().reduce((s, _, k) => s + above(faceFn(k, e)).seconds, 0))
   let top = 0
   FILM_ORDER.forEach((_, i) => {
     if (counts[i] > counts[top] || (counts[i] === counts[top] && total[i] > total[top])) top = i
@@ -284,7 +302,7 @@ function Overview({ m }: { m: GridMetrics }) {
         <div className={styles.row} style={{ height: 28 }}>
           <span style={{ width: LABEL_W }} />
           <div className={styles.rowPlot}>
-            {VIDEOS.map((_, k) => (
+            {videos().map((_, k) => (
               <Link
                 key={k}
                 to={`/report/sei?s=2&v=${k + 1}`}
@@ -327,7 +345,7 @@ function Card({ m, from, to, label, title, sub, children }: {
 const joinNames = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1].toLowerCase()}`)
 
 function OneVideo({ m, k, setK }: { m: GridMetrics; k: number; setK: (k: number) => void }) {
-  const v = VIDEOS[k]
+  const v = videos()[k]
   const f = faceStats(k)
   const b = bodyStats(k)
   const name = AREA_NAME[sampleFilms[k].film]
@@ -343,7 +361,7 @@ function OneVideo({ m, k, setK }: { m: GridMetrics; k: number; setK: (k: number)
     <>
       <OnLine m={m} line={0} edge="top">
         <div className={styles.tabs}>
-          {VIDEOS.map((_, i) => (
+          {videos().map((_, i) => (
             <button key={i} type="button" onClick={() => setK(i)} className={`${styles.tab} ${styles.mask} t-label-small ${i === k ? styles.tabOn : ''}`}>
               {pad(i + 1)}
             </button>
@@ -525,13 +543,7 @@ function spans(fn: (t: number) => number) {
 /* Coordinatore (21 dic 23:51, «troppo vuoti»): la scala del volto arriva in cima al grafico con il
    cumulo più alto di tutti e cinque i video. È la stessa in ogni step, quindi il limite resta alla
    stessa quota e i video si confrontano. */
-const FACE_MAX = (() => {
-  let m = LIMIT
-  VIDEOS.forEach((_, k) => (Object.keys(AREA_NAME) as Emotion[]).forEach((e) => {
-    for (let t = 0; t <= SPAN; t += 0.1) m = Math.max(m, Math.min(1, faceFn(k, e)(t)))
-  }))
-  return m
-})()
+const FACE_MAX = 0.05 + Math.max(...EXPOSED.flatMap((v) => v.face.map((f) => f.a)))
 const faceScaled = (k: number, e: Emotion) => (t: number) => faceFn(k, e)(t) / FACE_MAX
 
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
@@ -641,14 +653,13 @@ function StepFaceVideo(k: number) {
     ),
   }
 }
-/* Come sullo schermo della macchina: sopra il grafico i cinque video
 /* Come sullo schermo della macchina: sopra il grafico i cinque video in Mono maiuscolo
    (nome e dato in Label/Small; David 21:58: design pulito e clinico, non da strumento), sotto ogni tratto la sua
    parentesi sottile. È il livello dei dati, sopra la sabbia. */
 function VideoHeads({ data, below }: { data?: (k: number) => ReactNode; below?: boolean }) {
   return (
     <div className={`${styles.videoNames} ${below ? styles.videoNamesBelow : ''}`}>
-      {VIDEOS.map((_, k) => (
+      {videos().map((_, k) => (
         <span key={k}>
           <span className="t-label-small">{videoName(k)}</span>
           {data && <span className={`${styles.videoNo} t-label-small`}>{data(k)}</span>}
@@ -661,7 +672,7 @@ function VideoHeads({ data, below }: { data?: (k: number) => ReactNode; below?: 
 function VideoBrackets() {
   return (
     <div className={styles.videoBrackets}>
-      {VIDEOS.map((_, k) => (
+      {videos().map((_, k) => (
         <span key={k} />
       ))}
     </div>
@@ -671,16 +682,17 @@ function VideoBrackets() {
 
 /* Step 2 · Il corpo: la pelle lungo i cinque video, con i secondi oltre il limite. */
 function StepBody() {
-  const stats = VIDEOS.map((_, k) => bodyRelStats(k))
+  const stats = videos().map((_, k) => bodyRelStats(k))
   let most = 0
   stats.forEach((st, k) => {
     if (st.seconds > stats[most].seconds) most = k
   })
+  const reacted = stats[most].seconds >= 0.5
   return {
     label: 'Your body',
     kicker: 'All five videos',
-    title: `${videoName(most)} moved your body the most.`,
-    sub: `${Math.round(stats[most].seconds)} seconds of reaction. Each video counts only what it added to how your body already was.`,
+    title: reacted ? `${videoName(most)} moved your body the most.` : 'Your body stayed under the limit.',
+    sub: `${reacted ? `${Math.round(stats[most].seconds)} seconds of reaction. ` : ''}Each video counts only what it added to how your body already was.`,
     chart: (
       <div className={styles.stepChart}>
         <div className={`${styles.stepRow} ${styles.bodyRow}`}>
@@ -715,7 +727,7 @@ function StepBody() {
           />
         </div>
         <VideoBrackets />
-        <VideoHeads below data={(k) => `+${VIDEOS[k].body.pct}%`} />
+        <VideoHeads below data={(k) => `+${videos()[k].body.pct}%`} />
       </div>
     ),
   }
@@ -724,17 +736,23 @@ function StepBody() {
 /* Step 3 · Quanto in fretta: una riga per video, la sabbia è quando hanno reagito le
    persone misurate prima, la linea sei tu. Tempi dall'inizio del video, uguale per tutti. */
 function StepFast() {
-  const rows = VIDEOS.map((v, k) => {
-    const you = faceStats(k).first
-    const [mu, sd] = v.others.face
+  /* Se il volto non ha mai passato il limite si guarda il corpo; se nemmeno quello, resta la sabbia. */
+  const face = videos().some((_, k) => faceStats(k).first !== null)
+  const rows = videos().map((v, k) => {
+    const you = face ? faceStats(k).first : bodyRelStats(k).first
+    const [mu, sd] = face ? v.others.face : v.others.body
     return { k, you, mu, sd, faster: you !== null && you < mu - 0.67 * sd }
   })
   const faster = rows.filter((r) => r.faster).length
+  const none = rows.every((r) => r.you === null)
+  const part = face ? 'face' : 'body'
   return {
     label: 'How fast',
     kicker: 'All five videos',
-    title: `Your face was quicker than most people in ${faster} videos.`,
-    sub: 'The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your face reacted than most people.',
+    title: none ? 'You stayed under the limit in every video.' : `Your ${part} was quicker than most people in ${faster} ${faster === 1 ? 'video' : 'videos'}.`,
+    sub: none
+      ? 'The sand is when most people react. You never did, so there is no line for you.'
+      : `The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your ${part} reacted than most people.`,
     chart: (
       <div className={styles.stepChart}>
         {rows.map((r) => (
