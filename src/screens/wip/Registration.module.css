@@ -1,7 +1,7 @@
 .page { display: flex; flex-direction: column; min-height: 100dvh; background: var(--color-background-canvas); color: var(--color-text-primary); }
 .sec { color: var(--color-text-secondary); }
 .back { display: flex; color: inherit; }
-.screen { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-24) var(--space-20) var(--space-20); }
+.screen { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-24) var(--space-20) calc(var(--space-20) + var(--safe-bottom)); }
 .titlebox { display: flex; flex-direction: column; gap: var(--space-12); }
 .titlebox p { text-wrap: pretty; }
 .steps { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text-secondary); }
@@ -9,9 +9,6 @@
 .dots i { width: 10px; height: 10px; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px var(--color-text-primary); }
 .dots i.on { background: var(--color-text-primary); }
 /* Referto collegato: tre testi con il loro spazio (David, 21 dic) */
-.linked { display: flex; gap: var(--space-16); align-items: center; justify-content: space-between; }
-.linkedText { display: flex; flex-direction: column; gap: var(--space-8); }
-.meta { display: flex; gap: var(--space-12); }
 .fields { display: flex; flex-direction: column; gap: var(--space-16); }
 .qs { display: flex; flex-direction: column; gap: var(--space-24); }
 .q { display: flex; flex-direction: column; gap: var(--space-12); }
@@ -21,3 +18,6 @@
 .consents { display: flex; flex-direction: column; gap: var(--space-16); }
 .group { padding-top: var(--space-8); }
 .end { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-16); }
+/* Passo 1: copertina col piatto della persona (giro 25, A). */
+.coverMeta { margin-top: var(--space-8); }
+.afterCover { padding-top: var(--space-48); }

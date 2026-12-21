@@ -522,23 +522,36 @@ function spans(fn: (t: number) => number) {
   return out
 }
 
+/* Coordinatore (21 dic 23:51, «troppo vuoti»): la scala del volto arriva in cima al grafico con il
+   cumulo più alto di tutti e cinque i video. È la stessa in ogni step, quindi il limite resta alla
+   stessa quota e i video si confrontano. */
+const FACE_MAX = (() => {
+  let m = LIMIT
+  VIDEOS.forEach((_, k) => (Object.keys(AREA_NAME) as Emotion[]).forEach((e) => {
+    for (let t = 0; t <= SPAN; t += 0.1) m = Math.max(m, Math.min(1, faceFn(k, e)(t)))
+  }))
+  return m
+})()
+const faceScaled = (k: number, e: Emotion) => (t: number) => faceFn(k, e)(t) / FACE_MAX
+
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
   /* Sotto la sabbia, una parentesi per emozione: il tratto in cui è rimasta sopra il limite,
      con la durata (David, 23:17: «non si capisce che despair è durato 8 sec»). */
   const ROW = 28
   /* Spazio sempre per tre parentesi, così la base della sabbia sta alla stessa quota in ogni step. */
-  const rowsH = 3 * ROW + 8
-  const y0 = 40
+  const AX = 24
+  const rowsH = 3 * ROW + 8 + AX
+  const y0 = 8
   const hh = h - y0 - 2 - rowsH
   const base = y0 + hh
   const css = getComputedStyle(document.documentElement)
   const bg = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
   const muted = css.getPropertyValue('--brand-neutral-300').trim() || '#aaa'
-  if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
+  if (!shown.length) heap(g, faceScaled(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7, LIMIT / FACE_MAX)
   /* Dietro l'emozione rimasta più a lungo, davanti le altre: strati, non somme (David, 22:05). */
-  shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, null, 1, true))
-  heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT, 0)
-  const ly = base - LIMIT * hh
+  shown.forEach((p, i) => heap(g, faceScaled(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, null, 1, true))
+  heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT / FACE_MAX, 0)
+  const ly = base - (LIMIT / FACE_MAX) * hh
   g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
   /* «Limit» sopra il tratteggio, a sinistra, su maschera. */
   g.fillStyle = bg
@@ -546,15 +559,22 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
   g.fillStyle = muted
   g.textAlign = 'left'
   g.fillText('Limit', 0, ly - 6)
+  /* «Video starts / Ends» attaccati alla base, come etichette dell'asse (David, 23:30). */
+  g.fillStyle = css.getPropertyValue('--brand-neutral-400').trim() || '#999'
+  g.textAlign = 'left'
+  g.fillText('Video starts', 0, base + 18)
+  g.textAlign = 'right'
+  g.fillText('Ends', w, base + 18)
   g.strokeStyle = SAND
   g.lineWidth = 1
   const X = (t: number) => (t / SPAN) * w
+  /* Prima tutti i fili tratteggiati, poi parentesi ed etichette: così il filo di un'emozione
+     non passa sopra il nome di un'altra (coordinatore, 21 dic 23:51). */
   shown.forEach((p, i) => {
-    const yb = base + 8 + i * ROW + 6
+    const yb = base + 8 + AX + i * ROW + 6
     spans(faceFn(k, p.e)).forEach(([a, b]) => {
       const xa = Math.round(X(a)) + 0.5
       const xb = Math.round(X(b)) - 0.5
-      /* Fili tenui dal limite alla parentesi: dove l'emozione entra ed esce. */
       g.globalAlpha = 0.35
       g.setLineDash([2, 3])
       g.beginPath()
@@ -563,6 +583,13 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
       g.stroke()
       g.setLineDash([])
       g.globalAlpha = 1
+    })
+  })
+  shown.forEach((p, i) => {
+    const yb = base + 8 + AX + i * ROW + 6
+    spans(faceFn(k, p.e)).forEach(([a, b]) => {
+      const xa = Math.round(X(a)) + 0.5
+      const xb = Math.round(X(b)) - 0.5
       /* Parentesi come sotto i video del corpo: filo sottile, punte in su. */
       g.beginPath()
       g.moveTo(xa, yb - 4); g.lineTo(xa, yb + 0.5); g.lineTo(xb, yb + 0.5); g.lineTo(xb, yb - 4)
@@ -609,10 +636,6 @@ function StepFaceVideo(k: number) {
       <div className={styles.stepChart}>
         <div className={`${styles.stepRow} ${styles.faceRow}`}>
           <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
-        </div>
-        <div className={`${styles.ends} t-label-small`}>
-          <span>Video starts</span>
-          <span>Ends</span>
         </div>
       </div>
     ),
@@ -757,8 +780,7 @@ export function ReportSteps() {
     n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
     <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
-      {/* David (21 dic): la griglia del brand anche sulle storie del referto. */}
-      <WebGrid margin="--space-12" cols={4} />
+      {/* David (21 dic 23:33): per ora il referto resta senza griglia (se ne riparla dopo Natale). */}
       <AppHeader label="Resonance report" inset="j" />
       <nav className={styles.progress} aria-label="Steps">
         {Array.from({ length: N }, (_, j) => j + 1).map((i) => (
@@ -770,13 +792,15 @@ export function ReportSteps() {
       {/* David (22:00): l'etichetta piccola in Overline «non la leggerei mai». Ora è un titolo
          vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
       {/* David (23:36): niente contatore, basta la barra a segmenti come nelle storie. */}
+      {/* David (23:30): il nome del video vicino a «Video starts» si confondeva. Il nome sta in
+         testa al grafico, «Video starts / Ends» resta sotto l'asse, il testo parte dal titolo. */}
+      {step.kicker && <p className={`${styles.chartName} t-label-default`}>{keep(step.kicker)}</p>}
       {step.chart}
       {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
          del volto, il video («Video 1 · Euphoria»). */}
-      <div className={styles.stepHead}>
+      <div className={`${styles.stepHead} ${n <= 5 ? styles.stepHeadShort : ''}`}>
         {/* Occhiello sempre presente e blocco di altezza fissa: il titolo parte sempre dalla
            stessa quota (David, 23:34: «i testi salgono e scendono»). */}
-        {step.kicker && <p className={`${styles.cardSub} t-label-default outline`}>{keep(step.kicker)}</p>}
         <p className="t-heading-h4 outline">{keep(step.title)}</p>
         {step.sub && <p className={`${styles.cardSub} t-body-small outline`}>{keepAll(step.sub)}</p>}
       </div>

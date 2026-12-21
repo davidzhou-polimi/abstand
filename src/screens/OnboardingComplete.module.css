@@ -1,37 +1,5 @@
-.page {
-  --mask: var(--color-background-inverse);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  background: var(--color-background-inverse);
-  color: var(--color-text-inverse);
-}
-
-.screen {
-  position: relative;
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-24);
-  padding: var(--space-24) var(--space-20);
-}
-
-/* Immagine 330 × 326 (a tutta larghezza), poi «Profile created» e il titolo, spazio space/16. */
 .message {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-16);
-  text-align: center;
-}
-
-.image {
-  width: 100%;
-  height: auto;
-}
-
-.message :global(.mask) {
-  display: inline-block;
+  gap: var(--space-8);
 }

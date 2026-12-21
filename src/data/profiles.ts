@@ -8,6 +8,11 @@
 
 export type ProfileId = 1 | 2 | 3 | 4
 
+/* Senza QR (web app aperta dal sito) si mostra Exposed in tutta l'app: è il profilo dei dati di
+   esempio del referto. Prima il risultato e il video dicevano Disguised, la registrazione e il
+   programma Exposed. */
+export const DEFAULT_PROFILE: ProfileId = 4
+
 export type Profile = {
   name: string
   description: string

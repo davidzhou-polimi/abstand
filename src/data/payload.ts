@@ -2,7 +2,7 @@
    Il QR apre https://…/abstand/#d=<base64url di un JSON>; il # tiene i dati sul telefono.
    Formato descritto in docs/QR.md. */
 import { RADAR_ORDER, sampleReport, type Emotion, type Point, type Report } from './report'
-import type { ProfileId } from './profiles'
+import { DEFAULT_PROFILE, type ProfileId } from './profiles'
 
 type Payload = {
   v: number
@@ -86,9 +86,9 @@ function toResult(p: Payload): CabinResult | null {
 }
 
 /* Da chiamare all'avvio: se l'indirizzo porta i dati della cabina li salva e li toglie dall'indirizzo. */
-export function captureFromUrl() {
+export function captureFromUrl(): boolean {
   const m = window.location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/)
-  if (!m) return
+  if (!m) return false
   try {
     const result = toResult(decodeJson(m[1]))
     if (result) {
@@ -103,6 +103,7 @@ export function captureFromUrl() {
     /* QR non valido: si resta sui dati di esempio */
   }
   history.replaceState(null, '', window.location.pathname + window.location.search)
+  return true
 }
 
 let memory: CabinResult | null = null
@@ -117,4 +118,13 @@ export function cabinResult(): CabinResult | null {
     memory = null
   }
   return memory
+}
+
+/* Profilo della persona: quello della cabina o, senza QR, quello di esempio. */
+export const userProfile = (): ProfileId => cabinResult()?.profile ?? DEFAULT_PROFILE
+
+/* Chiave dello stato della demo: con un altro referto si riparte dall'inizio. */
+export function resultKey() {
+  const result = cabinResult()
+  return result ? `${result.profile}-${result.report.number}` : 'demo'
 }

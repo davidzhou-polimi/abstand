@@ -1,34 +1,31 @@
-import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import created from '../assets/sand/profilo-creato.webp'
+import { PlateScreen } from '../components/PlateScreen'
+import { userProfile } from '../data/payload'
+import { PLATES } from '../data/plates'
 import styles from './OnboardingComplete.module.css'
 
-/* Figma: «Onboarding complete · H Griglia alleggerita» (1101:11083): schermata scura
-   (color/background/inverse) con l'immagine di sabbia del profilo creato. Senza griglia: la
-   griglia sta solo sulle storie del referto e sulla fine della settimana e del modulo
-   (David, 21 dic). */
+/* «Your programme starts today»: la stessa composizione della prima schermata (giro 25, A), col
+   piatto della persona nella stessa posizione. */
 export function OnboardingComplete() {
   return (
-    <div className={styles.page} data-tone="dark">
-      <AppHeader label="Membership" />
-      <main className={styles.screen}>
+    <PlateScreen
+      label="Membership"
+      plate={<img src={PLATES[userProfile()]} alt="" />}
+      heading={
         <div className={styles.message}>
-          <img src={created} alt="" width={736} height={727} className={styles.image} />
-          <p className="t-caption">
-            <span className="mask">Membership confirmed</span>
-          </p>
-          <h1 className="t-heading-h2">
-            <span className="mask">
-              Your programme
-              <br />
-              starts today
-            </span>
+          <p className="t-caption outline">Membership confirmed</p>
+          <h1 className="t-heading-h2 outline">
+            Your programme
+            <br />
+            starts today
           </h1>
         </div>
+      }
+      action={
         <Button to="/training" tone="inverse">
           Go to your programme
         </Button>
-      </main>
-    </div>
+      }
+    />
   )
 }

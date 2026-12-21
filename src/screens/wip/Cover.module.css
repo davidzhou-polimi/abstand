@@ -1,5 +1,13 @@
-.hero { position: relative; height: 260px; overflow: hidden; }
-.hero img { position: absolute; width: 440px; height: 440px; left: calc(50% - 220px); top: 40px; -webkit-mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); }
+.hero { position: relative; height: calc(260px + var(--safe-top)); overflow: hidden; }
+.hero img { position: absolute; width: 440px; height: 440px; left: calc(50% - 220px); top: calc(40px + var(--safe-top)); -webkit-mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); mask-image: linear-gradient(to bottom, #000 4%, transparent 30%); }
 .dark img { filter: invert(1); }
 .top { position: relative; margin-top: -72px; padding: 0 var(--space-20); display: flex; flex-direction: column; gap: var(--space-8); }
 .top h1, .top h2 { text-wrap: balance; }
+/* Core (David, 21 dic 23:58: «l'immagine della cover non si vede più»): il nucleo sta al centro
+   della tela e la riga di Exposure copre la cima della copertina, quindi restava fuori. In Core la
+   copertina è più alta di space/80 e il nucleo sta fra la riga di Exposure e il titolo. */
+.core { height: calc(260px + var(--space-80) + var(--safe-top)); }
+.core img { top: calc(-20px + var(--safe-top)); -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 40%, #000 50%, transparent 58%); mask-image: linear-gradient(to bottom, transparent 30%, #000 40%, #000 50%, transparent 58%); }
+/* Registrazione: il piatto della persona, che ha il disco pieno neutral/900. Invertito resta grigio
+   chiaro; la luminosità lo porta al bianco del fondo. */
+.plate img { filter: invert(1) brightness(1.1); }

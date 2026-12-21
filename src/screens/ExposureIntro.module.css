@@ -18,20 +18,23 @@
 }
 
 /* Tre video a ventaglio: quello davanti 168 × 298 al centro, i due dietro all'80% e più scuri,
-   spostati di 118. Segnaposto: luce da sinistra in alto (neutral 300 → 800). */
+   spostati del 70% della larghezza. Sui telefoni bassi il ventaglio si rimpicciolisce, così
+   «Start watching» resta sopra il menu senza scorrere. Segnaposto: luce da sinistra in alto (neutral 300 → 800). */
 .fan {
+  --card-h: clamp(120px, 100svh - 480px - var(--safe-top) - var(--safe-bottom), 298px);
+  --card-w: calc(var(--card-h) * 168 / 298);
   position: relative;
   flex: 1 0 auto;
-  min-height: 330px;
-  margin-top: var(--space-64);
+  min-height: calc(var(--card-h) + var(--space-32));
+  margin-top: calc(var(--space-64) + var(--safe-top));
 }
 
 .card {
   position: absolute;
   top: 0;
-  left: calc(50% - 84px);
-  width: 168px;
-  height: 298px;
+  left: calc(50% - var(--card-w) / 2);
+  width: var(--card-w);
+  height: var(--card-h);
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: radial-gradient(120% 80% at 25% 25%, var(--brand-neutral-300), var(--brand-neutral-600) 55%, var(--brand-neutral-800));
@@ -45,11 +48,11 @@
 }
 
 .left {
-  translate: -118px 0;
+  translate: calc(var(--card-w) * -0.7) 0;
 }
 
 .right {
-  translate: 118px 0;
+  translate: calc(var(--card-w) * 0.7) 0;
 }
 
 .placeholder {
@@ -67,11 +70,11 @@
   flex-direction: column;
 }
 
-/* Le scritte in basso, sopra il menu (84) con space/40 di respiro. */
+/* Le scritte in basso, sopra il menu (84) e l’area sicura, con space/20 di respiro. */
 .screen {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-20) calc(84px + var(--space-40));
+  padding: 0 var(--space-20) calc(84px + var(--space-20) + var(--safe-bottom));
 }
 
 .lead {
@@ -87,4 +90,12 @@
 
 .facts p + p {
   margin-top: var(--space-4);
+}
+
+@media (max-height: 620px) {
+  .fan {
+    --card-h: clamp(120px, 100svh - 432px - var(--safe-top) - var(--safe-bottom), 298px);
+    min-height: calc(var(--card-h) + var(--space-24));
+    margin-top: calc(var(--space-24) + var(--safe-top));
+  }
 }

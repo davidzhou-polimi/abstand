@@ -1,0 +1,74 @@
+.page {
+  --bg: var(--color-background-inverse);
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background-inverse);
+  color: var(--color-text-on-dark-primary);
+}
+
+/* Misure del telefono: altezza dello schermo con le barre del browser aperte, così la
+   composizione non cambia mentre si scorre, e area sicura in basso. */
+.screen,
+.safe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  visibility: hidden;
+}
+
+.screen {
+  height: 100svh;
+}
+
+.safe {
+  height: var(--safe-bottom);
+}
+
+.grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--grid-line);
+}
+
+.dot {
+  fill: var(--grid-dot);
+}
+
+/* Il filo della testata è la prima linea della griglia: non si raddoppia. */
+.head {
+  position: relative;
+}
+
+.head > header {
+  box-shadow: none !important;
+}
+
+/* Il disco pieno copre la griglia, che si vede solo intorno (David, 21 dic). */
+.plate {
+  position: absolute;
+  left: var(--space-20);
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-background-inverse);
+}
+
+.plate > img {
+  width: 100%;
+  height: 100%;
+}
+
+.block {
+  position: absolute;
+  right: var(--space-20);
+  left: var(--space-20);
+}

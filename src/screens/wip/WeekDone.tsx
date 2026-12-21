@@ -2,15 +2,14 @@ import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button'
-import { WebGrid } from '../../components/WebGrid'
 import { demo, demoModule, demoPreset } from '../../data/programme'
 import { Cover } from './Cover'
 import { Days } from './Days'
 import { ExposureGlyph, People, Tick } from './glyphs'
 import s from './WeekDone.module.css'
 
-/* Schermata WIP: chiusura della settimana e del modulo (mock chiusura21), scura, con la
-   griglia del brand come tutti i checkpoint (David, 21 dic). La settimana fatta con le stesse
+/* Schermata WIP: chiusura della settimana e del modulo (mock chiusura21), scura e senza
+   griglia (David, 21 dic 23:41), solo margini. La settimana fatta con le stesse
    righe della lista, tutte piene; poi Continue. Niente scritta sopra il pulsante. */
 export function WeekDone() {
   const { n = '1' } = useParams()
@@ -38,14 +37,14 @@ export function WeekDone() {
   )
   return (
     <div className={s.page} data-tone="dark">
-      <WebGrid margin="--space-12" cols={4} />
       <Cover tone="dark">
         <p className={`t-overline outline ${s.sec} ${s.label}`}>
           {last ? `${module.title} done` : `Week ${w.number} done`}
           <Tick size={16} />
           {!last && <span className={s.mod}>{module.title}</span>}
         </p>
-        <h1 className="t-heading-h1 outline">{w.title}</h1>
+        {/* H2: «The mechanism» in H1 andava a capo (David, 21 dic 22:13). Griglia tolta (23:41: «è orrendo»). */}
+        <h1 className="t-heading-h2 outline">{w.title}</h1>
       </Cover>
       <div className={s.rows}>
         {w.lessons.map((l) => row(l.number, l.title))}

@@ -7,8 +7,15 @@ import './styles/typography.css'
 import './styles/base.css'
 import { App } from './App'
 import { captureFromUrl } from './data/payload'
+import { restoreDemo } from './data/programme'
 
-captureFromUrl()
+restoreDemo(captureFromUrl())
+
+/* QR aperto in una scheda dove la web app è già in questa pagina: cambia solo il «#», quindi si
+   ricarica per leggere il nuovo referto. */
+window.addEventListener('hashchange', () => {
+  if (/[#&]d=/.test(window.location.hash)) window.location.reload()
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

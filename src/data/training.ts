@@ -18,7 +18,7 @@
    Settimane: meccanismo, euforia e rabbia, disperazione e disgusto, panico e dose piena
    (ordine delle emozioni: euphoria, rage, despair, revulsion, panic). Core: richiami.
    Testi nel doc «Abstand – Come scriviamo» (inglese britannico, «you»). */
-import { cabinResult } from './payload'
+import { userProfile } from './payload'
 import { completedLessons } from './progress'
 import type { ProfileId } from './profiles'
 
@@ -179,9 +179,8 @@ export const PATHS: Record<ProfileId, ModuleId[]> = {
   4: ['outer', 'inner', 'core'],
 }
 
-/* Senza QR si mostra il profilo del mock, Disguised, come nel Test result. */
 export function userPath(): Module[] {
-  return PATHS[cabinResult()?.profile ?? 2].map((id) => MODULES[id])
+  return PATHS[userProfile()].map((id) => MODULES[id])
 }
 
 /* Il mese in corso è il primo del percorso: gli altri sono ancora bloccati. */

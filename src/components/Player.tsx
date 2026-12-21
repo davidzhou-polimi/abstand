@@ -258,7 +258,7 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
                   wake()
                 }}
               >
-                <span className={`${styles.cc} t-label-small`}>CC</span>
+                <Icon name={captionsOn ? 'captions-on' : 'captions-off'} />
               </button>
               <button type="button" className={styles.icon} aria-label="Full screen" onClick={fullscreen}>
                 <Icon name="fullscreen" />

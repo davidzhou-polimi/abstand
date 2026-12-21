@@ -1,104 +1,90 @@
-import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
+import { ModuleRings, ProfileRingsSmall } from '../components/PathIcons'
 import { Player } from '../components/Player'
-import { Icon } from '../components/Icon'
-import cover from '../assets/sand/copertina.webp'
-import created from '../assets/sand/profilo-creato.webp'
-import { moduleSummary, programGoal, userPath } from '../data/training'
+import { userProfile } from '../data/payload'
+import { PROFILES, type ProfileId } from '../data/profiles'
+import { moduleSummary, userPath } from '../data/training'
 import { introVideo } from '../data/videos'
 import styles from './PersonalizedProgram.module.css'
 
-/* Figma: «Program — Exposed / Disguised / Dramatic / Absolute · H Griglia alleggerita»
-   (1101:10919, 1101:10961, 1101:11002, 1101:11043), con il video introduttivo.
-   Le tappe sono quelle del percorso del profilo: solo la prima è aperta. */
+/* «Your Absolute programme», A «la linea» (decisore «Settimana del programma», giro 23, scelta di
+   David 21 dic 23:26): il percorso dal profilo di oggi ad Absolute su una linea verticale, con le
+   icone allineate ai titoli. I testi di Exposed e Absolute sono quelli del mock; Disguised e
+   Dramatic hanno un modulo solo prima di Core e seguono la stessa frase con un mese. */
+const TODAY: Record<ProfileId, string> = {
+  1: 'Both your boundaries hold.',
+  2: 'Your face holds, your body gives way.',
+  3: 'Your body holds, your face gives way.',
+  4: 'Both your boundaries give way.',
+}
+
+const LEAD: Record<ProfileId, string> = {
+  1: 'Both your boundaries hold. With Core, you train them so they keep holding.',
+  2: 'One month of training for your body. Then Core, so that both boundaries keep holding.',
+  3: 'One month of training for your face. Then Core, so that both boundaries keep holding.',
+  4: 'Two months of training, one boundary at a time. Then Core, so that both keep holding.',
+}
+
+type Step = { label: string; title: string; text: string; meta?: string; icon: ReactNode }
+
 export function PersonalizedProgram() {
   const navigate = useNavigate()
-  const path = userPath()
-  /* I mesi che portano ad Absolute, poi il GOAL; Core viene dopo e non finisce.
-     Per Absolute non ci sono mesi prima: Absolute è il punto di partenza. */
-  const months: Stage[] = path
-    .filter((module) => !module.maintenance)
-    .map((module, index) => ({
-      label: `MONTH ${index + 1}`,
+  const id = userProfile()
+  const { name } = PROFILES[id]
+  const start = id === 1
+  const steps: Step[] = [
+    { label: 'Today', title: name, text: TODAY[id], icon: start ? <ModuleRings name="absolute" /> : <ProfileRingsSmall profile={id} /> },
+    ...userPath().map((module, i) => ({
+      label: start ? 'From today' : module.maintenance ? `From month ${i + 1}` : `Month ${i + 1}`,
       title: module.title,
-      promise: module.promise,
-      stats: [moduleSummary(module)],
-      locked: index > 0,
-    }))
-  const core = path.find((module) => module.maintenance)
-  const start = months.length === 0
-  const stages: Stage[] = [
-    ...months,
-    { label: start ? 'START' : programGoal.label, promise: programGoal.text, locked: false },
+      text: module.promise,
+      meta: moduleSummary(module),
+      icon: <ModuleRings name={module.id} />,
+    })),
+    start
+      ? {
+          label: 'Every three months',
+          title: 'Assessment',
+          text: 'At the centre, the Assessment measures whether both boundaries still hold.',
+          icon: <ModuleRings name="absolute" />,
+        }
+      : {
+          label: 'After three months',
+          title: 'Absolute',
+          text: 'The Assessment at the centre measures whether both boundaries hold. You come back every three months.',
+          icon: <ModuleRings name="absolute" />,
+        },
   ]
-  if (core) {
-    stages.push({
-      label: `FROM MONTH ${months.length + 1}`,
-      title: core.title,
-      promise: core.promise,
-      stats: [moduleSummary(core), 'Back to the centre every 3 months'],
-      locked: !start,
-    })
-  }
-  /* L'immagine della schermata successiva si scarica già qui. */
-  useEffect(() => {
-    new Image().src = created
-  }, [])
 
   return (
     <div className={styles.page}>
       <AppHeader label="Your programme" />
       <main className={styles.screen}>
-        <div className={styles.content}>
-          <h1 className={`${styles.title} t-heading-h3`}>
-            Your Absolute
-            <br />
-            programme
-          </h1>
-          {/* Video introduttivo del profilo (Intro … V2). Alla fine si passa all'attivazione
-              del programma, come con «Accept your programme» (David, 17 dic). */}
-          <Player video={introVideo()} label="Intro video" rounded onEnded={() => navigate('/program/active')} />
-          <ol className={styles.schema}>
-            {stages.map((stage) => (
-              <li key={stage.label} className={styles.stage}>
-                {stage.locked ? (
-                  <span className={`${styles.marker} ${styles.locked}`}>
-                    <Icon name="lock" />
-                    <span className="visually-hidden">Locked</span>
-                  </span>
-                ) : (
-                  <img src={cover} alt="" width={689} height={689} className={styles.marker} />
-                )}
-                <div className={styles.text}>
-                  <p className="t-label-small">{stage.label}</p>
-                  {stage.title && <h2 className="t-heading-h4">{stage.title}</h2>}
-                  <p className="t-body-small">{stage.promise}</p>
-                  {stage.stats && (
-                    <p className={`${styles.stats} t-caption`}>
-                      {stage.stats.map((line, i) => (
-                        <span key={line}>
-                          {i > 0 && <br />}
-                          {line}
-                        </span>
-                      ))}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className={styles.top}>
+          <h1 className="t-heading-h2">{start ? 'Stay Absolute' : `From ${name} to Absolute`}</h1>
+          <p className={`${styles.secondary} t-body-default`}>{LEAD[id]}</p>
         </div>
-        <p className={`${styles.closing} t-label-default`}>
-          Built on your
-          <br />
-          Resonance report.
-        </p>
-        <Button to="/program/active">Accept your programme</Button>
+        {/* Video introduttivo del profilo. Alla fine si passa all'attivazione del programma, come
+            con «Accept your programme» (David, 17 dic). */}
+        <Player video={introVideo()} label="Intro video" rounded onEnded={() => navigate('/program/active')} />
+        <ol className={styles.path}>
+          {steps.map((step) => (
+            <li key={step.label} className={styles.step}>
+              <span className={styles.icon}>{step.icon}</span>
+              <p className={`${styles.secondary} t-overline`}>{step.label}</p>
+              <h2 className={`${styles.title} t-heading-h5`}>{step.title}</h2>
+              <p className={`${styles.text} ${styles.secondary} t-body-small`}>{step.text}</p>
+              {step.meta && <p className={`${styles.text} ${styles.secondary} t-label-small`}>{step.meta}</p>}
+            </li>
+          ))}
+        </ol>
+        <div className={styles.end}>
+          <Button to="/program/active">Accept your programme</Button>
+        </div>
       </main>
     </div>
   )
 }
-
-type Stage = { label: string; title?: string; promise: string; stats?: string[]; locked: boolean }

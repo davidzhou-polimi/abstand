@@ -161,3 +161,10 @@ img {
     opacity: 0;
   }
 }
+
+/* Area sicura vera del telefono (tacca e indicatore home): la dà il browser, mai valori fissi.
+   Dove non c'è vale 0. Testate, menu e pulsanti in fondo la aggiungono ai loro margini. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

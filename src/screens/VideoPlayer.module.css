@@ -14,7 +14,7 @@
 .video {
   position: relative;
   view-transition-name: lesson-video;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
 }
@@ -213,6 +213,6 @@
   bottom: 0;
   z-index: 2;
   padding: var(--space-20);
-  padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-20) + var(--safe-bottom));
   background: var(--color-background-canvas);
 }

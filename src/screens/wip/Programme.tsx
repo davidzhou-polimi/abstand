@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { MorphLink } from '../../components/MorphLink'
 import { BottomNav } from '../../components/BottomNav'
 import { Logo } from '../../site/components/Logo'
-import { TEASERS, demo, demoModule, demoPreset, lessonState, type ProgModule, type ProgWeek } from '../../data/programme'
+import { TEASERS, demo, demoModule, demoPreset, lessonState, startsWithCore, type ProgModule, type ProgWeek } from '../../data/programme'
 import { Chevron, ExposureGlyph, People, Play, Tick } from './glyphs'
+import { CLOSED_PREVIEW } from './previews'
 import { Cover } from './Cover'
 import { Days } from './Days'
 import s from './Programme.module.css'
@@ -20,6 +21,8 @@ export function Programme() {
   const module = demoModule()
   const [open, setOpen] = useState<number[]>([])
   const toggle = (n: number) => setOpen((o) => (o.includes(n) ? o.filter((x) => x !== n) : [...o, n]))
+  /* Absolute non ha moduli da fare prima: il suo programma è Core. */
+  if (startsWithCore()) return <Navigate to="/training/core" replace />
 
   return (
     <div className={s.page}>
@@ -65,8 +68,11 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
   const days = demo.exposureDays(week.number)
   const expoDone = days.length >= 5
   const challenge = demo.challenge(week.number)
-  /* la prossima lezione da fare ha l'anteprima sotto la riga */
-  const next = week.lessons.find((l) => lessonState(module, l.number) === 'open')
+  /* La prossima lezione ha l'anteprima sotto la riga; se si apre domani è un ritaglio di sabbia
+     (David, 21 dic 23:26: «tagli liberi», provvisorio) e non si può far partire. */
+  const next =
+    week.lessons.find((l) => lessonState(module, l.number) === 'open') ??
+    week.lessons.find((l) => lessonState(module, l.number) === 'tomorrow')
   return (
     <div className={s.week}>
       <div className={s.wh}>
@@ -106,22 +112,29 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
             </Link>
           )
           const teaser = l.number === '01' ? TEASERS[module.id] : null
-          return next === l && teaser ? (
+          const poster = teaser ? base + teaser.poster : CLOSED_PREVIEW[l.number]
+          return next === l && poster ? (
             <div key={l.number} className={s.nexte}>
               {row}
-              <MorphLink to={`/training/video/${l.number}/player`} className={s.prev} play>
-                <img src={base + teaser.poster} alt="" />
-                <span className={`${s.tag} t-overline`}>Next</span>
-                <span className={s.play}>
-                  <Play />
-                </span>
-              </MorphLink>
+              {st === 'open' ? (
+                <MorphLink to={`/training/video/${l.number}/player`} className={s.prev} play>
+                  <img src={poster} alt="" />
+                  <span className={`${s.tag} t-overline`}>Next</span>
+                  <span className={s.play}>
+                    <Play />
+                  </span>
+                </MorphLink>
+              ) : (
+                <div className={s.prev}>
+                  <img src={poster} alt="" />
+                </div>
+              )}
             </div>
           ) : (
             <div key={l.number}>{row}</div>
           )
         })}
-        <Link to={current ? '/exposure' : '#'} className={`${s.row} ${expoDone && !current ? s.done : ''}`}>
+        <Link to={current ? '/exposure' : '#'} onClick={(e) => !current && e.preventDefault()} className={`${s.row} ${expoDone && !current ? s.done : ''}`}>
           <span className={`${s.sq} ${expoDone ? s.sqDone : ''}`}>
             <ExposureGlyph />
           </span>

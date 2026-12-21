@@ -24,7 +24,7 @@
 
 .placeholder {
   position: absolute;
-  top: var(--space-64);
+  top: calc(var(--space-64) + var(--safe-top));
   left: var(--space-20);
   color: var(--color-text-on-dark-secondary);
 }
@@ -34,7 +34,7 @@
 .caption {
   position: absolute;
   right: var(--space-20);
-  bottom: 110px;
+  bottom: calc(110px + var(--safe-bottom));
   left: var(--space-20);
   z-index: 3;
 }
@@ -78,7 +78,7 @@
 .bar {
   position: fixed;
   right: var(--space-20);
-  bottom: 88px;
+  bottom: calc(88px + var(--safe-bottom));
   left: var(--space-20);
   z-index: 3;
   height: 2px;
@@ -111,7 +111,7 @@
 /* Avviso dei quindici minuti: chiaro, radius/sm, spunta a sinistra. */
 .toast {
   position: fixed;
-  top: var(--space-20);
+  top: calc(var(--space-20) + var(--safe-top));
   right: var(--space-20);
   left: var(--space-20);
   z-index: 30;

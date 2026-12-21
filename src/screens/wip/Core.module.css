@@ -1,8 +1,8 @@
-.page { position: relative; min-height: 100dvh; padding-bottom: 120px; background: var(--color-background-canvas); color: var(--color-text-primary); }
+.page { position: relative; min-height: 100dvh; padding-bottom: calc(120px + var(--safe-bottom)); background: var(--color-background-canvas); color: var(--color-text-primary); }
 .sec { color: var(--color-text-secondary); }
-.head { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 64px; padding: 0 var(--space-20); display: flex; align-items: center; justify-content: space-between; }
+.head { position: absolute; top: var(--safe-top); left: 0; right: 0; z-index: 2; height: 64px; padding: 0 var(--space-20); display: flex; align-items: center; justify-content: space-between; }
 /* Exposure della settimana sopra la copertina: una riga sola */
-.xs { position: absolute; top: 64px; left: var(--space-20); right: var(--space-20); z-index: 2; display: flex; flex-direction: column; gap: var(--space-8); color: inherit; }
+.xs { position: absolute; top: calc(64px + var(--safe-top)); left: var(--space-20); right: var(--space-20); z-index: 2; display: flex; flex-direction: column; gap: var(--space-8); color: inherit; }
 .xh { display: flex; justify-content: space-between; align-items: baseline; }
 .xr { display: flex; align-items: center; gap: var(--space-12); }
 .td { margin-left: auto; display: flex; align-items: center; gap: var(--space-8); }
@@ -25,7 +25,7 @@
 .sand { position: absolute; inset: -20%; background-size: 260px 260px; filter: invert(1); opacity: 0.85; }
 /* Durata e spunta del visto sulla stessa riga in basso (David, 21 dic: la spunta allineata a «5 min») */
 .meta { position: absolute; left: var(--space-8); right: var(--space-8); bottom: var(--space-8); display: flex; justify-content: space-between; align-items: center; color: var(--color-text-on-dark-primary); }
-.top { height: 64px; padding: 0 var(--space-20); display: flex; align-items: center; gap: var(--space-16); }
+.top { margin-top: var(--safe-top); height: 64px; padding: 0 var(--space-20); display: flex; align-items: center; gap: var(--space-16); }
 .icon { display: flex; color: inherit; }
 .feat { margin: 0 var(--space-20); height: 204px; }
 .featText { padding: var(--space-12) var(--space-20) 0; display: flex; flex-direction: column; gap: var(--space-4); }

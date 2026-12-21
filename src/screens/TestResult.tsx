@@ -1,38 +1,31 @@
-import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import { ProfileRings } from '../components/ProfileRings'
+import { PlateScreen } from '../components/PlateScreen'
+import { userProfile } from '../data/payload'
+import { PLATES } from '../data/plates'
 import { PROFILES } from '../data/profiles'
-import { cabinResult } from '../data/payload'
 import styles from './TestResult.module.css'
 
-/* Figma, versione L: «Test result — Exposed / Disguised / Dramatic / Absolute · K Fondo nero»
-   (1666:8160, 1666:8257, 1666:8354, 1666:8451): fondo nero, simbolo del profilo chiaro, pulsante
-   chiaro. Differenze volute dalla L (David, 21 dic): niente griglia (sta solo sulle storie del
-   referto e sulla fine della settimana e del modulo) e descrizione in Body, cioè in Sans. */
+/* Prima schermata, quella che apre il QR della cabina: il piatto del profilo, il nome e cosa vuol
+   dire (giro 25, composizione A). */
 export function TestResult() {
-  /* Senza QR si mostra il profilo del mock, Disguised. */
-  const id = cabinResult()?.profile ?? 2
+  const id = userProfile()
   const profile = PROFILES[id]
   return (
-    <div className={styles.page} data-tone="dark">
-      <AppHeader label="Your profile" />
-      <main className={styles.screen}>
-        <div className={styles.content}>
-          <div className={styles.symbol}>
-            <ProfileRings profile={id} />
-          </div>
-          <div className={styles.heading}>
-            <p className="t-caption">You are</p>
-            <h1 className="t-heading-h2">{profile.name}</h1>
-          </div>
-          <p className={`${styles.description} t-body-default`}>{profile.description}</p>
+    <PlateScreen
+      label="Your profile"
+      plate={<img src={PLATES[id]} alt="" />}
+      heading={
+        <div className={styles.heading}>
+          <p className="t-caption outline">You are</p>
+          <h1 className="t-heading-h2 outline">{profile.name}</h1>
         </div>
-        <div className={styles.end}>
-          <Button to="/report" tone="inverse">
-            View your Resonance report
-          </Button>
-        </div>
-      </main>
-    </div>
+      }
+      text={<p className={`${styles.description} t-body-default outline`}>{profile.description}</p>}
+      action={
+        <Button to="/report" tone="inverse">
+          View your Resonance report
+        </Button>
+      }
+    />
   )
 }

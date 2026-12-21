@@ -5,8 +5,7 @@
    Core: video della settimana (uguale per tutti) + Exposure 5 minuti al giorno; i video usciti
    restano nel catalogo Explore.
    Schermate WIP: si rivedono una per una (user flow, UI/UX, coerenza). */
-import { cabinResult } from './payload'
-import type { ProfileId } from './profiles'
+import { resultKey, userProfile } from './payload'
 
 export type Challenge = {
   title: string
@@ -206,11 +205,10 @@ export const CORE_DESCRIPTION = 'Train both boundaries together, so they keep ho
 
 /* Il primo modulo del percorso del profilo (Absolute inizia da Core). */
 export function demoModule(): ProgModule {
-  const p: ProfileId = cabinResult()?.profile ?? 4
-  return p === 2 ? INNER : OUTER
+  return userProfile() === 2 ? INNER : OUTER
 }
 export function startsWithCore() {
-  return (cabinResult()?.profile ?? 4) === 1
+  return userProfile() === 1
 }
 
 /* Teaser della prima lezione di ogni modulo (i video ~50 s di Chiara). */
@@ -220,7 +218,7 @@ export const TEASERS = {
   core: { src: 'video/lezioni/core-01.mp4', poster: 'video/lezioni/core-01.webp', captions: 'video/lezioni/core-01.vtt' },
 } as const
 
-/* ---------- Stato della demo (in memoria: ricaricando si riparte) ----------
+/* ---------- Stato della demo (nella scheda del browser: ricaricando resta, con un nuovo QR si riparte) ----------
    Si parte il lunedì della settimana 1. ?demo=w2 nella lista mette lo stato dei mock:
    settimana 1 fatta, settimana 2 giovedì, lezione 03 fatta, Exposure 3 giorni. */
 type State = {
@@ -233,6 +231,40 @@ type State = {
 }
 
 const state: State = { week: 1, today: 0, lessons: new Set(), exposure: {}, challenges: {}, weekSeen: new Set() }
+const justDone = new Set<string>()
+
+const DEMO_KEY = 'abstand-demo'
+
+function save() {
+  try {
+    sessionStorage.setItem(
+      DEMO_KEY,
+      JSON.stringify({ ...state, key: resultKey(), lessons: [...state.lessons], weekSeen: [...state.weekSeen], justDone: [...justDone] }),
+    )
+  } catch {
+    /* senza memoria del browser lo stato vale solo finché la pagina resta aperta */
+  }
+}
+
+/* All'avvio (main.tsx), dopo aver letto il QR. */
+export function restoreDemo(newScan: boolean) {
+  try {
+    if (newScan) return sessionStorage.removeItem(DEMO_KEY)
+    const s = JSON.parse(sessionStorage.getItem(DEMO_KEY) ?? 'null')
+    if (s?.key !== resultKey()) return
+    Object.assign(state, {
+      week: s.week,
+      today: s.today,
+      lessons: new Set(s.lessons),
+      exposure: s.exposure,
+      challenges: s.challenges,
+      weekSeen: new Set(s.weekSeen),
+    })
+    s.justDone.forEach((n: string) => justDone.add(n))
+  } catch {
+    /* stato illeggibile: si parte dall'inizio */
+  }
+}
 
 export function demoPreset(name: string | null) {
   if (name === 'w2') {
@@ -256,22 +288,23 @@ export const demo = {
   get week() { return state.week },
   get today() { return state.today },
   lessonDone: (n: string) => state.lessons.has(n),
-  markLesson: (n: string) => { state.lessons.add(n) },
+  markLesson: (n: string) => { state.lessons.add(n); save() },
   exposureDays: (w: number) => state.exposure[w] ?? [],
   markExposureToday: () => {
     const d = state.exposure[state.week] ?? []
     if (!d.includes(state.today)) state.exposure[state.week] = [...d, state.today]
+    save()
   },
   challenge: (w: number) => state.challenges[w],
-  markChallenge: (w: number, answer: string | true) => { state.challenges[w] = answer },
+  markChallenge: (w: number, answer: string | true) => { state.challenges[w] = answer; save() },
   weekComplete: (m: ProgModule, w: number) => {
     const wk = m.weeks[w - 1]
     return wk.lessons.every((l) => state.lessons.has(l.number)) && state.challenges[w] !== undefined
   },
   weekSeen: (w: number) => state.weekSeen.has(w),
-  markWeekSeen: (w: number) => { state.weekSeen.add(w) },
+  markWeekSeen: (w: number) => { state.weekSeen.add(w); save() },
   /* Continue nella chiusura: lunedì della settimana dopo */
-  advanceWeek: () => { state.week += 1; state.today = 0; justDone.clear() },
+  advanceWeek: () => { state.week += 1; state.today = 0; justDone.clear(); save() },
 }
 
 /* Una lezione è disponibile se la settimana è aperta e la lezione prima è fatta da almeno un
@@ -289,8 +322,7 @@ export function lessonState(m: ProgModule, n: string): 'done' | 'open' | 'tomorr
   }
   return 'tomorrow'
 }
-const justDone = new Set<string>()
-export function markLessonToday(n: string) { state.lessons.add(n); justDone.add(n) }
+export function markLessonToday(n: string) { state.lessons.add(n); justDone.add(n); save() }
 
 export const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const

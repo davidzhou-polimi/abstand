@@ -32,7 +32,6 @@ export function Challenge() {
           <Back />
         </Link>
         <span className="t-overline">Week {w.number}</span>
-        <span style={{ width: 24 }} />
       </div>
       <Cover>
         <p className={`t-overline ${s.sec} ${s.label}`}>

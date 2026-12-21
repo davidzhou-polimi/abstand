@@ -3,6 +3,8 @@ import { MorphLink } from '../../components/MorphLink'
 import { BottomNav } from '../../components/BottomNav'
 import { Logo } from '../../site/components/Logo'
 import sand from '../../assets/sand/core-ring.webp'
+import reactions from '../../assets/explore/reactions-others-expect.jpg'
+import colleague from '../../assets/explore/a-colleague-in-a-panic.jpg'
 import { CORE_DESCRIPTION, TEASERS, demo } from '../../data/programme'
 import { Arrow, Back, Flag, Lens, Play, Tick } from './glyphs'
 import { Cover } from './Cover'
@@ -10,6 +12,9 @@ import { Days } from './Days'
 import s from './Core.module.css'
 
 const base = import.meta.env.BASE_URL
+
+/* David (21 dic 23:26): solo queste due anteprime vere; le altre restano ritagli di sabbia. */
+const PHOTO: Record<string, string> = { 'Reactions others expect': reactions, 'A colleague in a panic': colleague }
 
 /* Schermate WIP di Core (mock core15): in cima l'Exposure della settimana (5 minuti al giorno,
    lo stesso componente dei giorni della lista), la copertina unica col nucleo, il video della
@@ -36,10 +41,15 @@ const SITUATIONS: [string, number][] = [
 ]
 const POS = ['20% 10%', '80% 30%', '40% 80%', '70% 70%', '10% 60%', '55% 20%']
 
-function Thumb({ i, seen }: { i: number; seen?: boolean }) {
+function Thumb({ i, seen, title }: { i: number; seen?: boolean; title?: string }) {
+  const photo = title ? PHOTO[title] : undefined
   return (
     <span className={s.thumb}>
-      <span className={s.sand} style={{ backgroundImage: `url(${sand})`, backgroundPosition: POS[i % POS.length] }} />
+      {photo ? (
+        <span className={s.sand} style={{ backgroundImage: `url(${photo})`, backgroundPosition: 'center', backgroundSize: 'cover', filter: 'none', inset: 0, opacity: 1 }} />
+      ) : (
+        <span className={s.sand} style={{ backgroundImage: `url(${sand})`, backgroundPosition: POS[i % POS.length] }} />
+      )}
       <span className={`${s.meta} t-label-small`}>
         <span>5 min</span>
         {seen && <Tick />}
@@ -51,7 +61,7 @@ function Thumb({ i, seen }: { i: number; seen?: boolean }) {
 function Card({ v, i }: { v: [string, string, boolean]; i: number }) {
   return (
     <div className={s.card}>
-      <Thumb i={i} seen={v[2]} />
+      <Thumb i={i} seen={v[2]} title={v[0]} />
       <p className={`t-label-small ${s.sec}`}>{v[1]}</p>
       <p className="t-heading-h6">{v[0]}</p>
     </div>

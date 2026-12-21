@@ -2,8 +2,8 @@
    compressa per il web (H.264 720p, video a 0,7 Mbit/s, audio AAC 128 kbit/s) in
    public/video. Si resta su MP4: WebM (VP9) su iPhone non è affidabile (17 dic).
    Finché non ci sono i video delle lezioni, anche il player delle lezioni mostra
-   l'introduzione del profilo. Senza QR il profilo è quello del mock, Disguised. */
-import { cabinResult } from './payload'
+   l'introduzione del profilo. */
+import { userProfile } from './payload'
 import type { ProfileId } from './profiles'
 
 const FILES: Record<ProfileId, string> = {
@@ -21,7 +21,7 @@ export type Video = {
 }
 
 export function introVideo(): Video {
-  const name = FILES[cabinResult()?.profile ?? 2]
+  const name = FILES[userProfile()]
   const dir = `${import.meta.env.BASE_URL}video/`
   return {
     src: `${dir}intro-${name}.mp4`,

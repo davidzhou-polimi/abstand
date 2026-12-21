@@ -27,18 +27,10 @@ const CHAPTERS: Record<string, { title: string; start: string }[]> = {
   ],
 }
 
-function Stroke({ d }: { d: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  )
-}
-
 const ACTIONS = [
-  { label: 'Save', d: 'M6.75 3.75h10.5v16.5L12 16.5l-5.25 3.75z' },
-  { label: 'Transcript', d: 'M4 6h16M4 12h16M4 18h10' },
-  { label: 'Download', d: 'M12 3.5v12M6.75 10.5L12 15.75l5.25-5.25M4 20.25h16' },
+  { label: 'Save', icon: 'save' as const },
+  { label: 'Transcript', icon: 'transcript' as const },
+  { label: 'Download', icon: 'download' as const },
 ]
 
 export function VideoPlayer() {
@@ -87,7 +79,7 @@ export function VideoPlayer() {
         <div className={styles.actions}>
           {ACTIONS.map((action) => (
             <button key={action.label} type="button" className={`${styles.action} t-label-default`}>
-              <Stroke d={action.d} />
+              <Icon name={action.icon} size={20} />
               {action.label}
             </button>
           ))}

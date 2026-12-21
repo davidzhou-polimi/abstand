@@ -26,7 +26,21 @@ export const WATCHED_BEFORE = 220
 
 /* La prima volta che si apre Exposure si vede la spiegazione: lo ricorda il browser. */
 const SEEN_KEY = 'abstand-exposure-seen'
-export const exposureSeen = () => typeof localStorage !== 'undefined' && localStorage.getItem(SEEN_KEY) === '1'
-export const markExposureSeen = () => localStorage.setItem(SEEN_KEY, '1')
+let seen = false
+export const exposureSeen = () => {
+  try {
+    return seen || localStorage.getItem(SEEN_KEY) === '1'
+  } catch {
+    return seen
+  }
+}
+export const markExposureSeen = () => {
+  seen = true
+  try {
+    localStorage.setItem(SEEN_KEY, '1')
+  } catch {
+    /* senza memoria del browser vale solo per questa apertura */
+  }
+}
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`

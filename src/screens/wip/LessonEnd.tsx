@@ -40,7 +40,6 @@ export function LessonEnd() {
   return (
     <div className={s.page}>
       <div className={s.bar}>
-        <span style={{ width: 24 }} />
         <span className="t-overline">{module.title}</span>
         <Link to="/training" aria-label="Close">
           <Close />

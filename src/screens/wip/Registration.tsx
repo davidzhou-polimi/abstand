@@ -4,16 +4,16 @@ import { AppHeader } from '../../components/AppHeader'
 import { Button } from '../../components/Button'
 import { ConsentCheckbox } from '../../components/ConsentCheckbox'
 import { FormInput } from '../../components/FormInput'
-import { ProfileRings } from '../../components/ProfileRings'
-import { cabinResult } from '../../data/payload'
-import { PROFILES, type ProfileId } from '../../data/profiles'
+import { cabinResult, userProfile } from '../../data/payload'
+import { PLATES } from '../../data/plates'
+import { PROFILES } from '../../data/profiles'
+import { Cover } from './Cover'
 import { Back } from './glyphs'
 import s from './Registration.module.css'
 
 /* Schermata WIP: registrazione in tre passi (decisore componenti, pagina 4, con le scelte di
    David del 17 dic): 1 Tu, col referto della cabina già collegato; 2 Medical history; 3
-   Agreements. Campi, opzioni e caselle sono i componenti di oggi. David (21 dic): i tre testi
-   del referto collegato più distanziati; sotto Medical history niente Statement, un Body. */
+   Agreements. Campi, opzioni e caselle sono i componenti di oggi. David (21 dic): sotto Medical history niente Statement, un Body. */
 const QUESTIONS = [
   'Have you had Botox or other facial injections in the last four months?',
   'Do you take medication that affects your heart rate or sweating, such as beta blockers?',
@@ -34,7 +34,7 @@ export function Registration() {
   const step = Math.min(3, Math.max(1, Number(q.get('s') ?? '1')))
   const go = (n: number) => setQ({ s: String(n) })
   const result = cabinResult()
-  const profile: ProfileId = result?.profile ?? 4
+  const profile = userProfile()
   const reportNo = result?.report.number ?? '1539'
   const [f, setF] = useState({ first: '', last: '', birth: '', email: '', phone: '' })
   const [answers, setAnswers] = useState<(boolean | null)[]>([null, null, null])
@@ -45,6 +45,17 @@ export function Registration() {
     if (step < 3) go(step + 1)
     else navigate('/program')
   }
+
+  const progress = (
+    <div className={`${s.steps} t-label-small`}>
+      <span className={s.dots}>
+        {[1, 2, 3].map((n) => (
+          <i key={n} className={n <= step ? s.on : ''} />
+        ))}
+      </span>
+      Step {step} of 3
+    </div>
+  )
 
   return (
     <div className={s.page}>
@@ -58,45 +69,39 @@ export function Registration() {
           ) : undefined
         }
       />
-      <form className={s.screen} onSubmit={submit}>
-        <div className={s.titlebox}>
-          <div className={`${s.steps} t-label-small`}>
-            <span className={s.dots}>
-              {[1, 2, 3].map((n) => (
-                <i key={n} className={n <= step ? s.on : ''} />
-              ))}
-            </span>
-            Step {step} of 3
+      {/* Intestazione del primo passo rifatta (giro 25, A): da rivedere dopo Natale, senza piatto. */}
+      {step === 1 && (
+        <Cover plate={PLATES[profile]}>
+          {progress}
+          <h1 className="t-heading-h2">Become a member</h1>
+          <p className={`t-body-default ${s.sec} ${s.coverMeta}`}>
+            {PROFILES[profile].name}, assessed today.
+            <br />
+            Resonance report No.&nbsp;{reportNo}.
+          </p>
+        </Cover>
+      )}
+      <form className={`${s.screen} ${step === 1 ? s.afterCover : ''}`} onSubmit={submit}>
+        {step > 1 && (
+          <div className={s.titlebox}>
+            {progress}
+            <h1 className="t-heading-h2">{step === 2 ? 'Medical history' : 'Agreements'}</h1>
+            {step === 2 && (
+              <p className={`t-body-default ${s.sec}`}>
+                Some treatments change how your face and body respond. We take them into account in your programme and at your next&nbsp;assessment.
+              </p>
+            )}
           </div>
-          <h1 className="t-heading-h2">{['Become a member', 'Medical history', 'Agreements'][step - 1]}</h1>
-          {step === 2 && (
-            <p className={`t-body-default ${s.sec}`}>
-              Some treatments change how your face and body respond. We take them into account in your programme and at your next&nbsp;assessment.
-            </p>
-          )}
-        </div>
+        )}
 
         {step === 1 && (
-          <>
-            <div className={s.linked}>
-              <div className={s.linkedText}>
-                <p className={`t-overline ${s.sec} ${s.meta}`}>
-                  <span>Resonance report</span>
-                  <span>No. {reportNo}</span>
-                </p>
-                <p className="t-heading-h4">{PROFILES[profile].name}</p>
-                <p className={`t-label-small ${s.sec}`}>Assessed today at the centre</p>
-              </div>
-              <ProfileRings profile={profile} size={56} />
-            </div>
-            <div className={s.fields}>
-              <FormInput label="First name" name="first-name" autoComplete="given-name" value={f.first} onChange={set('first')} />
-              <FormInput label="Last name" name="last-name" autoComplete="family-name" value={f.last} onChange={set('last')} />
-              <FormInput label="Date of birth" name="birth" autoComplete="bday" placeholder="DD / MM / YYYY" value={f.birth} onChange={set('birth')} />
-              <FormInput label="Email" name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} hint="You sign in with a link we send here. No password." />
-              <FormInput label="Mobile number" note="(optional)" name="phone" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} hint="For reminders of your next assessment." />
-            </div>
-          </>
+          <div className={s.fields}>
+            <FormInput label="First name" name="first-name" autoComplete="given-name" value={f.first} onChange={set('first')} />
+            <FormInput label="Last name" name="last-name" autoComplete="family-name" value={f.last} onChange={set('last')} />
+            <FormInput label="Date of birth" name="birth" autoComplete="bday" placeholder="DD / MM / YYYY" value={f.birth} onChange={set('birth')} />
+            <FormInput label="Email" name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} hint="You sign in with a link we send here. No password." />
+            <FormInput label="Mobile number" note="(optional)" name="phone" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} hint="For reminders of your next assessment." />
+          </div>
         )}
 
         {step === 2 && (
