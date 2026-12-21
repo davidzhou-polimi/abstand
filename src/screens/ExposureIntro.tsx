@@ -1,32 +1,26 @@
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { BottomNav } from '../components/BottomNav'
 import { Button } from '../components/Button'
-import { FEED, exposureSeen, markExposureSeen, mmss } from '../data/exposure'
+import { mmss } from '../data/exposure'
+import despair from '../assets/exposure/despair.webp'
+import euphoria from '../assets/exposure/euphoria.webp'
+import panic from '../assets/exposure/panic.webp'
 import styles from './ExposureIntro.module.css'
 
 /* Primo ingresso in Exposure (decisore feed, giro 12, scelta A): fondo nero pieno, sopra tre
-   video del feed a ventaglio, le scritte in basso. «Exposure» compare solo nel titolo e nel menu.
-   Il pulsante segna la spiegazione come vista e apre il feed. */
+   fotogrammi a ventaglio (Euphoria, Despair, Panic), le scritte in basso. «Exposure» compare solo
+   nel titolo e nel menu. Il feed non ha ancora i video: il pulsante si preme ma non apre niente, e
+   ogni ingresso in Exposure porta qui (David, 22 dic). */
 export function ExposureIntro() {
-  const navigate = useNavigate()
-  /* Dalla seconda volta il menu porta dritto al feed; ?intro=1 la mostra di nuovo. */
-  const [params] = useSearchParams()
-  if (exposureSeen() && !params.has('intro')) return <Navigate to="/exposure/feed" replace />
-  const [front, left, right] = [FEED[1], FEED[2], FEED[4]]
-  const start = () => {
-    markExposureSeen()
-    navigate('/exposure/feed')
-  }
   return (
     <div className={styles.page} data-tone="dark">
       <div className={styles.fan} aria-hidden="true">
-        <img src={left.frame} alt="" className={`${styles.card} ${styles.left}`} />
-        <img src={right.frame} alt="" className={`${styles.card} ${styles.right}`} />
+        <img src={euphoria} alt="" className={`${styles.card} ${styles.left}`} />
+        <img src={panic} alt="" className={`${styles.card} ${styles.right}`} />
         <span className={`${styles.card} ${styles.front}`}>
-          <img src={front.frame} alt="" />
+          <img src={despair} alt="" />
           <span className={styles.cardLabel}>
-            <span className="t-label-default">{front.emotion}</span>
-            <span className={`${styles.muted} t-label-small`}>{mmss(front.seconds)}</span>
+            <span className="t-label-default">Despair</span>
+            <span className={`${styles.muted} t-label-small`}>{mmss(72)}</span>
           </span>
         </span>
       </div>
@@ -45,7 +39,7 @@ export function ExposureIntro() {
             <p className={`${styles.muted} t-label-small`}>No task and no score</p>
           </div>
         </div>
-        <Button tone="inverse" onClick={start}>
+        <Button tone="inverse">
           Start watching
         </Button>
       </main>

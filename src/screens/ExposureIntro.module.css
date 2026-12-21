@@ -17,7 +17,7 @@
   color: var(--color-text-on-dark-secondary);
 }
 
-/* Tre video a ventaglio: quello davanti 168 × 298 al centro, i due dietro all'80% e più scuri,
+/* Tre video a ventaglio: quello davanti 168 × 298 al centro, i due dietro all'80% e un po' più scuri,
    spostati del 70% della larghezza. Sui telefoni bassi il ventaglio si rimpicciolisce, così
    «Start watching» resta sopra il menu senza scorrere. */
 .fan {
@@ -52,7 +52,7 @@
 
 .left,
 .right {
-  filter: brightness(0.45);
+  filter: brightness(0.7);
   transform: scale(0.8);
 }
 

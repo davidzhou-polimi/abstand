@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { MorphLink } from '../../components/MorphLink'
 import { BottomNav } from '../../components/BottomNav'
 import { Logo } from '../../site/components/Logo'
-import { TEASERS, demo, demoModule, demoPreset, lessonState, startsWithCore, type ProgModule, type ProgWeek } from '../../data/programme'
+import { TEASERS, demo, demoModule, demoPreset, lessonReady, lessonState, startsWithCore, type ProgModule, type ProgWeek } from '../../data/programme'
 import { Chevron, ExposureGlyph, People, Play, Tick } from './glyphs'
 import { CLOSED_PREVIEW } from './previews'
 import { Cover } from './Cover'
@@ -92,10 +92,11 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
       <div className={s.rows}>
         {week.lessons.map((l) => {
           const st = lessonState(module, l.number)
+          const opens = lessonReady(l.number) && (st === 'open' || st === 'done')
           const row = (
             <Link
-              to={st === 'open' || st === 'done' ? `/training/video/${l.number}/player` : '#'}
-              onClick={(e) => st !== 'open' && st !== 'done' && e.preventDefault()}
+              to={opens ? `/training/video/${l.number}/player` : '#'}
+              onClick={(e) => !opens && e.preventDefault()}
               className={`${s.row} ${st === 'done' ? s.done : ''}`}
             >
               <span className={`${s.sq} ${st === 'done' ? s.sqDone : st === 'open' ? '' : s.sqMute} t-heading-h5`}>{l.number}</span>

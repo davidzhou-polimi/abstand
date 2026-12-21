@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { Player } from '../components/Player'
-import { TEASERS, demoModule, lessonState } from '../data/programme'
+import { TEASERS, demoModule, lessonReady, lessonState } from '../data/programme'
 import { Button } from '../components/Button'
 import { introVideo } from '../data/videos'
 import styles from './VideoPlayer.module.css'
@@ -12,7 +12,7 @@ import styles from './VideoPlayer.module.css'
    descrizione e due schede, «Chapters» e «Up next». Icone del set del Brand book; Save,
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
    Il video è il player vero (Player). Lezione 01 di ogni modulo = il teaser di Chiara (David,
-   21 dic); per le altre, finché mancano i video, si vede l'introduzione del profilo. A fine
+   21 dic); le altre restano chiuse finché mancano i video e portano alla lista. A fine
    video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); in fondo allo
    schermo compare «Complete lesson», fermo in basso come «Next» nella fine della lezione,
    e porta alla fine della lezione (schermata WIP; David, 21 dic). */
@@ -43,7 +43,7 @@ export function VideoPlayer() {
   const module = demoModule()
   const all = module.weeks.flatMap((w) => w.lessons)
   const i = all.findIndex((l) => l.number === number)
-  if (i < 0) return <Navigate to="/training" replace />
+  if (i < 0 || !lessonReady(number)) return <Navigate to="/training" replace />
   const lesson = all[i]
   const week = Math.floor(i / 2) + 1
   const weekTitle = module.weeks[week - 1].title

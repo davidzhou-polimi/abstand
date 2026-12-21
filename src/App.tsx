@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { TestResult } from './screens/TestResult'
 import { TestReport } from './screens/TestReport'
 import { ResonanceReport } from './screens/ResonanceReport'
@@ -14,7 +14,6 @@ import { VideoDetails } from './screens/VideoDetails'
 import { VideoPlayer } from './screens/VideoPlayer'
 import { LessonComplete } from './screens/LessonComplete'
 import { ExposureIntro } from './screens/ExposureIntro'
-import { ExposureFeed } from './screens/ExposureFeed'
 import { Programme } from './screens/wip/Programme'
 import { Challenge } from './screens/wip/Challenge'
 import { LessonEnd } from './screens/wip/LessonEnd'
@@ -60,7 +59,8 @@ export function App() {
         <Route path="/training/video/:number/complete" element={<LessonEnd />} />
         <Route path="/training/video/:number/complete/old" element={<LessonComplete />} />
         <Route path="/exposure" element={<ExposureIntro />} />
-        <Route path="/exposure/feed" element={<ExposureFeed />} />
+        {/* Il feed (ExposureFeed) resta chiuso finché non ci sono i video (David, 22 dic). */}
+        <Route path="/exposure/feed" element={<Navigate to="/exposure" replace />} />
       </Routes>
     </>
   )

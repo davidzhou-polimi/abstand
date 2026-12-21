@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { Button } from '../../components/Button'
-import { demo, demoModule, lessonState, markLessonToday } from '../../data/programme'
+import { demo, demoModule, lessonReady, lessonState, markLessonToday } from '../../data/programme'
 import { Close } from './glyphs'
 import { Cover } from './Cover'
 import s from './LessonEnd.module.css'
@@ -22,9 +22,9 @@ export function LessonEnd() {
   const i = all.findIndex((l) => l.number === number)
   const [picks, setPicks] = useState<(number | null)[]>([null, null])
   useEffect(() => {
-    if (i >= 0 && lessonState(module, number) !== 'done') markLessonToday(number)
+    if (i >= 0 && lessonReady(number) && lessonState(module, number) !== 'done') markLessonToday(number)
   }, [i, module, number])
-  if (i < 0) return <Navigate to="/training" replace />
+  if (i < 0 || !lessonReady(number)) return <Navigate to="/training" replace />
   const lesson = all[i]
   const week = Math.floor(i / 2) + 1
   const next = all[i + 1]

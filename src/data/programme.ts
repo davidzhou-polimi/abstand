@@ -310,6 +310,10 @@ export const demo = {
 /* Una lezione è disponibile se la settimana è aperta e la lezione prima è fatta da almeno un
    giorno: nella demo la lezione dopo resta «Available tomorrow» (deciso da David, 21 dic: le
    lezioni si vedono nell'elenco ma si sbloccano a tempo, non si blocca il player). */
+/* Solo la prima lezione di ogni modulo ha il suo video: le altre si vedono nell'elenco ma non si
+   aprono (David, 22 dic). */
+export const lessonReady = (n: string) => n === '01'
+
 export function lessonState(m: ProgModule, n: string): 'done' | 'open' | 'tomorrow' | 'later' {
   if (state.lessons.has(n)) return 'done'
   const all = m.weeks.flatMap((w) => w.lessons)
@@ -318,7 +322,7 @@ export function lessonState(m: ProgModule, n: string): 'done' | 'open' | 'tomorr
   if (week > state.week) return 'later'
   if (i === 0 || state.lessons.has(all[i - 1].number)) {
     /* la lezione prima fatta oggi: questa si apre domani */
-    return justDone.has(all[i - 1]?.number ?? '') ? 'tomorrow' : 'open'
+    return !lessonReady(n) || justDone.has(all[i - 1]?.number ?? '') ? 'tomorrow' : 'open'
   }
   return 'tomorrow'
 }

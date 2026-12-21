@@ -2,6 +2,7 @@ import { Navigate, useParams } from 'react-router'
 import { MetaLabel } from '../components/MetaLabel'
 import { Button } from '../components/Button'
 import { TopBar } from '../components/TopBar'
+import { lessonReady } from '../data/programme'
 import { CURRENT_MONTH, lessonInMonth, lessonMeta } from '../data/training'
 import styles from './VideoDetails.module.css'
 
@@ -10,7 +11,7 @@ import styles from './VideoDetails.module.css'
 export function VideoDetails() {
   const { number = '' } = useParams()
   const found = lessonInMonth(number)
-  if (!found) return <Navigate to="/training" replace />
+  if (!found || !lessonReady(number)) return <Navigate to="/training" replace />
   const { module, lesson, week } = found
   /* Le parole seguono il tipo: l'esposizione si chiama «Exposure» (mai «dose», metafora interna – David 17 dic) in tutte le schermate. */
   const dose = lesson.kind === 'exercise'
