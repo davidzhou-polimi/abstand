@@ -1,37 +1,69 @@
+/* Mock (21 dic 23:43): griglia visibile come nella L, piatto su moduli interi, testi a space/8 dalle linee. */
 .page {
-  --mask: var(--color-background-inverse);
+  --bg: var(--color-background-inverse);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--color-background-inverse);
   color: var(--color-text-inverse);
 }
 
-.screen {
-  position: relative;
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-24);
-  padding: var(--space-24) var(--space-20);
+.head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--l1);
 }
 
-/* Immagine 330 × 326 (a tutta larghezza), poi «Profile created» e il titolo, spazio space/16. */
+.head > header {
+  position: absolute;
+  top: calc(var(--l1) - 38px);
+  box-shadow: none !important;
+}
+
+/* Il disco del piatto occupa 0,813 della tela della libreria: la tela è più grande e il disco
+   la ritaglia sul cerchio esterno, da linea a linea. */
+.disc {
+  position: absolute;
+  top: var(--l1);
+  left: var(--c0);
+  width: calc(var(--c4) - var(--c0));
+  height: calc(var(--l5) - var(--l1));
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--brand-neutral-900);
+}
+
+.canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% / 0.813);
+  height: calc(100% / 0.813);
+  transform: translate(-50%, -50%);
+}
+
 .message {
+  position: absolute;
+  top: calc(var(--l5) + var(--space-8));
+  right: var(--space-20);
+  left: var(--space-20);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-16);
+  gap: var(--space-8);
   text-align: center;
 }
 
-.image {
-  width: 100%;
-  height: auto;
+.message p,
+.message h1 {
+  margin: 0;
 }
 
-.message :global(.mask) {
-  display: inline-block;
+.end {
+  position: absolute;
+  top: calc(var(--l8) + var(--space-8));
+  right: var(--space-20);
+  left: var(--space-20);
 }
