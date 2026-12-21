@@ -4,7 +4,7 @@
 import { RADAR_ORDER, sampleReport, type Emotion, type Point, type Report } from './report'
 import { DEFAULT_PROFILE, type ProfileId } from './profiles'
 
-type Payload = {
+export type Payload = {
   v: number
   no?: number
   id?: string
@@ -39,9 +39,21 @@ function decodeJson(s: string): Payload {
   return JSON.parse(new TextDecoder().decode(bytes))
 }
 
+/* Nomi di Abstand accettati accanto a quelli interni della cabina. */
+const ALIAS: Record<string, Emotion> = { euphoria: 'joy', rage: 'anger', despair: 'sadness', revulsion: 'disgust', panic: 'fear' }
+
+/* Curve illeggibili: si perdono i grafici, non il profilo. */
+function curveBytes(s: string) {
+  try {
+    return Uint8Array.from(fromBase64Url(s), (c) => c.charCodeAt(0))
+  } catch {
+    return null
+  }
+}
+
 function toResult(p: Payload): CabinResult | null {
   if (!p || !Array.isArray(p.e) || typeof p.emo !== 'string' || ![1, 2, 3, 4].includes(p.pr)) return null
-  const order = p.emo.split(',') as Emotion[]
+  const order = p.emo.split(',').map((name) => ALIAS[name] ?? name) as Emotion[]
   const areas = { ...sampleReport.areas }
   order.forEach((emo, i) => {
     const row = p.e[i]
@@ -55,9 +67,9 @@ function toResult(p: Payload): CabinResult | null {
   const seg = p.s?.[i]
   const baseline = p.e[i]?.[4] ?? null
   let report: Report = { ...sampleReport, areas, number: String(p.no ?? 0).padStart(4, '0') }
-  if (seg && baseline) {
-    const [stimFrom, stimTo, n, data] = seg
-    const bytes = Uint8Array.from(fromBase64Url(data), (c) => c.charCodeAt(0))
+  const bytes = seg && curveBytes(seg[3])
+  if (seg && bytes && baseline) {
+    const [stimFrom, stimTo, n] = seg
     const skin: Point[] = []
     const face: Point[] = []
     /* Ogni valore è la media di un secondo: lo si mette a metà del secondo. */
@@ -90,7 +102,8 @@ export function captureFromUrl(): boolean {
   const m = window.location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/)
   if (!m) return false
   try {
-    const result = toResult(decodeJson(m[1]))
+    const data = decodeJson(m[1])
+    const result = toResult(data)
     if (result) {
       try {
         localStorage.setItem(STORAGE_KEY, m[1])
@@ -98,6 +111,7 @@ export function captureFromUrl(): boolean {
         /* senza memoria del browser i dati valgono solo per questa apertura */
       }
       memory = result
+      payload = data
     }
   } catch {
     /* QR non valido: si resta sui dati di esempio */
@@ -107,13 +121,21 @@ export function captureFromUrl(): boolean {
 }
 
 let memory: CabinResult | null = null
+let payload: Payload | null = null
+
+/* Dati grezzi del QR, per il referto (booth.ts); null senza QR. */
+export const cabinPayload = (): Payload | null => (cabinResult() ? payload : null)
 
 /* Risultato della cabina, oppure null se la webapp è stata aperta senza QR. */
 export function cabinResult(): CabinResult | null {
   if (memory) return memory
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) memory = toResult(decodeJson(saved))
+    if (saved) {
+      const data = decodeJson(saved)
+      memory = toResult(data)
+      payload = data
+    }
   } catch {
     memory = null
   }

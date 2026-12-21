@@ -4,6 +4,7 @@ import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { STATUS_BAR, WebGrid } from '../components/WebGrid'
 import type { GridMetrics } from '../site/components/grid'
+import { readBooth, type Booth, type BoothCurve, type BoothVideo, type Curve } from '../data/booth'
 import { AREA_NAME, FILM_ORDER, sampleFilms, type Emotion } from '../data/report'
 import styles from './ReportSix.module.css'
 
@@ -641,7 +642,6 @@ function StepFaceVideo(k: number) {
     ),
   }
 }
-/* Come sullo schermo della macchina: sopra il grafico i cinque video
 /* Come sullo schermo della macchina: sopra il grafico i cinque video in Mono maiuscolo
    (nome e dato in Label/Small; David 21:58: design pulito e clinico, non da strumento), sotto ogni tratto la sua
    parentesi sottile. È il livello dei dati, sopra la sabbia. */
@@ -767,6 +767,165 @@ function StepFast() {
   }
 }
 
+/* ── Il referto della persona, dal QR della cabina (David, 22 dic: «deve funzionare con i dati che
+   verranno passati dal QR»). Stessa composizione dell'esempio, ma solo con ciò che la cabina manda:
+   per ogni video il momento più forte del volto e della pelle, e la curva al secondo di un video
+   solo. Il cumulo è un mucchio di sabbia: più la reazione è forte, più è alto e largo. Non sta su un
+   asse del tempo, quindi sotto non ci sono né «Video starts / Ends» né secondi. ── */
+type Step = { label: string; kicker?: string; title: string; sub: string; chart: ReactNode }
+const secs = (s: number) => Math.max(1, Math.round(s))
+const plural = (n: number) => `${n} ${n === 1 ? 'second' : 'seconds'}`
+
+/* Un mucchio alto `top` (0–1) al centro di un tratto largo 1, con i fianchi morbidi. */
+const pile = (top: number, width: number, seed: number): Curve => (x) => {
+  const base = 0.04 / TOP + Math.sin(x * 40 + seed) * 0.006 + Math.sin(x * 23 + seed * 2) * 0.005
+  const rise = Math.max(0, top - 0.04 / TOP)
+  const half = width * (0.12 + 0.3 * rise)
+  const d = Math.min(1, Math.abs(x - 0.5) / Math.max(0.01, half))
+  return base + rise * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 1.15
+}
+/* Cima del grafico: di poco sopra la reazione più forte che la cabina sa misurare, uguale per tutti. */
+const TOP = LIMIT * 1.62
+
+const chartInk = () => {
+  const css = getComputedStyle(document.documentElement)
+  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
+  return { bg: v('--brand-neutral-900', '#171615'), muted: v('--brand-neutral-300', '#aaa'), axis: v('--brand-neutral-400', '#999'), font: `300 12px ${css.getPropertyValue('--font-sans')}` }
+}
+
+/* Stesse quote di drawFace: base della sabbia, limite ed etichette non si muovono fra gli step. */
+function drawReaction(g: CanvasRenderingContext2D, w: number, h: number, seed: number, fn: Curve | null, span: number,
+  bracket: { from: number; to: number; text: string } | null, axis: [string, string?]) {
+  const y0 = 8
+  const hh = h - y0 - 2 - (3 * 28 + 8 + 24)
+  const base = y0 + hh
+  const ly = base - (LIMIT / TOP) * hh
+  const ink = chartInk()
+  if (fn) heap(g, fn, 0, span, 0, y0, w, hh, seed, null)
+  heap(g, () => 0, 0, 1, 0, y0, w, hh, 1, LIMIT / TOP, 0)
+  g.globalAlpha = 1
+  g.font = ink.font
+  g.textAlign = 'left'
+  g.fillStyle = ink.bg
+  g.fillRect(0, ly - 18, g.measureText('Limit').width + 4, 15)
+  g.fillStyle = ink.muted
+  g.fillText('Limit', 0, ly - 6)
+  g.fillStyle = ink.axis
+  g.fillText(axis[0], 0, base + 18)
+  if (axis[1]) {
+    g.textAlign = 'right'
+    g.fillText(axis[1], w, base + 18)
+  }
+  if (!bracket) return
+  const yb = base + 38
+  const xa = Math.round(bracket.from * w) + 0.5
+  const xb = Math.round(bracket.to * w) - 0.5
+  g.strokeStyle = SAND
+  g.lineWidth = 1
+  g.beginPath()
+  g.moveTo(xa, yb - 4); g.lineTo(xa, yb + 0.5); g.lineTo(xb, yb + 0.5); g.lineTo(xb, yb - 4)
+  g.stroke()
+  const tw = g.measureText(bracket.text).width
+  g.fillStyle = SAND
+  g.textAlign = 'center'
+  g.fillText(bracket.text, Math.min(w - tw / 2, Math.max(tw / 2, ((bracket.from + bracket.to) / 2) * w)), yb + 15)
+}
+
+const faceChart = (key: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) => (
+  <div className={styles.stepChart}>
+    <div className={`${styles.stepRow} ${styles.faceRow}`}>
+      <FitCanvas deps={[key]} draw={draw} />
+    </div>
+  </div>
+)
+
+function BoothFace(v: BoothVideo, k: number): Step {
+  const name = v.emotion && lower(v.emotion)
+  const title =
+    v.face === null
+      ? 'Your face was not visible in this video.'
+      : v.faceOver
+        ? name ? `Your face showed ${name}.` : 'Your face passed the limit.'
+        : name ? `Your face showed some ${name}, under the limit.` : 'Your face stayed under the limit.'
+  const top = v.face === null ? 0 : v.face / TOP
+  const fn = v.face === null ? null : pile(top, 1, k * 1.7)
+  const half = 0.12 + 0.3 * Math.max(0, top - 0.04 / TOP)
+  return {
+    label: 'Your face',
+    kicker: `${AREA_NAME[v.film]} video`,
+    title,
+    sub: '',
+    chart: faceChart(k, (g, w, h) =>
+      drawReaction(g, w, h, 21 + k * 7, fn, 1, v.emotion ? { from: 0.5 - half * 0.8, to: 0.5 + half * 0.8, text: AREA_NAME[v.emotion] } : null, ['Your strongest moment'])),
+  }
+}
+
+const ADDED = 'Each video counts only what it added to how your body already was.'
+function BoothBody(videos: BoothVideo[]): Step {
+  const top = videos.reduce((a, b) => ((b.pct ?? -1) > (a.pct ?? -1) ? b : a))
+  const rise = Math.round(top.pct ?? 0)
+  const [title, sub] =
+    top.pct === null
+      ? ['Your body was not recorded.', 'The booth had no contact with your hands during the videos.']
+      : top.bodyOver
+        ? [`${AREA_NAME[top.film]} moved your body the most.`, `It rose ${rise}% above rest. ${ADDED}`]
+        : rise >= 5
+          ? [`${AREA_NAME[top.film]} moved your body the most.`, `It rose ${rise}% above rest and stayed under the limit. ${ADDED}`]
+          : ['Your body stayed under the limit.', rise >= 1 ? `The highest rise was ${rise}%, in the ${AREA_NAME[top.film]} video. ${ADDED}` : 'In all five videos it stayed at its resting level.']
+  /* Il più alto arriva dove arriva il picco dell'esempio; chi si è mosso appena resta basso. */
+  const max = Math.max(0.4, ...videos.map((v) => v.body ?? 0)) / 0.81
+  return {
+    label: 'Your body',
+    kicker: 'All five videos',
+    title,
+    sub,
+    chart: (
+      <div className={styles.stepChart}>
+        <div className={`${styles.stepRow} ${styles.bodyRow}`}>
+          <FitCanvas
+            deps={[]}
+            draw={(g, w, h) => videos.forEach((v, k) => v.body !== null && heap(g, (x) => {
+              const d = Math.min(1, Math.abs(x - 0.5) / 0.36)
+              return 0.05 + Math.sin(x * 14 + k) * 0.006 + (Math.max(0, v.body! - 0.04) / max) * (0.5 + 0.5 * Math.cos(Math.PI * d)) ** 0.8
+            }, 0, 1, segX(k, w), 40, segW(w), h - 42, 41 + k * 13, null))}
+          />
+        </div>
+        <VideoBrackets />
+        <VideoHeads below data={(k) => { const p = videos[k].pct; return p === null ? '–' : `${Math.round(p) > 0 ? '+' : ''}${Math.round(p)}%` }} />
+      </div>
+    ),
+  }
+}
+
+/* L'unico video con la curva al secondo: quello che ha avuto più effetto. */
+function BoothStrongest(c: BoothCurve): Step {
+  const first = c.first === null ? null : secs(c.first)
+  const name = c.part === 'body' ? 'Your body' : c.emotion ? AREA_NAME[c.emotion] : 'Your face'
+  return {
+    label: 'How fast',
+    kicker: `${AREA_NAME[c.film]} video, second by second`,
+    title: first === null ? `Your ${c.part} stayed under the limit.` : `Your ${c.part} passed the limit after ${plural(first)}.`,
+    sub: first === null ? 'Of the five videos, this is the one that came closest to it.' : 'Of the five videos, this is the one that reached you the most.',
+    chart: faceChart(7, (g, w, h) => {
+      let top = TOP
+      for (let t = 0; t <= c.span; t += 0.1) top = Math.max(top, c.fn(t))
+      const from = c.first ?? 0
+      drawReaction(g, w, h, 63, (t) => Math.min(c.fn(t), top) * (1 / TOP) * (c.fn(t) > LIMIT ? (LIMIT + ((c.fn(t) - LIMIT) * (TOP - LIMIT)) / (top - LIMIT)) / c.fn(t) : 1), c.span,
+        c.first === null ? null : { from: from / c.span, to: Math.min(1, lastOver(c) / c.span), text: `${name} ${secs(c.seconds)} s` }, ['Video starts', 'Ends'])
+    }),
+  }
+}
+const lastOver = (c: BoothCurve) => {
+  let last = c.span
+  while (last > 0 && c.fn(last) <= LIMIT) last -= 0.05
+  return last
+}
+const boothSteps = (b: Booth): (() => Step)[] => [
+  ...b.videos.map((v, k) => () => BoothFace(v, k)),
+  () => BoothBody(b.videos),
+  ...(b.curve ? [() => BoothStrongest(b.curve!)] : []),
+]
+
 /** Mai una parola da sola sull'ultima riga: lega le ultime due parole. */
 const keep = (t: string) => t.replace(/ (\S+)$/, '\u00a0$1')
 /** Come keep, ma per ogni frase del testo. */
@@ -774,10 +933,15 @@ const keepAll = (t: string) => keep(t.replace(/ (\S+\.)(?=\s)/g, '\u00a0$1'))
 
 export function ReportSteps() {
   const [q, setQ] = useSearchParams()
-  const N = 7
+  /* Con il QR i dati della persona, senza QR l'esempio. */
+  const [own] = useState(() => {
+    const booth = readBooth()
+    return booth && boothSteps(booth)
+  })
+  const N = own?.length ?? 7
   const n = Math.min(N, Math.max(1, Number(q.get('n') ?? '1')))
-  const step: { label: string; kicker?: string; title: string; sub: string; chart: ReactNode } =
-    n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
+  const step: Step =
+    own ? own[n - 1]() : n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
     <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
       {/* David (21 dic 23:33): per ora il referto resta senza griglia (se ne riparla dopo Natale). */}
