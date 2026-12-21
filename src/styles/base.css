@@ -161,3 +161,6 @@ img {
     opacity: 0;
   }
 }
+
+/* Area sicura dell'iPhone in basso (indicatore home, 34): il menu in basso ci sta sopra. */
+:root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
