@@ -21,6 +21,9 @@ type Props = {
   /* Alla fine del video. Solo nel programma, che passa all'attivazione (David, 17 dic);
      nelle lezioni il video si ferma e basta. */
   onEnded?: () => void
+  /* Parte da solo all'arrivo: si usa quando si arriva toccando l'anteprima della lezione, che
+     vale già come «play». Se il browser non lo permette, resta fermo sul poster. */
+  autoPlay?: boolean
 }
 
 const HIDE_AFTER = 2500
@@ -55,7 +58,7 @@ function parseVtt(text: string): Cue[] {
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 
-export function Player({ video, label, rounded = false, lead, onEnded }: Props) {
+export function Player({ video, label, rounded = false, lead, onEnded, autoPlay = false }: Props) {
   const box = useRef<HTMLElement>(null)
   const media = useRef<HTMLVideoElement>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -68,6 +71,14 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
   const [captionsOn, setCaptionsOn] = useState(true)
   const [controls, setControls] = useState(true)
   const [seeking, setSeeking] = useState(false)
+  /* Il poster resta sopra il video finché il video non parte, poi sfuma: niente stacco secco
+     fra l'anteprima e il primo fotogramma. */
+  const [started, setStarted] = useState(false)
+
+  useEffect(() => {
+    if (!autoPlay) return
+    media.current?.play().catch(() => undefined)
+  }, [autoPlay])
 
   /* I comandi restano finché il video è fermo; durante la riproduzione spariscono. */
   const wake = useCallback(() => {
@@ -177,6 +188,7 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
         preload="metadata"
         playsInline
         onClick={() => (playing && !showControls ? wake() : toggle())}
+        onPlaying={() => setStarted(true)}
         onPlay={() => {
           setPlaying(true)
           wake()
@@ -200,6 +212,7 @@ export function Player({ video, label, rounded = false, lead, onEnded }: Props) 
       >
         {video.captions && <track kind="subtitles" src={video.captions} srcLang="en" label="English" default />}
       </video>
+      {video.poster && <img className={`${styles.poster} ${started ? styles.gone : ''}`} src={video.poster} alt="" aria-hidden="true" />}
 
       {captionsOn && cue.length > 0 && (
         <p className={`${styles.caption} t-label-default`} aria-live="off">

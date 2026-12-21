@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { Button } from '../../components/Button'
-import { WebGrid } from '../../components/WebGrid'
 import { demo, demoModule, lessonState, markLessonToday } from '../../data/programme'
 import { Close } from './glyphs'
 import { Cover } from './Cover'
 import s from './LessonEnd.module.css'
 
-/* Schermata WIP: fine della lezione (mock fine14, ?r=none) con la griglia del brand, come tutti
-   i checkpoint (David, 21 dic). Due domande facoltative, un solo pulsante che dice cosa viene
+/* Schermata WIP: fine della lezione (mock fine14, ?r=none), senza griglia: la griglia sta
+   solo sulle storie del referto e sulla fine della settimana e del modulo (David, 21 dic). Due domande facoltative, un solo pulsante che dice cosa viene
    dopo: la lezione dopo se è già aperta, altrimenti la challenge (dopo la seconda lezione)
    o l'Exposure di oggi (la lezione dopo si apre domani). */
 const POLLS: [string, string[]][] = [
@@ -40,24 +39,23 @@ export function LessonEnd() {
 
   return (
     <div className={s.page}>
-      <WebGrid margin="--space-12" cols={4} />
       <div className={s.bar}>
         <span style={{ width: 24 }} />
-        <span className="t-overline outline">{module.title}</span>
+        <span className="t-overline">{module.title}</span>
         <Link to="/training" aria-label="Close">
           <Close />
         </Link>
       </div>
       <Cover>
-        <p className={`t-overline outline ${s.sec}`}>Lesson {lesson.number} complete</p>
-        <h1 className="t-heading-h2 outline">{lesson.title}</h1>
+        <p className={`t-overline ${s.sec}`}>Lesson {lesson.number} complete</p>
+        <h1 className="t-heading-h2">{lesson.title}</h1>
       </Cover>
       <div className={s.polls}>
         {POLLS.map(([q, opts], k) => (
           <div key={q} className={s.poll}>
             <div className={s.h}>
-              <p className="t-heading-h6 outline">{q}</p>
-              <span className={`t-label-small outline ${s.sec}`}>Optional</span>
+              <p className="t-heading-h6">{q}</p>
+              <span className={`t-label-small ${s.sec}`}>Optional</span>
             </div>
             <div className={`${s.opts} t-label-default`}>
               {opts.map((o, j) => (

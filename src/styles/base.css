@@ -125,3 +125,39 @@ img {
   -webkit-text-stroke: max(6px, 0.2em) var(--bg, var(--color-background-canvas));
   paint-order: stroke fill;
 }
+
+/* Passaggio dall'anteprima della lezione al video (MorphLink): l'anteprima si sposta e si
+   allarga fino al video in alto, il resto della schermata sfuma. Le due immagini restano
+   piene (cover) mentre cambiano proporzione. */
+::view-transition-group(lesson-video) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(lesson-video),
+::view-transition-new(lesson-video) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Il resto non si sovrappone: la schermata di prima sparisce in fretta, quella nuova arriva
+   subito dopo. */
+::view-transition-old(root) {
+  animation: 140ms ease-out both morph-out;
+}
+
+::view-transition-new(root) {
+  animation: 260ms ease-in 120ms both morph-in;
+}
+
+@keyframes morph-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes morph-in {
+  from {
+    opacity: 0;
+  }
+}

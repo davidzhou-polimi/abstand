@@ -215,9 +215,9 @@ export function startsWithCore() {
 
 /* Teaser della prima lezione di ogni modulo (i video ~50 s di Chiara). */
 export const TEASERS = {
-  outer: { src: 'video/lezioni/outer-01.mp4', poster: 'video/lezioni/outer-01.webp', captions: '' },
-  inner: { src: 'video/lezioni/inner-01.mp4', poster: 'video/lezioni/inner-01.webp', captions: '' },
-  core: { src: 'video/lezioni/core-01.mp4', poster: 'video/lezioni/core-01.webp', captions: '' },
+  outer: { src: 'video/lezioni/outer-01.mp4', poster: 'video/lezioni/outer-01.webp', captions: 'video/lezioni/outer-01.vtt' },
+  inner: { src: 'video/lezioni/inner-01.mp4', poster: 'video/lezioni/inner-01.webp', captions: 'video/lezioni/inner-01.vtt' },
+  core: { src: 'video/lezioni/core-01.mp4', poster: 'video/lezioni/core-01.webp', captions: 'video/lezioni/core-01.vtt' },
 } as const
 
 /* ---------- Stato della demo (in memoria: ricaricando si riparte) ----------

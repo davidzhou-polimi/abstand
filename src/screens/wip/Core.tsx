@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { MorphLink } from '../../components/MorphLink'
 import { BottomNav } from '../../components/BottomNav'
 import { Logo } from '../../site/components/Logo'
 import sand from '../../assets/sand/core-ring.webp'
@@ -87,13 +88,13 @@ export function Core() {
           <span className="t-overline">This week</span>
           <span className={`t-label-small ${s.sec}`}>14 December</span>
         </p>
-        <Link to="/training/video/core/player" className={s.vid}>
+        <MorphLink to="/training/video/core/player" className={s.vid} play>
           <img src={base + TEASERS.core.poster} alt="" />
           <span className={`${s.tag} t-overline`}>New</span>
           <span className={s.play}>
             <Play />
           </span>
-        </Link>
+        </MorphLink>
         <div className={s.stack}>
           <h2 className="t-heading-h3">Where holding is hardest</h2>
           <p className={`t-label-default ${s.sec}`}>Video, 5 min</p>
@@ -141,13 +142,13 @@ export function CoreExplore() {
           <Lens />
         </span>
       </div>
-      <Link to="/training/video/core/player" className={`${s.vid} ${s.feat}`}>
+      <MorphLink to="/training/video/core/player" className={`${s.vid} ${s.feat}`} play>
         <img src={base + TEASERS.core.poster} alt="" />
         <span className={`${s.tag} t-overline`}>New this week</span>
         <span className={s.play}>
           <Play />
         </span>
-      </Link>
+      </MorphLink>
       <div className={s.featText}>
         <h2 className="t-heading-h4">Where holding is hardest</h2>
         <p className={`t-label-default ${s.sec}`}>5 min</p>

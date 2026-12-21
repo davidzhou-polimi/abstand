@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { MorphLink } from '../../components/MorphLink'
 import { BottomNav } from '../../components/BottomNav'
 import { Logo } from '../../site/components/Logo'
 import { TEASERS, demo, demoModule, demoPreset, lessonState, type ProgModule, type ProgWeek } from '../../data/programme'
@@ -108,13 +109,13 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
           return next === l && teaser ? (
             <div key={l.number} className={s.nexte}>
               {row}
-              <Link to={`/training/video/${l.number}/player`} className={s.prev}>
+              <MorphLink to={`/training/video/${l.number}/player`} className={s.prev} play>
                 <img src={base + teaser.poster} alt="" />
                 <span className={`${s.tag} t-overline`}>Next</span>
                 <span className={s.play}>
                   <Play />
                 </span>
-              </Link>
+              </MorphLink>
             </div>
           ) : (
             <div key={l.number}>{row}</div>

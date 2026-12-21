@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { Player } from '../components/Player'
 import { TEASERS, demoModule, lessonState } from '../data/programme'
@@ -13,8 +13,9 @@ import styles from './VideoPlayer.module.css'
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
    Il video è il player vero (Player). Lezione 01 di ogni modulo = il teaser di Chiara (David,
    21 dic); per le altre, finché mancano i video, si vede l'introduzione del profilo. A fine
-   video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); sotto il titolo
-   compare «Complete lesson» che porta alla fine della lezione (schermata WIP). */
+   video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); in fondo allo
+   schermo compare «Complete lesson», fermo in basso come «Next» nella fine della lezione,
+   e porta alla fine della lezione (schermata WIP; David, 21 dic). */
 
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
@@ -43,9 +44,10 @@ const ACTIONS = [
 export function VideoPlayer() {
   const { number = '' } = useParams()
   const navigate = useNavigate()
+  const play = Boolean((useLocation().state as { play?: boolean } | null)?.play)
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
   const [ended, setEnded] = useState(false)
-  if (number === 'core') return <CorePlayer />
+  if (number === 'core') return <CorePlayer play={play} />
   const module = demoModule()
   const all = module.weeks.flatMap((w) => w.lessons)
   const i = all.findIndex((l) => l.number === number)
@@ -58,7 +60,7 @@ export function VideoPlayer() {
   const current = tab === 'chapters' && chapters ? 'chapters' : 'next'
   const teaser = lesson.number === '01' ? TEASERS[module.id] : null
   const base = import.meta.env.BASE_URL
-  const video = teaser ? { src: base + teaser.src, poster: base + teaser.poster, captions: '' } : introVideo()
+  const video = teaser ? { src: base + teaser.src, poster: base + teaser.poster, captions: base + teaser.captions } : introVideo()
   const finished = ended || lessonState(module, lesson.number) === 'done'
 
   return (
@@ -68,6 +70,7 @@ export function VideoPlayer() {
           video={video}
           label={`${module.title} – Lesson ${Number(lesson.number)}`}
           onEnded={() => setEnded(true)}
+          autoPlay={play}
           lead={
             <Link to="/training" aria-label="Back">
               <Icon name="arrow-left" />
@@ -90,11 +93,6 @@ export function VideoPlayer() {
           ))}
         </div>
         <p className={`${styles.muted} ${styles.description} t-body-default`}>{lesson.description}</p>
-        {finished && (
-          <div className={styles.complete}>
-            <Button onClick={() => navigate(`/training/video/${lesson.number}/complete`)}>Complete lesson</Button>
-          </div>
-        )}
 
         <div className={styles.tabs} role="tablist">
           {chapters && (
@@ -133,19 +131,26 @@ export function VideoPlayer() {
             ))}
         </ol>
       </div>
+
+      {finished && (
+        <div className={styles.complete}>
+          <Button onClick={() => navigate(`/training/video/${lesson.number}/complete`)}>Complete lesson</Button>
+        </div>
+      )}
     </main>
   )
 }
 
 /* Core: il video di benvenuto «Where holding is hardest» (teaser di Chiara), poi Explore. */
-function CorePlayer() {
+function CorePlayer({ play }: { play: boolean }) {
   const base = import.meta.env.BASE_URL
   return (
     <main className={styles.page}>
       <div className={styles.video}>
         <Player
-          video={{ src: base + TEASERS.core.src, poster: base + TEASERS.core.poster, captions: '' }}
+          video={{ src: base + TEASERS.core.src, poster: base + TEASERS.core.poster, captions: base + TEASERS.core.captions }}
           label="Core"
+          autoPlay={play}
           lead={
             <Link to="/training/core" aria-label="Back">
               <Icon name="arrow-left" />

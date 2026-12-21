@@ -35,6 +35,21 @@
   background: var(--color-background-inverse);
 }
 
+/* Poster sopra il video finché non parte, poi sfuma (passaggio dall'anteprima, 21 dic). */
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.gone {
+  opacity: 0;
+}
+
 .controls {
   position: absolute;
   inset: 0;
