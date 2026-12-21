@@ -1,0 +1,193 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+  padding: var(--space-24) calc(var(--space-32) + var(--space-4)) var(--space-32);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.kicker {
+  align-self: flex-start;
+  background: var(--color-background-canvas);
+  box-shadow: 0 0 0 3px var(--color-background-canvas);
+}
+
+/* Pannello: fondo pieno sopra la griglia, come una figura del Resonance Model. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-12) var(--space-12);
+  background: var(--color-background-surface);
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stat p {
+  margin: 0;
+}
+
+.unit {
+  font-size: 0.5em;
+}
+
+.dune {
+  width: 100%;
+  height: 96px;
+}
+
+.axisNote,
+.legend {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* ── Latenza (come un audiogramma) ── */
+.lat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.latAxis {
+  position: relative;
+  height: 14px;
+  margin-left: 92px;
+  color: var(--color-text-secondary);
+}
+
+.latAxis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.latAxis span:first-child {
+  transform: none;
+}
+
+.latAxis span:last-child {
+  transform: translateX(-100%);
+}
+
+.latRow {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  height: 28px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.latTrack {
+  position: relative;
+  height: 100%;
+  border-left: 1px solid var(--color-text-primary);
+}
+
+.band {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background: var(--color-background-subtle);
+}
+
+.face,
+.body {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.face {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--color-text-primary);
+  border-radius: var(--radius-full);
+}
+
+.body {
+  font: 300 14px/1 var(--font-sans);
+}
+
+.bandKey {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  background: var(--color-background-subtle);
+  vertical-align: -1px;
+}
+
+.legend {
+  margin-top: var(--space-8);
+}
+
+/* ── Corde ── */
+.strings {
+  width: 100%;
+  height: 150px;
+}
+
+.strLabels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+}
+
+.strLabels p {
+  margin: 0;
+}
+
+.strFilms {
+  color: var(--color-text-secondary);
+}
+
+/* ── Tra un film e l'altro ── */
+.carry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.carryCol p {
+  margin: 0;
+}
+
+.carryBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 56px;
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.carryBar span {
+  width: 100%;
+  background: var(--color-text-primary);
+}

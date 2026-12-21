@@ -1,0 +1,401 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-background-canvas);
+  color: var(--color-text-primary);
+}
+
+/* Testi a 20 dal bordo (David, 17 dic: «testi a 20 ovunque»). */
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-20);
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lead {
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary);
+}
+
+/* ── Lista ── */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.film {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.filmName {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.rows div {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.rows dt {
+  color: var(--color-text-muted);
+}
+
+.rows dd {
+  margin: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.emo {
+  white-space: nowrap;
+}
+
+.sec {
+  color: var(--color-text-muted);
+}
+
+.sep {
+  color: var(--color-text-muted);
+}
+
+/* ── Griglia ── */
+.gridWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.gridHead,
+.gridRow {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, 32px) 48px;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.gridHead {
+  align-items: end;
+  height: 88px;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.colName {
+  justify-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.colName:last-child {
+  justify-self: end;
+}
+
+.axis {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+}
+
+.gridRow {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.rowName {
+  margin: 0;
+}
+
+.rowName span {
+  color: var(--color-text-muted);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xs);
+}
+
+.on {
+  border-color: var(--color-background-inverse);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.body {
+  justify-self: end;
+}
+
+.note {
+  margin-top: var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+/* ── Referto da centro ── */
+.serious {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.facts div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.of {
+  color: var(--color-text-muted);
+}
+
+.tableTitle {
+  margin: 0 0 var(--space-8);
+}
+
+.tHead,
+.tRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(5, 30px) 64px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tHead {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.tRow {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tCol,
+.tCell {
+  justify-self: stretch;
+  text-align: center;
+}
+
+.tCell {
+  padding: var(--space-2) 0;
+  color: var(--color-text-primary);
+}
+
+.diag {
+  background: var(--color-background-subtle);
+}
+
+.tBody {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.mark {
+  font-size: 10px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.legendBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+/* ── Giro 3: sabbia ── */
+.page[data-tone='dark'] {
+  --mask: var(--color-background-inverse);
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.ofDark {
+  color: var(--brand-neutral-400);
+}
+
+.pGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 177px;
+  border-top: 1px solid var(--grid-line);
+  border-left: 1px solid var(--grid-line);
+}
+
+.pCell {
+  position: relative;
+  margin: 0;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  overflow: hidden;
+}
+
+.pImg {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  object-fit: contain;
+}
+
+.pCap {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+}
+
+.pFace {
+  position: absolute;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  left: var(--space-8);
+  margin: 0;
+  color: var(--brand-neutral-200);
+}
+
+.pSum {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-12);
+}
+
+.pSum p {
+  margin: 0;
+}
+
+.pDot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: var(--radius-xs);
+  background: var(--grid-dot);
+}
+
+.pDot:nth-of-type(3n) {
+  margin-left: -3.5px;
+}
+
+.one {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.pager {
+  display: flex;
+  gap: var(--space-16);
+  color: var(--brand-neutral-500);
+}
+
+.pagerOn {
+  color: var(--brand-neutral-50);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bigWrap {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.bigImg {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+}
+
+.around {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--brand-neutral-400);
+}
+
+.oneRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.oneRows div {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: baseline;
+}
+
+.oneRows dt {
+  color: var(--brand-neutral-400);
+}
+
+.oneRows dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-12);
+  margin: 0;
+}

@@ -8,6 +8,8 @@ import styles from './AppHeader.module.css'
    Margini space/20 su tutte le schermate, con o senza griglia (testi a 20 ovunque). */
 type Props = {
   label: string
+  /** Non più usato: i margini sono space/20 ovunque. */
+  inset?: 'grid' | 'page' | 'j'
 }
 
 export function AppHeader({ label }: Props) {

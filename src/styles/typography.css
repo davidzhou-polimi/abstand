@@ -18,3 +18,7 @@
 .t-body-large    { font: 300 18px/26px var(--font-mono); letter-spacing: 0; }
 .t-body-default  { font: 300 16px/22px var(--font-mono); letter-spacing: 0; }
 .t-body-small    { font: 300 14px/20px var(--font-mono); letter-spacing: 0; }
+/* Mono piccoli del Brand book (cap. 02, sotto Body/Small; David 11 dic): dati e didascalie
+   tecniche, come sullo schermo della macchina. */
+.t-body-xsmall   { font: 300 11px/16px var(--font-mono); letter-spacing: 0.04em; }
+.t-body-micro    { font: 300 10px/12px var(--font-mono); letter-spacing: 0.04em; }

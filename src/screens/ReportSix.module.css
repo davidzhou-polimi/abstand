@@ -1,0 +1,442 @@
+/* Referto, giro 6: griglia delle versioni J/K/L (margine space/12, 4 colonne) su fondo scuro.
+   I testi stanno su una linea con la loro maschera space/8 (testo a 20 dal bordo);
+   i grafici sono riquadri pieni da linea a linea, la griglia resta visibile intorno. */
+.page {
+  --mask: var(--color-background-inverse);
+  position: relative;
+  height: var(--app-h, 100dvh);
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.mask {
+  background: var(--mask);
+  box-shadow: 0 0 0 var(--space-8) var(--mask);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.onLine {
+  position: absolute;
+  left: var(--space-20);
+  right: var(--space-20);
+}
+
+.onLine p {
+  margin: 0;
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-4);
+  background: var(--color-background-inverse);
+}
+
+.cap {
+  height: 20px;
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--brand-neutral-300);
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+}
+
+.rowLabel {
+  flex-shrink: 0;
+  align-self: center;
+  padding-left: var(--space-4);
+  color: var(--brand-neutral-300);
+}
+
+.rowPlot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rowValue {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right;
+}
+
+.sub {
+  color: var(--brand-neutral-400);
+  white-space: nowrap;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bracket {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding-top: var(--space-8);
+  border: 1px solid var(--brand-neutral-300);
+  border-top: 0;
+  border-bottom-width: 0;
+  box-shadow: inset 0 -1px 0 var(--brand-neutral-300);
+  color: var(--brand-neutral-50);
+  text-align: center;
+  text-decoration: none;
+}
+
+.axis span {
+  position: absolute;
+  top: 2px;
+  white-space: nowrap;
+  color: var(--brand-neutral-400);
+}
+
+.axis span:not(:first-child):not(.pause) {
+  transform: translateX(-50%);
+}
+
+.pause {
+  text-align: center;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-24);
+}
+
+.tab {
+  padding: 0;
+  border: 0;
+  color: var(--brand-neutral-500);
+  cursor: pointer;
+}
+
+.tab.tabOn {
+  color: var(--brand-neutral-50);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cta {
+  position: absolute;
+  box-shadow: 0 0 0 var(--space-8) var(--color-background-inverse);
+}
+
+/* Riquadri a parole: etichetta, risultato, una riga di spiegazione, poi il grafico. */
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+
+.cardHead p {
+  margin: 0;
+}
+
+.cardHead .t-overline,
+.cardHead p:first-child {
+  color: var(--brand-neutral-300);
+}
+
+.cardSub {
+  color: var(--brand-neutral-300);
+}
+
+.cardPlot {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding-left: var(--space-4);
+}
+
+.plotRow {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.tagL,
+.tagR {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  color: var(--brand-neutral-300);
+}
+
+.tagL {
+  left: 0;
+}
+
+.tagR {
+  right: 0;
+}
+
+.you,
+.most {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.most {
+  transform: translateX(-50%);
+}
+
+.most {
+  color: var(--brand-neutral-300);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  color: var(--brand-neutral-400);
+}
+
+/* «Limit» appoggiato sul tratteggio (a 0,2 dell'altezza del grafico). */
+.limitTag {
+  position: absolute;
+  right: 0;
+  bottom: calc(20% + var(--space-4));
+  z-index: 1;
+  color: var(--brand-neutral-300);
+}
+
+/* ── Giro 8 · Referto a step, senza griglia ── */
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-20) 0;
+}
+
+.progress button {
+  flex: 1 1 0;
+  height: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--brand-neutral-700);
+  cursor: pointer;
+}
+
+.progress button.segOn {
+  background: var(--brand-neutral-50);
+}
+
+.stepHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-20) 0;
+}
+
+.stepHead p {
+  margin: 0;
+}
+
+.stepLabel {
+  margin: 0;
+  padding: var(--space-24) var(--space-20) var(--space-16);
+  color: var(--brand-neutral-50);
+}
+
+.stepChart {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-height: 0;
+  padding: 0 var(--space-20);
+}
+
+.stepRow {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.brackets {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--space-24);
+}
+
+.brackets span {
+  position: absolute;
+  top: 0;
+  padding-top: var(--space-4);
+  color: var(--brand-neutral-300);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.secTag {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.below {
+  top: auto;
+  bottom: 100%;
+}
+
+.stepCta {
+  padding: var(--space-24) var(--space-20) var(--space-20);
+}
+
+.videoNames {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-12);
+  padding-bottom: var(--space-4);
+}
+
+.videoNames > span {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--brand-neutral-300);
+  white-space: nowrap;
+}
+
+.videoNo {
+  color: var(--brand-neutral-500);
+}
+
+/* Il corpo: grafico più basso, ancorato al testo (David: «così allungato è un po' strano»). */
+.stepChart:has(.bodyRow) {
+  justify-content: flex-end;
+}
+
+.bodyRow {
+  flex: 0 0 auto;
+  height: 288px;
+}
+
+.fastOff .tagL,
+.fastOff .tagR {
+  color: var(--brand-neutral-500);
+}
+
+.fastOn .tagL,
+.fastOn .tagR {
+  color: var(--brand-neutral-50);
+}
+
+.limitLeft {
+  right: auto;
+  left: 0;
+}
+
+/* Parentesi sotto ogni video, come sullo schermo della macchina: filo sottile, punte in su. */
+.videoBrackets {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-12);
+}
+
+.videoBrackets span {
+  flex: 1 1 0;
+  height: var(--space-4);
+  margin: 0 var(--space-8);
+  border: 1px solid var(--brand-neutral-600);
+  border-top: 0;
+}
+
+.stepChart:has(.faceRow) {
+  justify-content: flex-end;
+}
+
+.faceRow {
+  flex: 0 0 auto;
+  height: 380px;
+}
+
+/* Nomi dei video sotto le parentesi (David, 22:00: «sposterei in basso»). */
+.videoNamesBelow {
+  padding-top: var(--space-8);
+  padding-bottom: 0;
+}
+
+.videoNamesBelow > span {
+  align-items: center;
+  text-align: center;
+}
+
+/* Volto: una riga per emozione comparsa, alte uguali, ancorate al titolo. */
+.faceChart {
+  justify-content: flex-end;
+}
+
+.faceEmotion {
+  flex: 0 0 auto;
+  height: 128px;
+}
+
+.limitLow {
+  bottom: calc((100% - 24px) * 0.2 + var(--space-4));
+}
+
+/* Mai una parola sola sull'ultima riga (David, 22:05: niente righini, orfane, vedove):
+   titoli bilanciati, testi con a capo «pretty», a ogni larghezza. */
+.stepHead .t-heading-h4 {
+  text-wrap: balance;
+}
+
+.stepHead .t-label-default {
+  text-wrap: pretty;
+}
+
+/* Giro 22 (David, 23:34–23:36): niente contatore, solo la barra; il grafico ha la sua zona e il
+   testo un blocco di altezza fissa appoggiato in alto, così titolo e occhiello non si muovono
+   passando da uno step all'altro. Altezza = occhiello + due righe di titolo + tre di testo. */
+.steps .stepChart {
+  padding-top: var(--space-24);
+}
+
+.steps .stepHead {
+  flex: 0 0 auto;
+  height: calc(var(--space-96) * 2);
+  justify-content: flex-start;
+}
+
+.steps .stepCta {
+  padding-top: var(--space-16);
+}
+
+/* Giro 26 (David, 00:07: «il grafico sale e scende»): volto, corpo e velocità occupano la
+   stessa zona, dall'alto al testo; la base della sabbia di volto e corpo cade alla stessa quota
+   e la sabbia ha la stessa altezza massima. Il corpo lascia sotto lo stesso spazio che il volto
+   usa per le parentesi delle emozioni. */
+.steps .faceRow,
+.steps .bodyRow {
+  flex: 1 1 0;
+  height: auto;
+}
+
+.steps .stepChart:has(.bodyRow) {
+  padding-bottom: calc(var(--space-48) + var(--space-12));
+}
