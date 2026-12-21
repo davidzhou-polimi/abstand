@@ -19,6 +19,18 @@ import programme from '../assets/icons/programme.svg'
 import exposure from '../assets/icons/exposure.svg'
 import report from '../assets/icons/report.svg'
 import membership from '../assets/icons/membership.svg'
+/* Icone approvate da David il 21 dic (web-app/icone/svg). */
+import challenge from '../assets/icons/challenge.svg'
+import save from '../assets/icons/save.svg'
+import transcript from '../assets/icons/transcript.svg'
+import download from '../assets/icons/download.svg'
+import captions_off from '../assets/icons/captions-off.svg'
+import captions_on from '../assets/icons/captions-on.svg'
+import search from '../assets/icons/search.svg'
+import plus from '../assets/icons/plus.svg'
+import minus from '../assets/icons/minus.svg'
+import chevron_down from '../assets/icons/chevron-down.svg'
+import chevron_right from '../assets/icons/chevron-right.svg'
 
 /* Set Figma «Icona 24 / …» della pagina «Web app · v2.0». La forma è quella dell'SVG,
    il colore quello del testo (currentColor), come le istanze in Figma che seguono il colore del testo. */
@@ -45,6 +57,17 @@ const ICONS = {
   membership,
   /* 48 × 48, «Lezione completata · spunta» */
   'lesson-complete': lessonComplete,
+  'challenge': challenge,
+  'save': save,
+  'transcript': transcript,
+  'download': download,
+  'captions-off': captions_off,
+  'captions-on': captions_on,
+  'search': search,
+  'plus': plus,
+  'minus': minus,
+  'chevron-down': chevron_down,
+  'chevron-right': chevron_right,
 }
 
 export type IconName = keyof typeof ICONS

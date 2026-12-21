@@ -57,3 +57,62 @@
   gap: var(--space-24);
   width: 100%;
 }
+
+/* ── Mock griglia (David, 21 dic 23:26): griglia visibile, piatto su moduli interi. ── */
+.grid {
+  --bg: var(--color-background-inverse);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--l1);
+}
+
+.head > header {
+  position: absolute;
+  top: calc(var(--l1) - 38px);
+  box-shadow: none !important;
+}
+
+.grid .screen {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+
+.plate {
+  position: absolute;
+  top: var(--l1);
+  left: var(--c0);
+  width: calc(var(--c4) - var(--c0));
+  height: calc(var(--l5) - var(--l1));
+}
+
+.grid .heading {
+  position: absolute;
+  top: calc(var(--l5) + var(--space-8));
+  right: var(--space-20);
+  left: var(--space-20);
+  width: auto;
+}
+
+.grid .description {
+  position: absolute;
+  top: calc(var(--l6) + var(--space-8));
+  right: var(--space-20);
+  left: var(--space-20);
+  width: auto;
+}
+
+.grid .end {
+  position: absolute;
+  top: calc(var(--l8) + var(--space-8));
+  right: var(--space-20);
+  left: var(--space-20);
+  width: auto;
+}
