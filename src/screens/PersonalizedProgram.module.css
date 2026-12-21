@@ -10,7 +10,7 @@
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
-  padding: var(--space-32) var(--space-20) calc(var(--space-20) + var(--safe-bottom));
+  padding: var(--space-32) var(--space-20) var(--action-bottom);
 }
 
 .secondary {

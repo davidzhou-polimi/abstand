@@ -691,7 +691,7 @@ function StepBody() {
   return {
     label: 'Your body',
     kicker: 'All five videos',
-    title: reacted ? `${videoName(most)} moved your body the most.` : 'Your body stayed under the limit.',
+    title: reacted ? `${videoName(most)} moved your body the most.` : 'Your body stayed steady in every video.',
     sub: `${reacted ? `${Math.round(stats[most].seconds)} seconds of reaction. ` : ''}Each video counts only what it added to how your body already was.`,
     chart: (
       <div className={styles.stepChart}>
@@ -751,7 +751,7 @@ function StepFast() {
     kicker: 'All five videos',
     title: none ? 'You stayed under the limit in every video.' : `Your ${part} was quicker than most people in ${faster} ${faster === 1 ? 'video' : 'videos'}.`,
     sub: none
-      ? 'The sand is when most people react. You never did, so there is no line for you.'
+      ? 'The sand shows when most people react.'
       : `The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your ${part} reacted than most people.`,
     chart: (
       <div className={styles.stepChart}>

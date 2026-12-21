@@ -5,7 +5,7 @@
   --mask: var(--color-background-inverse);
   position: relative;
   height: var(--app-h, 100dvh);
-  min-height: 600px;
+  min-height: calc(545px + var(--action-bottom));
   overflow: hidden;
   background: var(--color-background-inverse);
   color: var(--color-text-inverse);
@@ -308,7 +308,7 @@
 }
 
 .stepCta {
-  padding: var(--space-24) var(--space-20) calc(var(--space-20) + var(--safe-bottom));
+  padding: var(--space-24) var(--space-20) var(--action-bottom);
 }
 
 .videoNames {

@@ -213,6 +213,6 @@
   bottom: 0;
   z-index: 2;
   padding: var(--space-20);
-  padding-bottom: calc(var(--space-20) + var(--safe-bottom));
+  padding-bottom: var(--action-bottom);
   background: var(--color-background-canvas);
 }

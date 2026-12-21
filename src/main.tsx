@@ -6,10 +6,12 @@ import './styles/tokens.css'
 import './styles/typography.css'
 import './styles/base.css'
 import { App } from './App'
+import { watchActionLine } from './components/actionLine'
 import { captureFromUrl } from './data/payload'
 import { restoreDemo } from './data/programme'
 
 restoreDemo(captureFromUrl())
+watchActionLine()
 
 /* QR aperto in una scheda dove la web app è già in questa pagina: cambia solo il «#», quindi si
    ricarica per leggere il nuovo referto. */

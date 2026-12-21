@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { actionLine, COLS } from './actionLine'
 import { AppHeader } from './AppHeader'
 import styles from './PlateScreen.module.css'
 
@@ -7,8 +8,8 @@ import styles from './PlateScreen.module.css'
    sinistra e il pulsante. Alla griglia si allineano i blocchi, a space/8 dalle linee.
    I moduli sono quadrati: quattro colonne fra i margini space/12, righe che partono sotto la
    testata. Il piatto è di quattro moduli e scende a tre o a due se il pulsante uscirebbe dallo
-   schermo (telefoni bassi, barre del browser aperte). Se non basta, la schermata scorre. */
-const COLS = 4
+   schermo (telefoni bassi, barre del browser aperte). Se non basta, la schermata scorre.
+   Il pulsante si appoggia al lato inferiore del suo modulo: è la quota di tutte le schermate. */
 
 type Props = { label: string; plate: ReactNode; heading: ReactNode; text?: ReactNode; action: ReactNode }
 type Layout = { width: number; height: number; margin: number; head: number; module: number; plate: number; heading: number; text: number; action: number }
@@ -23,13 +24,9 @@ export function PlateScreen({ label, plate, heading, text, action }: Props) {
     const update = () => {
       const css = getComputedStyle(el)
       const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0
-      const [s8, s12, s16, s20] = ['--space-8', '--space-12', '--space-16', '--space-20'].map(px)
+      const [s8, s16, s20] = ['--space-8', '--space-16', '--space-20'].map(px)
       const part = (name: string) => el.querySelector<HTMLElement>(`[data-part=${name}]`)?.offsetHeight ?? 0
-      const screen = part('screen')
-      const safe = part('safe')
-      const head = part('head')
-      const width = el.offsetWidth
-      const module = (width - 2 * s12) / COLS
+      const { width, screen, safe, margin, head, module, bottom } = actionLine()
       const line = (k: number) => head + k * module
       const next = (y: number) => Math.ceil((y - head) / module)
       const place = (n: number) => {
@@ -37,15 +34,18 @@ export function PlateScreen({ label, plate, heading, text, action }: Props) {
         const after = heading + part('heading')
         const text = part('text') ? line(next(after)) + s8 : after
         const end = part('text') ? text + part('text') : after
-        /* Il pulsante sta su una linea; se quella linea è troppo in basso, a space/20 dal fondo. */
         const button = part('action')
-        const bottom = screen - safe - s20 - button
-        const last = line(Math.floor((bottom + s12 - s8 - head) / module)) + s8
-        const action = last >= end + s8 ? last : Math.max(bottom, end + s16)
-        return { plate: n, heading, text, action, height: Math.max(screen, action + button + s20 + safe) }
+        const need = end + s16 + button
+        /* Sugli schermi più bassi il testo arriva sotto quella quota: il pulsante scende a space/20
+           dal fondo, così resta visibile senza scorrere. */
+        const low = screen - safe - s20
+        if (need > bottom && need <= low) return { plate: n, heading, text, action: low - button, height: screen }
+        const extra = Math.max(0, Math.ceil((need - bottom) / module)) * module
+        return { plate: n, heading, text, action: bottom + extra - button, height: screen + extra }
       }
-      const fit = [4, 3, 2].map(place).find((p) => p.height <= screen) ?? place(3)
-      setL({ width, margin: s12, head, module, ...fit })
+      const all = [4, 3, 2].map(place)
+      const fit = all.find((p) => p.height <= screen && p.action === bottom - part('action')) ?? all.find((p) => p.height <= screen) ?? all[1]
+      setL({ width, margin, head, module, ...fit })
     }
     update()
     const ro = new ResizeObserver(update)
@@ -57,8 +57,6 @@ export function PlateScreen({ label, plate, heading, text, action }: Props) {
   const at = (top: number | undefined): CSSProperties => ({ top: top ?? 0 })
   return (
     <div ref={page} className={styles.page} data-tone="dark" style={l ? { height: l.height } : { visibility: 'hidden' }}>
-      <span data-part="screen" className={styles.screen} />
-      <span data-part="safe" className={styles.safe} />
       {l && <Lines {...l} />}
       <div data-part="head" className={styles.head}>
         <AppHeader label={label} />

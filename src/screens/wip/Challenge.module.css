@@ -12,8 +12,14 @@
 .fold { display: flex; justify-content: space-between; align-items: center; padding: var(--space-16) 0; box-shadow: inset 0 -0.5px 0 var(--color-border-default); width: 100%; color: inherit; text-align: left; }
 .foldOpen { box-shadow: none; }
 .ex { padding: 0 0 var(--space-16); box-shadow: inset 0 -0.5px 0 var(--color-border-default); }
-.end { padding: var(--space-48) var(--space-20) calc(var(--space-20) + var(--safe-bottom)); }
-.btn { width: 100%; height: var(--button-height, 54px); border-radius: var(--radius-sm); background: var(--color-action-primary); color: var(--color-action-on-primary); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-16); }
+.end { padding: var(--space-40) var(--space-20) var(--action-bottom); }
+.btn { width: 100%; min-height: var(--button-height); border-radius: var(--radius-sm); background: var(--color-action-primary); color: var(--color-action-on-primary); display: flex; align-items: center; justify-content: space-between; padding: var(--space-16); }
 /* Fatta (David, 21 dic: il pulsante resta ma era troppo leggero): filo pieno e testo pieno,
    senza fondo, così non sembra un invito ma si legge bene. */
 .btnDone { background: none; color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+
+/* Schermi bassi: meno aria, così il pulsante sta alla sua quota senza scorrere. */
+@media (max-height: 760px) {
+  .body { padding-top: var(--space-24); gap: var(--space-24); }
+  .end { padding-top: var(--space-16); }
+}

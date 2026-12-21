@@ -54,5 +54,5 @@
 /* Pulsante finale: space/24 ai lati, space/40 sotto. */
 .action {
   flex-shrink: 0;
-  padding: 0 var(--space-20) var(--space-40);
+  padding: 0 var(--space-20) var(--action-bottom);
 }

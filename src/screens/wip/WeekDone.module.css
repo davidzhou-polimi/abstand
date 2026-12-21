@@ -10,4 +10,10 @@
 .sq { flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; background: var(--color-text-on-dark-primary); color: var(--color-text-primary); }
 .sq svg { display: block; }
 .dy { display: block; margin-top: var(--space-8); }
-.end { position: relative; padding: var(--space-48) var(--space-20) calc(var(--space-20) + var(--safe-bottom)); }
+.end { position: relative; padding: var(--space-48) var(--space-20) var(--action-bottom); }
+
+/* Schermi bassi: meno aria, così il pulsante sta alla sua quota senza scorrere. */
+@media (max-height: 760px) {
+  .rows { padding-top: var(--space-24); gap: var(--space-16); }
+  .end { padding-top: var(--space-20); }
+}

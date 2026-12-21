@@ -7,25 +7,6 @@
   color: var(--color-text-on-dark-primary);
 }
 
-/* Misure del telefono: altezza dello schermo con le barre del browser aperte, così la
-   composizione non cambia mentre si scorre, e area sicura in basso. */
-.screen,
-.safe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  visibility: hidden;
-}
-
-.screen {
-  height: 100svh;
-}
-
-.safe {
-  height: var(--safe-bottom);
-}
-
 .grid {
   position: absolute;
   top: 0;
