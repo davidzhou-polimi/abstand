@@ -445,3 +445,122 @@
 .steps .stepChart:has(.bodyRow) {
   padding-bottom: calc(var(--space-48) + var(--space-12));
 }
+
+/* ── Mock griglia (David, 21 dic 23:16): griglia visibile e tutto sulle linee.
+   --l0…--l9 e --c0…--c4 vengono da WebGrid (gridLines.ts). Riga 0: avanzamento e testata;
+   righe 1–5: grafico; righe 6–7: testi a space/8 dalla linea; riga 8: pulsante. ── */
+.gStep {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.gStep .progress {
+  position: absolute;
+  top: var(--space-8);
+  right: 0;
+  left: 0;
+  padding: 0 var(--space-20);
+}
+
+.gStep > .gHead {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--l1);
+}
+
+/* La testata sta nella riga 0, con il testo a space/8 dalla linea 1; il filo lo fa la griglia. */
+.gHead > header {
+  position: absolute;
+  top: calc(var(--l1) - 38px);
+  box-shadow: none !important;
+}
+
+.gStep > .gChartFace,
+.gStep > .gChartRows {
+  position: absolute;
+  left: var(--c0);
+  width: calc(var(--c4) - var(--c0));
+}
+
+.gChartFace {
+  top: var(--l2);
+  height: calc(var(--l6) - var(--l2));
+}
+
+.gChartRows {
+  top: var(--l1);
+  height: calc(var(--l6) - var(--l1));
+}
+
+.gFace,
+.gRows {
+  position: relative;
+  height: 100%;
+}
+
+.gFace canvas,
+.gRow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gEnds {
+  position: absolute;
+  right: var(--space-8);
+  bottom: var(--space-8);
+  left: var(--space-8);
+  display: flex;
+  justify-content: space-between;
+  color: var(--brand-neutral-400);
+}
+
+.gRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.gRow {
+  position: relative;
+  flex: 1 1 0;
+}
+
+.gTagL,
+.gTagR {
+  position: absolute;
+  top: var(--space-8);
+  color: var(--brand-neutral-50);
+}
+
+.gTagL {
+  left: var(--space-8);
+}
+
+.gTagR {
+  right: var(--space-8);
+}
+
+.gOff .gTagL,
+.gOff .gTagR {
+  color: var(--brand-neutral-500);
+}
+
+.gStep .stepHead {
+  position: absolute;
+  top: calc(var(--l6) + var(--space-8));
+  right: 0;
+  left: 0;
+  height: auto;
+  padding: 0 var(--space-20);
+}
+
+.gStep .stepCta {
+  position: absolute;
+  top: calc(var(--l8) + var(--space-8));
+  right: 0;
+  left: 0;
+  padding: 0 var(--space-20);
+}

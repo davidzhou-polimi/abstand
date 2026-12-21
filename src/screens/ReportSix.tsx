@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { STATUS_BAR, WebGrid } from '../components/WebGrid'
+import { gridVars } from '../components/gridLines'
 import type { GridMetrics } from '../site/components/grid'
 import { AREA_NAME, FILM_ORDER, sampleFilms, type Emotion } from '../data/report'
 import styles from './ReportSix.module.css'
@@ -523,38 +524,34 @@ function spans(fn: (t: number) => number) {
 }
 
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
-  /* Sotto la sabbia, una parentesi per emozione: il tratto in cui è rimasta sopra il limite,
-     con la durata (David, 23:17: «non si capisce che despair è durato 8 sec»). */
-  const ROW = 28
-  /* Spazio sempre per tre parentesi, così la base della sabbia sta alla stessa quota in ogni step. */
-  const rowsH = 3 * ROW + 8
-  const y0 = 40
-  const hh = h - y0 - 2 - rowsH
+  /* Griglia (David, 21 dic 23:16): la tela va da linea a linea su quattro moduli; la sabbia sta
+     nei primi tre, con la base sulla linea, le parentesi delle emozioni nel quarto. */
+  const ROW = 21
+  const y0 = 0
+  const hh = (h * 3) / 4
   const base = y0 + hh
   const css = getComputedStyle(document.documentElement)
   const bg = css.getPropertyValue('--brand-neutral-900').trim() || '#171615'
   const muted = css.getPropertyValue('--brand-neutral-300').trim() || '#aaa'
   if (!shown.length) heap(g, faceFn(k, 'joy'), 0, SPAN, 0, y0, w, hh, 21 + k * 7)
-  /* Dietro l'emozione rimasta più a lungo, davanti le altre: strati, non somme (David, 22:05). */
   shown.forEach((p, i) => heap(g, faceFn(k, p.e), 0, SPAN, 0, y0, w, hh, 21 + i + k * 7, null, 1, true))
   heap(g, () => 0, 0, SPAN, 0, y0, w, hh, 1, LIMIT, 0)
   const ly = base - LIMIT * hh
   g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
-  /* «Limit» sopra il tratteggio, a sinistra, su maschera. */
+  /* «Limit» a space/8 dalla linea del margine, come tutti i testi. */
   g.fillStyle = bg
-  g.fillRect(0, ly - 18, g.measureText('Limit').width + 4, 15)
+  g.fillRect(6, ly - 18, g.measureText('Limit').width + 4, 15)
   g.fillStyle = muted
   g.textAlign = 'left'
-  g.fillText('Limit', 0, ly - 6)
+  g.fillText('Limit', 8, ly - 6)
   g.strokeStyle = SAND
   g.lineWidth = 1
   const X = (t: number) => (t / SPAN) * w
   shown.forEach((p, i) => {
-    const yb = base + 8 + i * ROW + 6
+    const yb = base + 10 + i * ROW
     spans(faceFn(k, p.e)).forEach(([a, b]) => {
       const xa = Math.round(X(a)) + 0.5
       const xb = Math.round(X(b)) - 0.5
-      /* Fili tenui dal limite alla parentesi: dove l'emozione entra ed esce. */
       g.globalAlpha = 0.35
       g.setLineDash([2, 3])
       g.beginPath()
@@ -563,26 +560,40 @@ function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, 
       g.stroke()
       g.setLineDash([])
       g.globalAlpha = 1
-      /* Parentesi come sotto i video del corpo: filo sottile, punte in su. */
       g.beginPath()
       g.moveTo(xa, yb - 4); g.lineTo(xa, yb + 0.5); g.lineTo(xb, yb + 0.5); g.lineTo(xb, yb - 4)
       g.stroke()
     })
     const sp = spans(faceFn(k, p.e))
     const [a, b] = sp.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m), sp[0] ?? [0, 0])
-    /* Nome e durata accanto alla parentesi, così si legge di chi è senza contare le righe. */
     const text = `${AREA_NAME[p.e]} ${Math.round(p.seconds)} s`
     const tw = g.measureText(text).width
-    const cx = Math.min(w - tw / 2, Math.max(tw / 2, (X(a) + X(b)) / 2))
+    const cx = Math.min(w - 8 - tw / 2, Math.max(8 + tw / 2, (X(a) + X(b)) / 2))
     g.fillStyle = bg
-    g.fillRect(cx - tw / 2 - 3, yb + 4, tw + 6, 15)
+    g.fillRect(cx - tw / 2 - 3, yb + 3, tw + 6, 15)
     g.fillStyle = SAND
     g.textAlign = 'center'
-    g.fillText(text, cx, yb + 15)
+    g.fillText(text, cx, yb + 14)
   })
-  /* David (23:39): il nome stava sia sulla cresta sia sulla parentesi, ridondante: resta solo
-     sulla parentesi, con i secondi. */
 }
+
+/* Cinque righe, una per video, alte un modulo: etichetta e dato a space/8 dalla linea in
+   alto, sabbia appoggiata sulla linea in basso (come i grafici della «Sistemazione»). */
+function GridRows({ rows }: { rows: { key: number; label: string; value: string; on?: boolean; draw: (g: CanvasRenderingContext2D, w: number, h: number) => void }[] }) {
+  return (
+    <div className={styles.gRows}>
+      {rows.map((r) => (
+        <div key={r.key} className={`${styles.gRow} ${r.on === false ? styles.gOff : ''}`}>
+          <FitCanvas deps={[]} draw={r.draw} />
+          <span className={`${styles.gTagL} t-label-small`}>{r.label}</span>
+          <span className={`${styles.gTagR} t-label-small`}>{r.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+/* Zona dei testi in ogni riga: etichetta a space/8 + 16 + space/8. */
+const TAG = 32
 
 function StepFaceVideo(k: number) {
   const own = sampleFilms[k].film
@@ -605,12 +616,11 @@ function StepFaceVideo(k: number) {
     kicker: `${videoName(k)} video`,
     title,
     sub: '',
+    kind: 'face' as const,
     chart: (
-      <div className={styles.stepChart}>
-        <div className={`${styles.stepRow} ${styles.faceRow}`}>
-          <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
-        </div>
-        <div className={`${styles.ends} t-label-small`}>
+      <div className={styles.gFace}>
+        <FitCanvas deps={[k]} draw={(g, w, h) => drawFace(g, w, h, k, shown)} />
+        <div className={`${styles.gEnds} t-label-small`}>
           <span>Video starts</span>
           <span>Ends</span>
         </div>
@@ -658,42 +668,38 @@ function StepBody() {
     kicker: 'All five videos',
     title: `${videoName(most)} moved your body the most.`,
     sub: `${Math.round(stats[most].seconds)} seconds of reaction. Each video counts only what it added to how your body already was.`,
+    kind: 'rows' as const,
     chart: (
-      <div className={styles.stepChart}>
-        <div className={`${styles.stepRow} ${styles.bodyRow}`}>
-          <FitCanvas
-            deps={[]}
-            draw={(g, w, h) => {
-              const y0 = 40
-              const hh = h - y0 - 2
-              const css = getComputedStyle(document.documentElement)
-              g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
-              for (let k = 0; k < 5; k++) {
-                const x0 = segX(k, w)
-                heap(g, bodyAdd(k), 0, SPAN, x0, y0, segW(w), hh, 41 + k * 13, null)
-              }
-              g.textAlign = 'center'
-              g.fillStyle = SAND
-              stats.forEach((st, k) => {
-                if (st.first === null || st.seconds < 0.5) return
-                let peak = 0
-                for (let t = 0; t <= SPAN; t += 0.1) peak = Math.max(peak, Math.min(1, bodyAdd(k)(t)))
-                const y = y0 + hh * (1 - peak) - 10
-                const a = segX(k, w) + (st.first / SPAN) * segW(w)
-                const z = segX(k, w) + ((st.first + st.seconds) / SPAN) * segW(w)
-                g.strokeStyle = SAND
-                g.lineWidth = 1
-                g.beginPath()
-                g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
-                g.stroke()
-                g.fillText(`${Math.round(st.seconds)} s`, (a + z) / 2, y - 6)
-              })
-            }}
-          />
-        </div>
-        <VideoBrackets />
-        <VideoHeads below data={(k) => `+${VIDEOS[k].body.pct}%`} />
-      </div>
+      <GridRows
+        rows={stats.map((st, k) => ({
+          key: k,
+          label: `${videoName(k)} video`,
+          value: `+${VIDEOS[k].body.pct}%`,
+          on: k === most,
+          draw: (g, w, h) => {
+            /* Sopra la sabbia, la parentesi con i secondi: la sabbia si ferma 18 sotto. */
+            const y0 = TAG + 18
+            const hh = h - y0
+            heap(g, bodyAdd(k), 0, SPAN, 0, y0, w, hh, 41 + k * 13, null)
+            if (st.first === null || st.seconds < 0.5) return
+            const css = getComputedStyle(document.documentElement)
+            g.font = `300 12px ${css.getPropertyValue('--font-sans')}`
+            let peak = 0
+            for (let t = 0; t <= SPAN; t += 0.1) peak = Math.max(peak, Math.min(1, bodyAdd(k)(t)))
+            const y = y0 + hh * (1 - peak) - 6
+            const a = (st.first / SPAN) * w
+            const z = ((st.first + st.seconds) / SPAN) * w
+            g.strokeStyle = SAND
+            g.fillStyle = SAND
+            g.lineWidth = 1
+            g.beginPath()
+            g.moveTo(a, y + 4); g.lineTo(a, y); g.lineTo(z, y); g.lineTo(z, y + 4)
+            g.stroke()
+            g.textAlign = 'center'
+            g.fillText(`${Math.round(st.seconds)} s`, (a + z) / 2, y - 4)
+          },
+        }))}
+      />
     ),
   }
 }
@@ -712,34 +718,26 @@ function StepFast() {
     kicker: 'All five videos',
     title: `Your face was quicker than most people in ${faster} videos.`,
     sub: 'The line is you, the sand is everyone else. The number is how much earlier (−) or later (+) your face reacted than most people.',
+    kind: 'rows' as const,
     chart: (
-      <div className={styles.stepChart}>
-        {rows.map((r) => (
-          <div key={r.k} className={`${styles.stepRow} ${r.faster ? styles.fastOn : styles.fastOff}`}>
-            <span className={`${styles.tagL} t-label-small`}>{videoName(r.k)} video</span>
-            <span className={`${styles.tagR} t-label-small`}>{r.you === null ? '–' : `${r.you - r.mu < 0 ? '−' : '+'}${Math.abs(r.you - r.mu).toFixed(1)} s`}</span>
-            <FitCanvas
-              deps={[]}
-              draw={(g, w, h) => {
-                heap(g, gauss([r.mu, r.sd]), 0, SPAN, 0, 18, w, h - 20, 51 + r.k, null, r.faster ? 0.55 : 0.3)
-                if (r.you !== null) {
-                  /* I video in cui sei stato più veloce: linea spessa e piena; gli altri: sottile e tenue. */
-                  const x = (r.you / SPAN) * w
-                  g.fillStyle = SAND
-                  g.globalAlpha = r.faster ? 1 : 0.5
-                  const lw = r.faster ? 3 : 1
-                  g.fillRect(Math.round(x - lw / 2), 18, lw, h - 18)
-                  g.globalAlpha = 1
-                }
-              }}
-            />
-          </div>
-        ))}
-        <div className={`${styles.ends} t-label-small`}>
-          <span>Video starts</span>
-          <span>Ends</span>
-        </div>
-      </div>
+      <GridRows
+        rows={rows.map((r) => ({
+          key: r.k,
+          label: `${videoName(r.k)} video`,
+          value: r.you === null ? '–' : `${r.you - r.mu < 0 ? '−' : '+'}${Math.abs(r.you - r.mu).toFixed(1)} s`,
+          on: r.faster,
+          draw: (g, w, h) => {
+            heap(g, gauss([r.mu, r.sd]), 0, SPAN, 0, TAG, w, h - TAG, 51 + r.k, null, r.faster ? 0.55 : 0.3)
+            if (r.you === null) return
+            const x = (r.you / SPAN) * w
+            g.fillStyle = SAND
+            g.globalAlpha = r.faster ? 1 : 0.5
+            const lw = r.faster ? 3 : 1
+            g.fillRect(Math.round(x - lw / 2), TAG, lw, h - TAG)
+            g.globalAlpha = 1
+          },
+        }))}
+      />
     ),
   }
 }
@@ -753,13 +751,16 @@ export function ReportSteps() {
   const [q, setQ] = useSearchParams()
   const N = 7
   const n = Math.min(N, Math.max(1, Number(q.get('n') ?? '1')))
-  const step: { label: string; kicker?: string; title: string; sub: string; chart: ReactNode } =
+  const [gm, setGm] = useState<GridMetrics | null>(null)
+  const step: { label: string; kicker?: string; title: string; sub: string; kind: 'face' | 'rows'; chart: ReactNode } =
     n <= 5 ? StepFaceVideo(n - 1) : n === 6 ? StepBody() : StepFast()
   return (
-    <div className={`${styles.page} ${styles.steps}`} data-tone="dark">
-      {/* David (21 dic): la griglia del brand anche sulle storie del referto. */}
-      <WebGrid margin="--space-12" cols={4} />
-      <AppHeader label="Resonance report" inset="j" />
+    <div className={`${styles.page} ${styles.steps} ${styles.gStep}`} data-tone="dark" style={gridVars(gm)}>
+      {/* David (21 dic 23:16): griglia visibile e tutto appoggiato alle linee. */}
+      <WebGrid margin="--space-12" cols={4} onMetrics={setGm} />
+      <div className={styles.gHead}>
+        <AppHeader label="Resonance report" inset="j" />
+      </div>
       <nav className={styles.progress} aria-label="Steps">
         {Array.from({ length: N }, (_, j) => j + 1).map((i) => (
           <button key={i} type="button" aria-label={`Step ${i}`} onClick={() => setQ({ n: String(i) }, { replace: true })} className={i <= n ? styles.segOn : ''} />
@@ -770,7 +771,7 @@ export function ReportSteps() {
       {/* David (22:00): l'etichetta piccola in Overline «non la leggerei mai». Ora è un titolo
          vero (Heading/H6): dice di cosa parla lo step prima del grafico; il numero è già nella barra. */}
       {/* David (23:36): niente contatore, basta la barra a segmenti come nelle storie. */}
-      {step.chart}
+      <div className={step.kind === 'face' ? styles.gChartFace : styles.gChartRows}>{step.chart}</div>
       {/* David (22:04): tutti i testi in basso; in alto solo il nome dello step. Sopra la frase
          del volto, il video («Video 1 · Euphoria»). */}
       <div className={styles.stepHead}>
