@@ -27,14 +27,6 @@ const CHAPTERS: Record<string, { title: string; start: string }[]> = {
   ],
 }
 
-function Stroke({ d }: { d: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  )
-}
-
 const ACTIONS = [
   { label: 'Save', icon: 'save' as const },
   { label: 'Transcript', icon: 'transcript' as const },

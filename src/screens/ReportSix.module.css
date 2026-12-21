@@ -376,8 +376,7 @@
 }
 
 .faceRow {
-  flex: 0 0 auto;
-  height: 380px;
+  flex: 1 1 0;
 }
 
 /* Nomi dei video sotto le parentesi (David, 22:00: «sposterei in basso»). */
@@ -451,4 +450,10 @@
 
 .steps .stepChart:has(.bodyRow) {
   padding-bottom: calc(var(--space-48) + var(--space-12));
+}
+
+/* Coordinatore (21 dic 23:51, «troppo vuoti»): negli step del volto il testo è solo il titolo,
+   quindi il blocco tiene due righe di H4 e non tre di testo; il grafico prende il resto. */
+.steps .stepHeadShort {
+  height: calc(var(--space-24) + var(--space-64));
 }
