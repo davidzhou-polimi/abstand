@@ -113,3 +113,31 @@ export const sampleReport: Report = {
     ],
   },
 }
+
+/* ── Referto per film (17 dic 2026, prova) ───────────────────────────────────
+   Per ogni film: le emozioni comparse sul volto sopra il limite dello schermo (0,20),
+   tutte allo stesso livello, compresa quella del film (David, 17 dic), con i secondi
+   in cui sono rimaste sopra il limite; e quanto è salita la pelle rispetto al riposo.
+   Ordine dei film: euphoria, rage, despair, revulsion, panic (David, 15 dic).
+   Valori inventati per il mock, coerenti con lo schermo della macchina (Exposed). */
+export const FILM_ORDER: Emotion[] = ['joy', 'anger', 'sadness', 'disgust', 'fear']
+
+export type FilmResult = {
+  film: Emotion
+  /* Emozioni sul volto: secondi sopra il limite. Ordinate per durata, non per film. */
+  face: { emotion: Emotion; seconds: number }[]
+  /* Pelle: variazione rispetto al riposo prima del film, in %. */
+  body: number
+}
+
+export const sampleFilms: FilmResult[] = [
+  { film: 'joy', face: [{ emotion: 'joy', seconds: 4 }], body: 18 },
+  { film: 'anger', face: [{ emotion: 'disgust', seconds: 4 }, { emotion: 'anger', seconds: 3 }], body: 41 },
+  { film: 'sadness', face: [{ emotion: 'sadness', seconds: 7 }, { emotion: 'anger', seconds: 5 }], body: 96 },
+  { film: 'disgust', face: [{ emotion: 'disgust', seconds: 6 }, { emotion: 'joy', seconds: 2 }], body: 27 },
+  {
+    film: 'fear',
+    face: [{ emotion: 'fear', seconds: 8 }, { emotion: 'sadness', seconds: 4 }, { emotion: 'anger', seconds: 1 }],
+    body: 63,
+  },
+]

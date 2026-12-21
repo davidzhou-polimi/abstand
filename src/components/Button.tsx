@@ -26,7 +26,7 @@ export function Button({ children, to, onClick, tone = 'primary', type = 'button
   )
   if (to) {
     return (
-      <Link to={to} className={className}>
+      <Link to={to} className={className} onClick={onClick}>
         {content}
       </Link>
     )

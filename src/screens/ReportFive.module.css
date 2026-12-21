@@ -1,0 +1,165 @@
+.page {
+  --mask: var(--color-background-inverse);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-background-inverse);
+  color: var(--color-text-inverse);
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding: var(--space-24) calc(var(--space-32) + var(--space-4));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.lead p {
+  margin: 0;
+}
+
+/* La figura copre la griglia, come i grafici sullo schermo della cabina. */
+.figure {
+  position: relative;
+  padding: var(--space-8) 0;
+  background: var(--color-background-inverse);
+}
+
+.rows {
+  position: absolute;
+  inset: var(--space-8) 0 auto;
+}
+
+.rowLabel {
+  display: block;
+  height: 62px;
+  color: var(--brand-neutral-300);
+}
+
+.ridge {
+  display: block;
+  width: 100%;
+  height: 322px;
+}
+
+.films {
+  position: relative;
+  height: 28px;
+  color: var(--brand-neutral-300);
+}
+
+.films span {
+  position: absolute;
+  top: 2px;
+  width: 60px;
+  margin-left: -30px;
+  text-align: center;
+  font-size: 8px;
+  line-height: 10px;
+}
+
+.note {
+  margin: var(--space-8) 0 0;
+  color: var(--brand-neutral-400);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-16);
+  color: var(--brand-neutral-500);
+}
+
+.tabOn {
+  color: var(--brand-neutral-50);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fast {
+  display: block;
+  width: 100%;
+  height: 250px;
+}
+
+.cap {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  margin-top: var(--space-8);
+  color: var(--brand-neutral-300);
+}
+
+.val {
+  position: absolute;
+  margin-top: var(--space-8);
+}
+
+.tAxis {
+  position: relative;
+  height: 16px;
+  color: var(--brand-neutral-400);
+}
+
+.tAxis span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tAxis span:first-child {
+  transform: none;
+}
+
+.tAxis span:last-child {
+  transform: translateX(-100%);
+}
+
+.table {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  color: var(--brand-neutral-400);
+}
+
+.table p {
+  margin: 0;
+  font-size: 8px;
+  line-height: 12px;
+}
+
+.colOn {
+  color: var(--brand-neutral-50);
+}
+
+.tab {
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.col {
+  cursor: pointer;
+}
+
+.tab.tabOn {
+  color: var(--brand-neutral-50);
+}

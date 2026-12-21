@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react'
+import { useEffect } from 'react'
+import { Navigate, useParams, useSearchParams } from 'react-router'
+import { Button } from '../../components/Button'
+import { WebGrid } from '../../components/WebGrid'
+import { demo, demoModule, demoPreset } from '../../data/programme'
+import { Cover } from './Cover'
+import { Days } from './Days'
+import { ExposureGlyph, People, Tick } from './glyphs'
+import s from './WeekDone.module.css'
+
+/* Schermata WIP: chiusura della settimana e del modulo (mock chiusura21), scura, con la
+   griglia del brand come tutti i checkpoint (David, 21 dic). La settimana fatta con le stesse
+   righe della lista, tutte piene; poi Continue. Niente scritta sopra il pulsante. */
+export function WeekDone() {
+  const { n = '1' } = useParams()
+  const [params] = useSearchParams()
+  if (params.get('demo')) demoPreset(params.get('demo'))
+  const module = demoModule()
+  const w = module.weeks[Number(n) - 1]
+  useEffect(() => {
+    if (w) demo.markWeekSeen(w.number)
+  }, [w])
+  if (!w) return <Navigate to="/training" replace />
+  const last = w.number === module.weeks.length
+  const row = (icon: ReactNode, title: string, label?: string, extra?: ReactNode) => (
+    <div className={s.row} key={title}>
+      <span className={`${s.sq} t-heading-h5`}>{icon}</span>
+      <span className={s.txt}>
+        {label && <span className={`t-overline outline ${s.sec}`}>{label}</span>}
+        <span className={`t-heading-h6 outline ${s.sec}`}>{title}</span>
+        {extra}
+      </span>
+      <span className={`${s.side} ${s.sec}`}>
+        <Tick />
+      </span>
+    </div>
+  )
+  return (
+    <div className={s.page} data-tone="dark">
+      <WebGrid margin="--space-12" cols={4} />
+      <Cover tone="dark">
+        <p className={`t-overline outline ${s.sec} ${s.label}`}>
+          {last ? `${module.title} done` : `Week ${w.number} done`}
+          <Tick size={16} />
+          {!last && <span className={s.mod}>{module.title}</span>}
+        </p>
+        <h1 className="t-heading-h1 outline">{w.title}</h1>
+      </Cover>
+      <div className={s.rows}>
+        {w.lessons.map((l) => row(l.number, l.title))}
+        {row(<ExposureGlyph />, w.exposure, 'Exposure, 15 min a day', <span className={s.dy}><Days done={demo.exposureDays(w.number)} tone="dark" /></span>)}
+        {row(<People />, w.challenge.title, 'Challenge')}
+      </div>
+      <div className={s.end}>
+        <Button
+          tone="inverse"
+          to="/training"
+          onClick={() => {
+            if (!last) demo.advanceWeek()
+          }}
+        >
+          Continue
+        </Button>
+      </div>
+    </div>
+  )
+}

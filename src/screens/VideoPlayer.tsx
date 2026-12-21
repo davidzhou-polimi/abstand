@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
-import { MetaLabel } from '../components/MetaLabel'
 import { Player } from '../components/Player'
-import { CURRENT_MONTH, lessonInMonth, lessonMeta, lessonsOf } from '../data/training'
+import { TEASERS, demoModule, lessonState } from '../data/programme'
+import { Button } from '../components/Button'
 import { introVideo } from '../data/videos'
 import styles from './VideoPlayer.module.css'
 
@@ -11,8 +11,10 @@ import styles from './VideoPlayer.module.css'
    video in alto con comandi, tempi e barra DENTRO il video; sotto settimana, titolo, azioni,
    descrizione e due schede, «Chapters» e «Up next». Icone del set del Brand book; Save,
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
-   Il video è il player vero (Player): finché mancano i video delle lezioni si vede l'introduzione
-   del profilo; alla fine del video si passa a «Lesson complete», che segna la lezione come fatta. */
+   Il video è il player vero (Player). Lezione 01 di ogni modulo = il teaser di Chiara (David,
+   21 dic); per le altre, finché mancano i video, si vede l'introduzione del profilo. A fine
+   video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); sotto il titolo
+   compare «Complete lesson» che porta alla fine della lezione (schermata WIP). */
 
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
@@ -42,27 +44,41 @@ export function VideoPlayer() {
   const { number = '' } = useParams()
   const navigate = useNavigate()
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
-  const found = lessonInMonth(number)
-  if (!found) return <Navigate to="/training" replace />
-  const { module, lesson, week } = found
-  const weekTitle = module.weeks[week - 1]?.title ?? ''
+  const [ended, setEnded] = useState(false)
+  if (number === 'core') return <CorePlayer />
+  const module = demoModule()
+  const all = module.weeks.flatMap((w) => w.lessons)
+  const i = all.findIndex((l) => l.number === number)
+  if (i < 0) return <Navigate to="/training" replace />
+  const lesson = all[i]
+  const week = Math.floor(i / 2) + 1
+  const weekTitle = module.weeks[week - 1].title
   const chapters = CHAPTERS[`${module.id}-${lesson.number}`]
-  const all = lessonsOf(module)
-  const upNext = all.slice(all.indexOf(lesson) + 1, all.indexOf(lesson) + 4)
+  const upNext = all.slice(i + 1, i + 4)
   const current = tab === 'chapters' && chapters ? 'chapters' : 'next'
+  const teaser = lesson.number === '01' ? TEASERS[module.id] : null
+  const base = import.meta.env.BASE_URL
+  const video = teaser ? { src: base + teaser.src, poster: base + teaser.poster, captions: '' } : introVideo()
+  const finished = ended || lessonState(module, lesson.number) === 'done'
 
   return (
     <main className={styles.page}>
       <div className={styles.video}>
-        <Player video={introVideo()} label="" onEnded={() => navigate(`/training/video/${lesson.number}/complete`)} />
-        <Link to={`/training/video/${lesson.number}`} className={styles.back} aria-label="Back">
-          <Icon name="arrow-left" />
-        </Link>
+        <Player
+          video={video}
+          label={`${module.title} – Lesson ${Number(lesson.number)}`}
+          onEnded={() => setEnded(true)}
+          lead={
+            <Link to="/training" aria-label="Back">
+              <Icon name="arrow-left" />
+            </Link>
+          }
+        />
       </div>
 
       <div className={styles.body}>
-        <p className={`${styles.muted} t-label-small`}>
-          WEEK {week}, {weekTitle} <span className="visually-hidden">MONTH {CURRENT_MONTH}</span>
+        <p className={`${styles.muted} t-overline`}>
+          Week {week}, {weekTitle}
         </p>
         <h1 className={`${styles.title} t-heading-h3`}>{lesson.title}</h1>
         <div className={styles.actions}>
@@ -73,7 +89,12 @@ export function VideoPlayer() {
             </button>
           ))}
         </div>
-        <p className={`${styles.muted} ${styles.description} t-body-small`}>{lesson.inThisLesson}</p>
+        <p className={`${styles.muted} ${styles.description} t-body-default`}>{lesson.description}</p>
+        {finished && (
+          <div className={styles.complete}>
+            <Button onClick={() => navigate(`/training/video/${lesson.number}/complete`)}>Complete lesson</Button>
+          </div>
+        )}
 
         <div className={styles.tabs} role="tablist">
           {chapters && (
@@ -88,31 +109,56 @@ export function VideoPlayer() {
 
         <ol className={styles.list}>
           {current === 'chapters' &&
-            chapters!.map((chapter, i) => (
+            chapters!.map((chapter, k) => (
               <li key={chapter.title} className={styles.row}>
-                <span className={`${styles.square} ${i === 0 ? styles.done : ''} ${i === 1 ? styles.now : ''} t-label-small`}>
-                  {i === 0 ? <Icon name="check" size={16} /> : String(i + 1).padStart(2, '0')}
+                <span className={`${styles.square} ${k === 0 ? styles.done : ''} ${k === 1 ? styles.now : ''} t-heading-h5`}>
+                  {k === 0 ? <Icon name="check" size={20} /> : String(k + 1).padStart(2, '0')}
                 </span>
                 <span className={styles.rowText}>
-                  <span className="t-label-default">{chapter.title}</span>
-                  {i === 1 && <span className={`${styles.muted} t-label-small`}>Playing, 1:04 of 4:35</span>}
+                  <span className="t-heading-h6">{chapter.title}</span>
+                  {k === 1 && <span className={`${styles.muted} t-label-default`}>Playing, 1:04 of 4:35</span>}
                 </span>
-                <span className={`${styles.muted} t-label-small`}>{chapter.start}</span>
+                <span className={`${styles.side} ${styles.muted} t-label-default`}>{chapter.start}</span>
               </li>
             ))}
           {current === 'next' &&
             upNext.map((next) => (
               <li key={next.number} className={styles.row}>
-                <span className={`${styles.square} t-label-small`}>{next.number}</span>
+                <span className={`${styles.square} t-heading-h5`}>{next.number}</span>
                 <span className={styles.rowText}>
-                  <span className="t-label-default">{next.title}</span>
-                  <span className={`${styles.muted} t-label-small`}>
-                    <MetaLabel text={lessonMeta(module, next)} />
-                  </span>
+                  <span className="t-heading-h6">{next.title}</span>
+                  <span className={`${styles.muted} t-label-default`}>{next.minutes} min</span>
                 </span>
               </li>
             ))}
         </ol>
+      </div>
+    </main>
+  )
+}
+
+/* Core: il video di benvenuto «Where holding is hardest» (teaser di Chiara), poi Explore. */
+function CorePlayer() {
+  const base = import.meta.env.BASE_URL
+  return (
+    <main className={styles.page}>
+      <div className={styles.video}>
+        <Player
+          video={{ src: base + TEASERS.core.src, poster: base + TEASERS.core.poster, captions: '' }}
+          label="Core"
+          lead={
+            <Link to="/training/core" aria-label="Back">
+              <Icon name="arrow-left" />
+            </Link>
+          }
+        />
+      </div>
+      <div className={styles.body}>
+        <p className={`${styles.muted} t-overline`}>This week, 14 December</p>
+        <h1 className={`${styles.title} t-heading-h3`}>Where holding is hardest</h1>
+        <p className={`${styles.muted} ${styles.description} t-body-default`}>
+          Often the people around you feel different things at the same moment, and it can go on for a whole afternoon. Core trains both boundaries together for these&nbsp;situations.
+        </p>
       </div>
     </main>
   )

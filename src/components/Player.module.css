@@ -1,19 +1,17 @@
-/* Misure del player della riga G a 402 × 226: 1 px di Figma = 1 --u, così la copia
-   da 354 del programma scala tutto insieme. Testi Label/Small (12/16) e Micro (10/12)
-   alla stessa scala. Colori: fondo color/background/inverse, testi e icone
-   color/text/inverse, barra brand/neutral/700, caricato /600, avanzamento brand/white.
-   Il video vero è chiaro: sotto i comandi c'è un velo di color/background/inverse, che
-   sparisce con i comandi. Il pulsante «Settings» del Figma non c'è, perché non fa niente:
-   al suo posto va «CC». */
+/* Player «A Corso». Misure fisse dai token (non scalano con la larghezza), video 16:9.
+   Colori: fondo color/background/inverse, testi e icone color/text/on-dark-primary, durata
+   on-dark-secondary, barra on-dark-muted con l'avanzamento on-dark-primary (come il mock
+   player8 ?v=a). Il video vero è chiaro: sotto i comandi c'è un velo scuro in alto e in basso,
+   che sparisce con i comandi. */
 .player {
-  --u: calc(100cqw / 402);
-  container-type: inline-size;
   position: relative;
   width: 100%;
-  aspect-ratio: 402 / 226;
+  aspect-ratio: 16 / 9;
+  min-height: 180px;
   overflow: hidden;
+  container-type: inline-size;
   background: var(--color-background-inverse);
-  color: var(--color-text-inverse);
+  color: var(--color-text-on-dark-primary);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -21,10 +19,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* A schermo intero il player prende tutto lo schermo e i comandi seguono la larghezza
-   del video, che sta intero dentro lo schermo. */
 .player:fullscreen {
-  --u: calc(min(100vw, 100vh * 402 / 226) / 402);
   aspect-ratio: auto;
   width: 100vw;
   height: 100vh;
@@ -40,23 +35,27 @@
   background: var(--color-background-inverse);
 }
 
-/* Velo e comandi: il velo scuro sta in alto e in basso, dove ci sono testi e icone. */
 .controls {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-20) var(--space-16);
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-background-inverse) 45%, transparent) 0%,
-    transparent 30%,
-    transparent 55%,
+    color-mix(in srgb, var(--color-background-inverse) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-background-inverse) 25%, transparent) 45%,
+    color-mix(in srgb, var(--color-background-inverse) 25%, transparent) 55%,
     color-mix(in srgb, var(--color-background-inverse) 65%, transparent) 100%
   );
   transition: opacity 300ms ease;
 }
 
-.controls > * {
-  position: absolute;
+.controls button,
+.controls a,
+.track {
   pointer-events: auto;
 }
 
@@ -64,7 +63,9 @@
   opacity: 0;
 }
 
-.idle .controls > * {
+.idle .controls button,
+.idle .controls a,
+.idle .track {
   pointer-events: none;
 }
 
@@ -72,185 +73,167 @@
   cursor: none;
 }
 
-.label,
-.cc span,
-.time,
-.speed {
-  margin: 0;
-  font: 300 calc(12 * var(--u)) / calc(16 * var(--u)) var(--font-sans);
-}
-
-.label {
-  left: calc(24 * var(--u));
-  top: calc(19 * var(--u));
-  text-transform: uppercase;
-}
-
-.cc {
-  left: calc(346 * var(--u));
-  top: calc(14 * var(--u));
-  width: calc(32 * var(--u));
-  height: calc(26 * var(--u));
-  border-radius: var(--radius-sm);
-  background: var(--color-background-surface);
-  color: var(--color-text-primary);
-}
-
-/* Sottotitoli spenti: «CC» resta solo come contorno. */
-.cc[aria-pressed='false'] {
-  background: transparent;
-  color: var(--color-text-inverse);
-  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--color-text-inverse);
-}
-
-.cc span {
-  position: absolute;
-  left: 0;
-  top: calc(5 * var(--u));
-  width: 100%;
-  text-align: center;
-}
-
-.iconBox {
-  position: relative;
-  display: block;
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
-}
-
-.iconFill {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.play {
-  left: calc(171 * var(--u));
-  top: calc(77 * var(--u));
+button.icon,
+.skip,
+.lead a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(60 * var(--u));
-  height: calc(60 * var(--u));
-  border-radius: var(--radius-full);
-  background: var(--color-background-surface);
-  color: var(--color-text-primary);
+  width: 40px;
+  height: 40px;
+  color: inherit;
 }
 
-.rewind,
-.forward {
-  top: calc(95 * var(--u));
+/* In alto: tre colonne, il titolo resta al centro qualunque cosa stia ai lati. */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 0 calc(-1 * var(--space-8));
 }
 
-.rewind {
-  left: calc(100 * var(--u));
+.lead {
+  display: flex;
+  justify-self: start;
 }
 
-.forward {
-  left: calc(278 * var(--u));
-}
-
-.seconds {
-  position: absolute;
-  left: 0;
-  top: calc(8 * var(--u));
-  width: 100%;
+.label {
   margin: 0;
-  font: 300 calc(10 * var(--u)) / calc(12 * var(--u)) var(--font-sans);
   text-align: center;
 }
 
-/* La barra è sottile (3 --u) ma si tocca su 24 --u di altezza. */
+.tools {
+  display: flex;
+  align-items: center;
+  margin-right: calc(-1 * var(--space-8));
+}
+
+/* CC: etichetta nel rettangolo 20 di altezza, piena se i sottotitoli sono accesi, solo contorno
+   se sono spenti. Il pulsante intorno è 40 come le altre icone. */
+.cc {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--color-text-on-dark-primary);
+  color: var(--color-text-primary);
+}
+
+[aria-pressed='false'] > .cc {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-text-on-dark-primary);
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-40);
+}
+
+/* Play/pausa: quadrato col raggio del logo, 0,4 del lato. */
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 40%;
+  background: var(--color-text-on-dark-primary);
+  color: var(--color-text-primary);
+}
+
+/* Riga in basso: tempi vicini a sinistra, CC e schermo intero a destra. */
+.bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.times {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  color: var(--color-text-on-dark-secondary);
+}
+
+/* Barra 2 px; l'area da toccare è più alta della linea. */
 .track {
-  left: calc(24 * var(--u));
-  top: calc(164 * var(--u));
-  width: calc(354 * var(--u));
-  height: calc(24 * var(--u));
+  position: relative;
+  height: 2px;
+  background: var(--color-text-on-dark-muted);
   cursor: pointer;
   touch-action: none;
 }
 
-.track::before,
-.track > span {
+.track::before {
   content: '';
   position: absolute;
   left: 0;
-  top: calc(10 * var(--u));
-  height: calc(3 * var(--u));
+  right: 0;
+  top: calc(-1 * var(--space-12));
+  bottom: calc(-1 * var(--space-12));
 }
 
-.track::before {
-  width: 100%;
-  background: var(--brand-neutral-700);
+.buffered,
+.elapsed {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
 }
 
 .buffered {
   width: calc(var(--buffered) * 100%);
-  background: var(--brand-neutral-600);
+  background: var(--color-text-on-dark-secondary);
+  opacity: 0.5;
 }
 
 .elapsed {
   width: calc(var(--progress) * 100%);
-  background: var(--brand-white);
+  background: var(--color-text-on-dark-primary);
 }
 
-.track > .thumb {
-  left: calc(var(--progress) * 100% - 4.5 * var(--u));
-  top: calc(7 * var(--u));
-  width: calc(9 * var(--u));
-  height: calc(9 * var(--u));
-  border-radius: var(--radius-full);
-  background: var(--brand-white);
-}
-
-.volume,
-.fullscreen {
-  top: calc(190 * var(--u));
-}
-
-.volume {
-  left: calc(24 * var(--u));
-}
-
-.fullscreen {
-  left: calc(354 * var(--u));
-}
-
-.time {
-  left: calc(60 * var(--u));
-  top: calc(194 * var(--u));
-}
-
-.speed {
-  left: calc(302 * var(--u));
-  top: calc(194 * var(--u));
-  text-align: left;
-}
-
-/* Sottotitoli dentro il video: Label/Default alla scala del player, al centro in basso.
-   Con i comandi in vista lo spazio tra play e barra non basta per due righe: il
-   sottotitolo sparisce e torna quando i comandi spariscono (un tocco sul video). */
+/* Sottotitoli dentro il video, sempre visibili se accesi: senza comandi stanno in basso, con i
+   comandi salgono sopra la riga dei tempi (16 + barra 2 + 4 + riga 40 + 8). */
 .caption {
   position: absolute;
-  left: calc(32 * var(--u));
-  right: calc(32 * var(--u));
-  bottom: calc(20 * var(--u));
-  opacity: 0;
+  z-index: 1;
+  left: var(--space-32);
+  right: var(--space-32);
+  bottom: 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
   margin: 0;
-  font: 500 calc(14 * var(--u)) / calc(19 * var(--u)) var(--font-sans);
+  font-weight: 500;
   text-align: center;
   text-wrap: balance;
-  /* Il video è chiaro (parete azzurra, camice avorio): un'ombra stretta e una larga
-     di color/background/inverse tengono leggibile il testo bianco. */
-  text-shadow:
-    0 0 calc(2 * var(--u)) color-mix(in srgb, var(--color-background-inverse) 85%, transparent),
-    0 0 calc(10 * var(--u)) color-mix(in srgb, var(--color-background-inverse) 70%, transparent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--color-background-inverse) 60%, transparent);
   pointer-events: none;
-  transition: opacity 300ms ease;
+  transition: bottom 300ms ease;
 }
 
 .idle .caption {
-  opacity: 1;
+  bottom: var(--space-20);
+}
+
+/* Sotto i 520 di larghezza due righe di sottotitoli non stanno fra play e la riga in basso:
+   finché ci sono i comandi (2,5 s dopo un tocco) si nascondono, poi tornano in basso. */
+@container (max-width: 519px) {
+  .caption {
+    transition: opacity 300ms ease;
+  }
+
+  .player:not(.idle) .caption {
+    opacity: 0;
+  }
 }

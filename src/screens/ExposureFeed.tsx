@@ -3,6 +3,7 @@ import { Navigate } from 'react-router'
 import { BottomNav } from '../components/BottomNav'
 import { Icon } from '../components/Icon'
 import { DAILY_SECONDS, EXPOSURE_DAY, FEED, WATCHED_BEFORE, exposureSeen, mmss } from '../data/exposure'
+import { demo } from '../data/programme'
 import styles from './ExposureFeed.module.css'
 
 /* Feed di Exposure (decisore feed, giri 10–12): video verticali a tutto schermo, si scorre in
@@ -31,6 +32,11 @@ export function ExposureFeed() {
 
   const watched = WATCHED_BEFORE + FEED.slice(0, active).reduce((sum, clip) => sum + clip.seconds, 0)
   const done = watched >= DAILY_SECONDS
+
+  /* Demo del programma (WIP): raggiunti i quindici minuti, oggi conta come giorno di Exposure. */
+  useEffect(() => {
+    if (done) demo.markExposureToday()
+  }, [done])
 
   useEffect(() => {
     if (done && toast === 'hidden') {
