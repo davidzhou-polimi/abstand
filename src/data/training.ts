@@ -211,7 +211,9 @@ export const exposureDefinition =
 /* «4 weeks · 8 lessons · A dose every day»: le dosi non sono lezioni, si prendono ogni giorno.
    Una frase, senza «·» (David, 17 dic). */
 export function moduleSummary(module: Module) {
-  if (module.maintenance) return 'Exposure twice a week, and optional extras'
+  /* Core: un video nuovo ogni settimana, uguale per tutti, ed Exposure 5 minuti ogni giorno
+     (David, 19 e 20 dic). «Twice a week» è superato. */
+  if (module.maintenance) return 'A weekly video and 5 minutes of Exposure a day'
   const lessons = lessonsOf(module).filter((l) => l.kind === 'lesson')
   return `${module.weeks.length} weeks, ${lessons.length} lessons and Exposure every day`
 }

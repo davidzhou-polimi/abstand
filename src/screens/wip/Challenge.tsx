@@ -5,25 +5,22 @@ import { Arrow, Back, Plus, Tick } from './glyphs'
 import { Cover } from './Cover'
 import s from './Challenge.module.css'
 
-/* Schermata WIP: challenge della settimana. «I did it» apre un foglio con una domanda e tre
-   risposte (si può saltare); salvata la risposta, la challenge è fatta. Se la settimana è
-   completa si passa alla chiusura della settimana. */
+/* Schermata WIP: challenge della settimana. Un solo gesto: «I did it» e la challenge è fatta,
+   niente domanda finale (David, 20 dic 02:35); vale come il «Yes» della notifica della
+   domenica. Se la settimana è completa si passa alla chiusura della settimana. */
 export function Challenge() {
   const { week = '1' } = useParams()
   const navigate = useNavigate()
   const module = demoModule()
   const w = module.weeks[Number(week) - 1]
-  const [ask, setAsk] = useState(false)
-  const [pick, setPick] = useState<number | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [, force] = useState(0)
   if (!w) return <Navigate to="/training" replace />
   const c = w.challenge
   const done = demo.challenge(w.number) !== undefined
 
-  const finish = (answer: string | true) => {
-    demo.markChallenge(w.number, answer)
-    setAsk(false)
+  const finish = () => {
+    demo.markChallenge(w.number, true)
     if (demo.weekComplete(module, w.number) && !demo.weekSeen(w.number)) navigate(`/training/week/${w.number}/done`)
     else force((n) => n + 1)
   }
@@ -72,42 +69,12 @@ export function Challenge() {
             <Tick />
           </span>
         ) : (
-          <button type="button" className={`${s.btn} t-label-large`} onClick={() => setAsk(true)}>
+          <button type="button" className={`${s.btn} t-label-large`} onClick={finish}>
             I did it
             <Arrow />
           </button>
         )}
       </div>
-      {ask && (
-        <>
-          <div className={s.veil} onClick={() => setAsk(false)} />
-          <div className={s.sheet} role="dialog" aria-label={c.question}>
-            <div className={s.s}>
-              <p className={`t-overline ${s.sec}`}>One last thing</p>
-              <h2 className="t-heading-h5">{c.question}</h2>
-            </div>
-            <div className={`${s.choices} t-label-default`}>
-              {c.answers.map((a, i) => (
-                <button
-                  key={a}
-                  type="button"
-                  className={`${s.choice} ${pick === i ? s.choiceOn : ''}`}
-                  onClick={() => {
-                    setPick(i)
-                    setTimeout(() => finish(a), 350)
-                  }}
-                >
-                  <span>{a}</span>
-                  {pick === i && <Tick />}
-                </button>
-              ))}
-            </div>
-            <button type="button" className={`${s.skip} t-label-default`} onClick={() => finish(true)}>
-              Skip
-            </button>
-          </div>
-        </>
-      )}
     </div>
   )
 }
