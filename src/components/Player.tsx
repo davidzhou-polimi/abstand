@@ -34,7 +34,10 @@ type Props = {
   ref?: Ref<PlayerHandle>
 }
 
-const HIDE_AFTER = 2500
+/* Quando i comandi spariscono da soli (David, 22 dic: in prova). HIDE_AFTER conta dall'ultimo tocco
+   mentre il video va; HIDE_ON_PLAY da quando si preme play. */
+const HIDE_AFTER = 3000
+const HIDE_ON_PLAY = 500
 const JUMP_FOR = 800
 
 const mmss = (s: number) => {
@@ -61,7 +64,9 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   const [duration, setDuration] = useState(0)
   const [buffered, setBuffered] = useState(0)
   const [captionsOn, setCaptionsOn] = useState(true)
-  const [controls, setControls] = useState(true)
+  const [controls, setControls] = useState(!autoPlay)
+  /* Prima di cominciare ci sono solo play e la freccia; gli altri comandi arrivano al primo tocco. */
+  const [bare, setBare] = useState(true)
   const [seeking, setSeeking] = useState(false)
   const [full, setFull] = useState(false)
   const [jump, setJump] = useState<Jump | null>(null)
@@ -72,18 +77,23 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
 
   useEffect(() => {
     if (!autoPlay) return
-    media.current?.play().catch(() => undefined)
+    /* Se il browser non lo lascia partire da solo, resta fermo con il play. */
+    media.current?.play().catch(() => setControls(true))
   }, [autoPlay])
 
-  /* Durante la riproduzione i comandi spariscono da soli; in pausa restano, finché un tocco sul
-     video non li nasconde. */
-  const wake = useCallback(() => {
-    setControls(true)
+  /* I comandi compaiono solo quando li chiede chi guarda. Mentre il video va spariscono da soli;
+     in pausa restano, finché un tocco sul video non li nasconde. */
+  const hideIn = useCallback((ms: number) => {
     window.clearTimeout(hideTimer.current)
     hideTimer.current = window.setTimeout(() => {
       if (media.current && !media.current.paused) setControls(false)
-    }, HIDE_AFTER)
+    }, ms)
   }, [])
+  const wake = useCallback(() => {
+    setBare(false)
+    setControls(true)
+    hideIn(HIDE_AFTER)
+  }, [hideIn])
 
   useEffect(
     () => () => {
@@ -134,9 +144,8 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
     if (!el) return
     if (el.paused) {
       if (el.ended) el.currentTime = 0
-      void el.play()
+      void el.play().catch(() => setControls(true))
     } else el.pause()
-    wake()
   }
 
   const moveTo = (seconds: number) => {
@@ -188,7 +197,7 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   const fullscreen = async () => {
     const el = media.current as WebkitVideo | null
     const container = box.current
-    wake()
+    hideIn(HIDE_AFTER)
     if (document.fullscreenElement) {
       await document.exitFullscreen()
     } else if (container?.requestFullscreen) {
@@ -235,10 +244,10 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   return (
     <section
       ref={box}
-      className={[styles.player, rounded && styles.rounded, turn && styles.turn, !showControls && styles.idle, seeking && styles.seeking].filter(Boolean).join(' ')}
+      className={[styles.player, rounded && styles.rounded, turn && styles.turn, !showControls && styles.idle, bare && styles.bare, seeking && styles.seeking].filter(Boolean).join(' ')}
       aria-label="Video player"
       style={{ ['--buffered' as string]: buffered }}
-      onPointerMove={(e) => e.pointerType === 'mouse' && wake()}
+      onPointerMove={(e) => e.pointerType === 'mouse' && started && wake()}
       onClick={(e) => !(e.target as Element).closest('button, a, [role=slider]') && tap()}
     >
       <div className={styles.frame}>
@@ -249,13 +258,17 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
           poster={video.poster}
           preload="metadata"
           playsInline
-          onPlaying={() => setStarted(true)}
+          onPlaying={() => {
+            setStarted(true)
+            if (bare) setControls(false)
+          }}
           onPlay={() => {
             setPlaying(true)
-            wake()
+            if (!bare) hideIn(HIDE_ON_PLAY)
           }}
           onPause={() => {
             setPlaying(false)
+            if (started) setBare(false)
             setControls(true)
           }}
           onEnded={() => {

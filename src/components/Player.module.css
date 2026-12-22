@@ -159,6 +159,22 @@
   transition: opacity 300ms ease;
 }
 
+/* Prima di cominciare: solo play al centro e la freccia, col velo che serve alla freccia. */
+.bare .veil {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-background-inverse) 55%, transparent) 0%,
+    transparent 50%
+  );
+}
+
+.bare .label,
+.bare .skip,
+.bare .bar,
+.bare .track {
+  visibility: hidden;
+}
+
 .idle .veil {
   opacity: 0;
 }

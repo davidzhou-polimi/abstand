@@ -96,6 +96,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
           const row = (
             <Link
               to={opens ? `/training/video/${l.number}/player` : '#'}
+              state={{ play: true }}
               onClick={(e) => !opens && e.preventDefault()}
               className={`${s.row} ${st === 'done' ? s.done : ''}`}
             >

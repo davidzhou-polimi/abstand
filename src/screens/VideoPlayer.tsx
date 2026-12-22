@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
 import { Player, type PlayerHandle } from '../components/Player'
@@ -37,10 +37,23 @@ const ACTIONS = [
   { label: 'Download', icon: 'download' as const },
 ]
 
+/* Chi arriva dalla lezione ha già toccato «play»: il video parte da solo, una volta. Il segnale si
+   toglie subito dalla cronologia, così ricaricando la pagina il video resta fermo. */
+function usePlayOnce() {
+  const { pathname, search, state } = useLocation()
+  const navigate = useNavigate()
+  const asked = Boolean((state as { play?: boolean } | null)?.play)
+  const [play] = useState(asked)
+  useEffect(() => {
+    if (asked) navigate(pathname + search, { replace: true, state: null })
+  }, [asked, navigate, pathname, search])
+  return play
+}
+
 export function VideoPlayer() {
   const { number = '' } = useParams()
   const navigate = useNavigate()
-  const play = Boolean((useLocation().state as { play?: boolean } | null)?.play)
+  const play = usePlayOnce()
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
   const [ended, setEnded] = useState(false)
   const [reading, setReading] = useState(false)
