@@ -162,7 +162,7 @@ export function VideoPlayer() {
       {(finished || mock) && (
         <div className={styles.complete}>
           {mock === 'riga' ? (
-            <p className={`${styles.wait} t-body-default`}>The lesson is complete when the video ends.</p>
+            <p className={`${styles.wait} t-body-default`}>{window.location.search.includes('frase=2') ? 'Today’s Exposure comes after this lesson.' : 'Watch to the end. Today’s Exposure follows.'}</p>
           ) : mock === 'attesa' ? (
             <div className={`${styles.waitButton} t-label-large`}>
               <span>Complete lesson</span>
