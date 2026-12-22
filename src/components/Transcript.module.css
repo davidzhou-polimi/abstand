@@ -1,0 +1,36 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-32);
+  color: var(--color-text-secondary);
+}
+
+.head h2 {
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin: var(--space-20) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La frase in corso si ferma a metà dello spazio sotto il video, che resta in alto. */
+.list li {
+  scroll-margin-top: calc(100vw * 9 / 16);
+}
+
+.phrase {
+  width: 100%;
+  color: var(--color-text-muted);
+  text-align: left;
+  text-wrap: pretty;
+  transition: color 300ms ease;
+}
+
+.phrase[aria-current] {
+  color: var(--color-text-primary);
+}

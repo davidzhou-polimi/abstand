@@ -13,99 +13,17 @@
 /* Video in alto a tutta larghezza; sopra resta lo spazio della barra di stato del telefono. */
 .video {
   position: relative;
+  z-index: 3;
   view-transition-name: lesson-video;
   padding-top: var(--safe-top);
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
 }
 
-.placeholder {
-  position: absolute;
-  top: var(--space-12);
-  left: var(--space-20);
-  color: var(--color-text-on-dark-secondary);
-}
-
-.top {
-  position: absolute;
-  top: 58px;
-  right: var(--space-20);
-  left: var(--space-20);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.icon {
-  display: flex;
-  color: inherit;
-}
-
-.controls {
-  position: absolute;
-  top: 120px;
-  right: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-40);
-}
-
-/* Play: quadrato 56 radius/sm chiaro (raggi del Brand book, David 17 dic 22:48). */
-.play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-sm);
-  background: var(--color-text-on-dark-primary);
-  color: var(--color-text-primary);
-}
-
-/* Tempi e barra dentro il video, in basso. */
-.timeline {
-  position: absolute;
-  right: var(--space-20);
-  bottom: var(--space-20);
-  left: var(--space-20);
-}
-
-.times {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--space-8);
-}
-
-.total {
-  color: var(--color-text-on-dark-secondary);
-}
-
-.track {
-  position: relative;
-  display: block;
-  height: 2px;
-}
-
-.track::before,
-.track::after {
-  position: absolute;
+/* Con la trascrizione aperta il video resta in alto mentre si legge. */
+.pinned {
+  position: sticky;
   top: 0;
-  bottom: 0;
-  left: 0;
-  content: '';
-}
-
-.track::before {
-  right: 0;
-  background: var(--color-text-on-dark-muted);
-  opacity: 0.4;
-}
-
-.track::after {
-  width: calc(var(--progress) * 100%);
-  background: var(--color-text-on-dark-primary);
 }
 
 .body {
@@ -124,11 +42,22 @@
   margin-top: var(--space-16);
 }
 
+@media (max-width: 359px) {
+  .actions {
+    gap: var(--space-16);
+  }
+}
+
 .action {
   display: flex;
   align-items: center;
   gap: var(--space-8);
+  padding-bottom: var(--space-4);
   color: inherit;
+}
+
+.action[aria-pressed='true'] {
+  box-shadow: inset 0 -1.5px var(--color-text-primary);
 }
 
 .description {

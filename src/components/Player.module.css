@@ -1,17 +1,16 @@
-/* Player «A Corso». Misure fisse dai token (non scalano con la larghezza), video 16:9.
-   Colori: fondo color/background/inverse, testi e icone color/text/on-dark-primary, durata
-   on-dark-secondary, barra on-dark-muted con l'avanzamento on-dark-primary (come il mock
-   player8 ?v=a). Il video vero è chiaro: sotto i comandi c'è un velo scuro in alto e in basso,
-   che sparisce con i comandi. */
+/* Player «A Corso». Fondo color/background/inverse, testi e icone color/text/on-dark-primary,
+   durata on-dark-secondary, barra on-dark-muted con l'avanzamento on-dark-primary. Il video vero
+   è chiaro: sotto i comandi c'è un velo scuro in alto e in basso, che sparisce con i comandi. */
 .player {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 180px;
   overflow: hidden;
-  container-type: inline-size;
+  container-type: size;
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
+  user-select: none;
+  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -20,28 +19,108 @@
 }
 
 .player:fullscreen {
-  aspect-ratio: auto;
   width: 100vw;
   height: 100vh;
+  aspect-ratio: auto;
   border-radius: 0;
 }
 
-.video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: var(--color-background-inverse);
+/* Telefono girato senza schermo intero: il video prende comunque tutta la finestra. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .turn {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    height: 100%;
+    aspect-ratio: auto;
+  }
 }
 
-/* Poster sopra il video finché non parte, poi sfuma (passaggio dall'anteprima, 21 dic). */
+/* Il fotogramma 16:9, il più grande che entra nel player. La griglia si costruisce qui sopra, così
+   comandi e sottotitoli stanno sempre sull'immagine e mai sotto gli angoli tondi del telefono.
+   Prima il margine (3% del lato corto), poi i moduli interi; colonne pari e righe pari, perché play
+   sta sull'incrocio di mezzo. */
+.frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  container: frame / size;
+  transform: translate(-50%, -50%);
+}
+
+.controls,
+.caption {
+  --cols: 4;
+  --step: 1; /* dal bordo della griglia a ±10 s, in moduli */
+  --margin: var(--space-12);
+  /* margine interno: dalla linea al testo */
+  --inner: var(--space-8);
+  --edge: calc(var(--margin) + var(--inner));
+  --module: calc((100cqw - 2 * var(--margin)) / var(--cols));
+  --touch: 40px;
+  --glyph: 24px;
+  --skip: 28px;
+  --play: 56px;
+  --knob: 12px;
+  --rail: 2px;
+  --label: 300 12px/16px var(--font-sans); /* Label/Small */
+  --subtitle: 500 14px/20px var(--font-sans); /* Label/Default, più forte sul video */
+}
+
+/* Telefono girato: 8 × 4. */
+@container frame (min-width: 480px) {
+  .controls,
+  .caption {
+    --cols: 8;
+    --step: 2;
+    --touch: 56px;
+    --glyph: 32px;
+    --skip: 40px;
+    --play: 64px;
+    --knob: 16px;
+    --rail: 4px;
+    --label: 300 16px/20px var(--font-sans); /* Label/Large */
+    --subtitle: 500 20px/24px var(--font-sans); /* Heading/H5 */
+  }
+}
+
+@container frame (min-width: 640px) {
+  .caption {
+    --subtitle: 500 24px/32px var(--font-sans); /* Heading/H4 */
+  }
+}
+
+/* Schermo grande: 10 × 6, come le slide. */
+@container frame (min-width: 1200px) {
+  .controls,
+  .caption {
+    --cols: 10;
+    --step: 3;
+    --margin: var(--space-32);
+    --inner: var(--space-16);
+    --touch: 64px;
+    --glyph: 40px;
+    --skip: 48px;
+    --play: 96px;
+    --knob: 20px;
+    --label: 500 20px/24px var(--font-sans); /* Heading/H5 */
+    --subtitle: 500 40px/48px var(--font-sans); /* Heading/H2 */
+  }
+}
+
+.video,
 .poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Poster sopra il video finché non parte, poi sfuma (passaggio dall'anteprima, 21 dic). */
+.poster {
   pointer-events: none;
   transition: opacity 600ms ease;
 }
@@ -53,11 +132,7 @@
 .controls {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--space-12) var(--space-20) var(--space-16);
-  pointer-events: none;
+  font: var(--label);
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--color-background-inverse) 55%, transparent) 0%,
@@ -68,19 +143,8 @@
   transition: opacity 300ms ease;
 }
 
-.controls button,
-.controls a,
-.track {
-  pointer-events: auto;
-}
-
 .idle .controls {
   opacity: 0;
-}
-
-.idle .controls button,
-.idle .controls a,
-.idle .track {
   pointer-events: none;
 }
 
@@ -88,86 +152,141 @@
   cursor: none;
 }
 
-button.icon,
-.skip,
+.controls :global(.icon) {
+  width: var(--glyph) !important;
+  height: var(--glyph) !important;
+}
+
+.tool,
 .lead a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--touch);
+  height: var(--touch);
   color: inherit;
 }
 
-/* In alto: tre colonne, il titolo resta al centro qualunque cosa stia ai lati. */
+/* In alto, primo modulo: l'icona parte dal margine interno. Il titolo comincia dal secondo. */
 .top {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  position: absolute;
+  top: calc(var(--edge) + var(--glyph) / 2 - var(--touch) / 2);
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
   align-items: center;
-  margin: 0 calc(-1 * var(--space-8));
+  height: var(--touch);
 }
 
 .lead {
-  display: flex;
-  justify-self: start;
+  position: absolute;
+  left: calc((var(--glyph) - var(--touch)) / 2);
 }
 
 .label {
   margin: 0;
-  text-align: center;
 }
 
-.tools {
-  display: flex;
-  align-items: center;
-  margin-right: calc(-1 * var(--space-8));
+.withLead .label {
+  margin-left: var(--module);
 }
 
-/* CC: etichetta nel rettangolo 20 di altezza, piena se i sottotitoli sono accesi, solo contorno
-   se sono spenti. Il pulsante intorno è 40 come le altre icone. */
-.cc {
-  display: flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-xs);
-  background: var(--color-text-on-dark-primary);
-  color: var(--color-text-primary);
-}
-
-[aria-pressed='false'] > .cc {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 0 0 1px var(--color-text-on-dark-primary);
-}
-
-.center {
+/* Al centro: play sull'incrocio di mezzo, ±10 s sulla stessa linea a destra e a sinistra. */
+.play,
+.skip {
+  position: absolute;
+  top: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-40);
+  transform: translate(-50%, -50%);
+  transition: opacity 200ms ease;
 }
 
 /* Play/pausa: quadrato col raggio del logo, 0,4 del lato. */
 .play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
+  left: 50%;
+  width: var(--play);
+  height: var(--play);
   border-radius: 40%;
   background: var(--color-text-on-dark-primary);
   color: var(--color-text-primary);
 }
 
+.skip {
+  --glyph: var(--skip);
+  width: var(--play);
+  height: var(--play);
+  color: inherit;
+}
+
+.back {
+  left: calc(var(--margin) + var(--module) * var(--step));
+}
+
+.forward {
+  left: calc(100% - var(--margin) - var(--module) * var(--step));
+}
+
+/* Salto: l'icona scatta nel verso giusto, il quadrato si accende e sotto compaiono i secondi. */
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 40%;
+}
+
+.hit {
+  animation: hit 500ms ease-out;
+}
+
+.hit :global(.icon) {
+  animation: turn 400ms ease-out;
+}
+
+.back {
+  --turn: -40deg;
+}
+
+.forward {
+  --turn: 40deg;
+}
+
+@keyframes hit {
+  from {
+    background: color-mix(in srgb, var(--color-text-on-dark-primary) 40%, transparent);
+  }
+}
+
+@keyframes turn {
+  40% {
+    transform: rotate(var(--turn));
+  }
+}
+
+.jump {
+  position: absolute;
+  top: 100%;
+  white-space: nowrap;
+  font: var(--label);
+  font-weight: 500;
+}
+
 /* Riga in basso: tempi vicini a sinistra, CC e schermo intero a destra. */
 .bar {
-  position: relative;
+  position: absolute;
   z-index: 1;
+  right: var(--edge);
+  bottom: calc(var(--margin) + var(--touch) - var(--space-12));
+  left: var(--edge);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
+  height: var(--touch);
+  pointer-events: none;
+  transition: opacity 150ms ease;
 }
 
 .times {
@@ -179,31 +298,44 @@ button.icon,
   color: var(--color-text-on-dark-secondary);
 }
 
-/* Barra 2 px; l'area da toccare è più alta della linea. */
-.track {
-  position: relative;
-  height: 2px;
-  background: var(--color-text-on-dark-muted);
-  cursor: pointer;
-  touch-action: none;
+.tools {
+  display: flex;
+  margin-right: calc((var(--glyph) - var(--touch)) / 2);
+  pointer-events: auto;
 }
 
-.track::before {
-  content: '';
+.idle .tools {
+  pointer-events: none;
+}
+
+/* Barra: la zona da toccare è alta quanto un pulsante e poggia sull'ultima linea, quindi il filo
+   non è mai attaccato al bordo. Il pallino ha il raggio dei pallini della griglia. */
+.track {
   position: absolute;
-  left: 0;
+  right: var(--edge);
+  bottom: var(--margin);
+  left: var(--edge);
+  height: var(--touch);
+  cursor: pointer;
+  touch-action: none;
+  outline-offset: calc(-1 * var(--space-8));
+}
+
+.rail {
+  position: absolute;
+  top: calc(50% - var(--rail) / 2);
   right: 0;
-  top: calc(-1 * var(--space-12));
-  bottom: calc(-1 * var(--space-12));
+  left: 0;
+  height: var(--rail);
+  background: color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent);
 }
 
 .buffered,
 .elapsed {
   position: absolute;
-  left: 0;
   top: 0;
   bottom: 0;
-  pointer-events: none;
+  left: 0;
 }
 
 .buffered {
@@ -213,42 +345,86 @@ button.icon,
 }
 
 .elapsed {
-  width: calc(var(--progress) * 100%);
+  width: calc(var(--progress, 0) * 100%);
   background: var(--color-text-on-dark-primary);
 }
 
-/* Sottotitoli dentro il video, sempre visibili se accesi: senza comandi stanno in basso, con i
-   comandi salgono sopra la riga dei tempi (16 + barra 2 + 4 + riga 40 + 8). */
+.knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--progress, 0) * 100%);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 40%;
+  background: var(--color-text-on-dark-primary);
+  transform: translate(-50%, -50%);
+  transition: scale 150ms ease;
+}
+
+/* Mentre si trascina: il pallino cresce, il minuto lo segue e il resto si fa da parte. */
+.bubble {
+  position: absolute;
+  bottom: calc(50% + var(--space-20));
+  left: clamp(var(--space-24), var(--progress, 0) * 100%, 100% - var(--space-24));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--color-text-on-dark-primary);
+  color: var(--color-text-primary);
+  font: var(--label);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+.seeking .knob {
+  scale: 1.6;
+}
+
+.seeking .bubble {
+  opacity: 1;
+}
+
+.seeking .bar,
+.seeking .play,
+.seeking .skip {
+  opacity: 0;
+}
+
+/* Sottotitoli dentro il video, sull'asse di mezzo: poggiano sul margine interno dell'ultima
+   linea. Con i comandi in vista si nascondono sul telefono, dritto o girato, perché finirebbero
+   contro play e ±10 s; sugli schermi grandi salgono sopra la riga dei tempi. */
 .caption {
   position: absolute;
-  z-index: 1;
-  left: var(--space-32);
-  right: var(--space-32);
-  bottom: 70px;
+  right: calc(var(--margin) + var(--inner));
+  bottom: var(--edge);
+  left: calc(var(--margin) + var(--inner));
   display: flex;
   flex-direction: column;
   align-items: center;
   margin: 0;
-  font-weight: 500;
+  font: var(--subtitle);
   text-align: center;
   text-wrap: balance;
   text-shadow: 0 0 8px color-mix(in srgb, var(--color-background-inverse) 60%, transparent);
   pointer-events: none;
-  transition: bottom 300ms ease;
+  transition:
+    bottom 300ms ease,
+    opacity 200ms ease;
 }
 
-.idle .caption {
-  bottom: var(--space-20);
+.player:not(.idle) .caption {
+  opacity: 0;
 }
 
-/* Sotto i 520 di larghezza due righe di sottotitoli non stanno fra play e la riga in basso:
-   finché ci sono i comandi (2,5 s dopo un tocco) si nascondono, poi tornano in basso. */
-@container (max-width: 519px) {
-  .caption {
-    transition: opacity 300ms ease;
+@container frame (min-width: 1200px) {
+  .player:not(.idle) .caption {
+    bottom: calc(var(--margin) + 2 * var(--touch) - var(--space-20));
+    opacity: 1;
   }
 
-  .player:not(.idle) .caption {
+  .player.seeking .caption {
     opacity: 0;
   }
 }

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { Icon } from '../components/Icon'
-import { Player } from '../components/Player'
+import { Player, type PlayerHandle } from '../components/Player'
+import { Transcript } from '../components/Transcript'
 import { TEASERS, demoModule, lessonReady, lessonState } from '../data/programme'
 import { Button } from '../components/Button'
 import { introVideo } from '../data/videos'
@@ -11,6 +12,9 @@ import styles from './VideoPlayer.module.css'
    video in alto con comandi, tempi e barra DENTRO il video; sotto settimana, titolo, azioni,
    descrizione e due schede, «Chapters» e «Up next». Icone del set del Brand book; Save,
    Transcript e Download disegnate con le stesse regole (tratto 1,5, angoli vivi).
+   Transcript apre la trascrizione al posto della descrizione e delle schede, col video fermo in
+   alto (David, 22 dic; vecchia schermata «Player and subtitles»). Save porterà alla raccolta dei
+   video salvati: la raccolta non c'è ancora.
    Il video è il player vero (Player). Lezione 01 di ogni modulo = il teaser di Chiara (David,
    21 dic); le altre restano chiuse finché mancano i video e portano alla lista. A fine
    video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); in fondo allo
@@ -39,6 +43,9 @@ export function VideoPlayer() {
   const play = Boolean((useLocation().state as { play?: boolean } | null)?.play)
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
   const [ended, setEnded] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [time, setTime] = useState(0)
+  const player = useRef<PlayerHandle>(null)
   if (number === 'core') return <CorePlayer play={play} />
   const module = demoModule()
   const all = module.weeks.flatMap((w) => w.lessons)
@@ -57,8 +64,11 @@ export function VideoPlayer() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.video}>
+      <div className={`${styles.video} ${reading ? styles.pinned : ''}`}>
         <Player
+          ref={player}
+          turn
+          onTime={setTime}
           video={video}
           label={`${module.title} – Lesson ${Number(lesson.number)}`}
           onEnded={() => setEnded(true)}
@@ -75,53 +85,65 @@ export function VideoPlayer() {
         <p className={`${styles.muted} t-overline`}>
           Week {week}, {weekTitle}
         </p>
-        <h1 className={`${styles.title} t-heading-h3`}>{lesson.title}</h1>
+        <h1 className={`${styles.title} t-heading-h4`}>{lesson.title}</h1>
         <div className={styles.actions}>
           {ACTIONS.map((action) => (
-            <button key={action.label} type="button" className={`${styles.action} t-label-default`}>
+            <button
+              key={action.label}
+              type="button"
+              className={`${styles.action} t-label-default`}
+              aria-pressed={action.label === 'Transcript' ? reading : undefined}
+              onClick={action.label === 'Transcript' ? () => setReading((on) => !on) : undefined}
+            >
               <Icon name={action.icon} size={20} />
               {action.label}
             </button>
           ))}
         </div>
-        <p className={`${styles.muted} ${styles.description} t-body-default`}>{lesson.description}</p>
+        {reading ? (
+          <Transcript src={video.captions} time={time} onPick={(at) => player.current?.seek(at)} />
+        ) : (
+          <>
+            <p className={`${styles.muted} ${styles.description} t-body-default`}>{lesson.description}</p>
 
-        <div className={styles.tabs} role="tablist">
-          {chapters && (
-            <button type="button" role="tab" aria-selected={current === 'chapters'} className={`${styles.tab} t-label-default`} onClick={() => setTab('chapters')}>
-              Chapters
-            </button>
-          )}
-          <button type="button" role="tab" aria-selected={current === 'next'} className={`${styles.tab} t-label-default`} onClick={() => setTab('next')}>
-            Up next
-          </button>
-        </div>
+            <div className={styles.tabs} role="tablist">
+              {chapters && (
+                <button type="button" role="tab" aria-selected={current === 'chapters'} className={`${styles.tab} t-label-default`} onClick={() => setTab('chapters')}>
+                  Chapters
+                </button>
+              )}
+              <button type="button" role="tab" aria-selected={current === 'next'} className={`${styles.tab} t-label-default`} onClick={() => setTab('next')}>
+                Up next
+              </button>
+            </div>
 
-        <ol className={styles.list}>
-          {current === 'chapters' &&
-            chapters!.map((chapter, k) => (
-              <li key={chapter.title} className={styles.row}>
-                <span className={`${styles.square} ${k === 0 ? styles.done : ''} ${k === 1 ? styles.now : ''} t-heading-h5`}>
-                  {k === 0 ? <Icon name="check" size={20} /> : String(k + 1).padStart(2, '0')}
-                </span>
-                <span className={styles.rowText}>
-                  <span className="t-heading-h6">{chapter.title}</span>
-                  {k === 1 && <span className={`${styles.muted} t-label-default`}>Playing, 1:04 of 4:35</span>}
-                </span>
-                <span className={`${styles.side} ${styles.muted} t-label-default`}>{chapter.start}</span>
-              </li>
-            ))}
-          {current === 'next' &&
-            upNext.map((next) => (
-              <li key={next.number} className={styles.row}>
-                <span className={`${styles.square} t-heading-h5`}>{next.number}</span>
-                <span className={styles.rowText}>
-                  <span className="t-heading-h6">{next.title}</span>
-                  <span className={`${styles.muted} t-label-default`}>{next.minutes} min</span>
-                </span>
-              </li>
-            ))}
-        </ol>
+            <ol className={styles.list}>
+              {current === 'chapters' &&
+                chapters!.map((chapter, k) => (
+                  <li key={chapter.title} className={styles.row}>
+                    <span className={`${styles.square} ${k === 0 ? styles.done : ''} ${k === 1 ? styles.now : ''} t-heading-h5`}>
+                      {k === 0 ? <Icon name="check" size={20} /> : String(k + 1).padStart(2, '0')}
+                    </span>
+                    <span className={styles.rowText}>
+                      <span className="t-heading-h6">{chapter.title}</span>
+                      {k === 1 && <span className={`${styles.muted} t-label-default`}>Playing, 1:04 of 4:35</span>}
+                    </span>
+                    <span className={`${styles.side} ${styles.muted} t-label-default`}>{chapter.start}</span>
+                  </li>
+                ))}
+              {current === 'next' &&
+                upNext.map((next) => (
+                  <li key={next.number} className={styles.row}>
+                    <span className={`${styles.square} t-heading-h5`}>{next.number}</span>
+                    <span className={styles.rowText}>
+                      <span className="t-heading-h6">{next.title}</span>
+                      <span className={`${styles.muted} t-label-default`}>{next.minutes} min</span>
+                    </span>
+                  </li>
+                ))}
+            </ol>
+          </>
+        )}
       </div>
 
       {finished && (
@@ -140,6 +162,7 @@ function CorePlayer({ play }: { play: boolean }) {
     <main className={styles.page}>
       <div className={styles.video}>
         <Player
+          turn
           video={{ src: base + TEASERS.core.src, poster: base + TEASERS.core.poster, captions: base + TEASERS.core.captions }}
           label="Core"
           autoPlay={play}
@@ -152,7 +175,7 @@ function CorePlayer({ play }: { play: boolean }) {
       </div>
       <div className={styles.body}>
         <p className={`${styles.muted} t-overline`}>This week, 14 December</p>
-        <h1 className={`${styles.title} t-heading-h3`}>Where holding is hardest</h1>
+        <h1 className={`${styles.title} t-heading-h4`}>Where holding is hardest</h1>
         <p className={`${styles.muted} ${styles.description} t-body-default`}>
           Often the people around you feel different things at the same moment, and it can go on for a whole afternoon. Core trains both boundaries together for these&nbsp;situations.
         </p>

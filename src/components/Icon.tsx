@@ -9,6 +9,7 @@ import lock from '../assets/icons/lock.svg'
 import play from '../assets/icons/play.svg'
 import volume from '../assets/icons/volume.svg'
 import fullscreen from '../assets/icons/fullscreen.svg'
+import fullscreenExit from '../assets/icons/fullscreen-exit.svg'
 import rewind10 from '../assets/icons/rewind-10.svg'
 import forward10 from '../assets/icons/forward-10.svg'
 import settings from '../assets/icons/settings.svg'
@@ -47,6 +48,7 @@ const ICONS = {
   'volume-off': volumeOff,
   pause,
   fullscreen,
+  'fullscreen-exit': fullscreenExit,
   'rewind-10': rewind10,
   'forward-10': forward10,
   settings,
