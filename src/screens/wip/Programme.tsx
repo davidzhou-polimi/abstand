@@ -127,7 +127,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
                     <span className={s.half}>
                       <span className={s.group}>
                         <span className={`${s.at} t-label-small`}>
-                          04:00<span> / 08:00</span>
+                          {window.location.search.includes('mock=meta-resta') ? '4 min left' : <>04:00<span> / 08:00</span></>}
                         </span>
                         <span className={s.rail} />
                       </span>
