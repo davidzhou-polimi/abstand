@@ -239,8 +239,9 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
       aria-label="Video player"
       style={{ ['--buffered' as string]: buffered }}
       onPointerMove={(e) => e.pointerType === 'mouse' && wake()}
+      onClick={(e) => !(e.target as Element).closest('button, a, [role=slider]') && tap()}
     >
-      <div className={styles.frame} onClick={(e) => !(e.target as Element).closest('button, a, [role=slider]') && tap()}>
+      <div className={styles.frame}>
         <video
           ref={media}
           className={styles.video}
@@ -279,6 +280,18 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
         </video>
         {video.poster && <img className={`${styles.poster} ${started ? styles.gone : ''}`} src={video.poster} alt="" aria-hidden="true" />}
 
+        <div className={styles.veil} />
+
+        {captionsOn && cue.length > 0 && (
+          <p className={styles.caption} aria-live="off">
+            {cue.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.screen}>
         <div className={styles.controls} aria-hidden={!showControls}>
           <div className={`${styles.top} ${lead ? styles.withLead : ''}`}>
             {lead && <span className={styles.lead}>{lead}</span>}
@@ -343,14 +356,6 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
             </span>
           </div>
         </div>
-
-        {captionsOn && cue.length > 0 && (
-          <p className={styles.caption} aria-live="off">
-            {cue.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </p>
-        )}
       </div>
     </section>
   )

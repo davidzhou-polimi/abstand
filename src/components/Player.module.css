@@ -36,10 +36,7 @@
   }
 }
 
-/* Il fotogramma 16:9, il più grande che entra nel player. La griglia si costruisce qui sopra, così
-   comandi e sottotitoli stanno sempre sull'immagine e mai sotto gli angoli tondi del telefono.
-   Prima il margine (3% del lato corto), poi i moduli interi; colonne pari e righe pari, perché play
-   sta sull'incrocio di mezzo. */
+/* Il fotogramma 16:9, il più grande che entra nel player: qui stanno il video e i sottotitoli. */
 .frame {
   position: absolute;
   top: 50%;
@@ -48,6 +45,17 @@
   aspect-ratio: 16 / 9;
   container: frame / size;
   transform: translate(-50%, -50%);
+}
+
+/* I comandi stanno sulla griglia di tutto il player (David, 22 dic): nella pagina coincide col
+   fotogramma, a schermo intero è lo schermo e i comandi escono sulle fasce nere ai lati. La
+   fotocamera si scansa in ugual misura dalle due parti, così play resta al centro del video.
+   Prima il margine (3% del lato corto), poi i moduli interi; colonne pari e righe pari, perché play
+   sta sull'incrocio di mezzo. */
+.screen {
+  position: absolute;
+  inset: 0 max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  container: frame / size;
 }
 
 .controls,
@@ -92,6 +100,14 @@
   }
 }
 
+/* Schermo del telefono più largo del video: 10 × 4, il modulo più vicino al quadrato. */
+@container frame (min-width: 480px) and (min-aspect-ratio: 13 / 6) {
+  .controls {
+    --cols: 10;
+    --step: 3;
+  }
+}
+
 /* Schermo grande: 10 × 6, come le slide. */
 @container frame (min-width: 1200px) {
   .controls,
@@ -129,10 +145,10 @@
   opacity: 0;
 }
 
-.controls {
+/* Velo sul video, sotto i sottotitoli e i comandi. */
+.veil {
   position: absolute;
   inset: 0;
-  font: var(--label);
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--color-background-inverse) 55%, transparent) 0%,
@@ -140,6 +156,17 @@
     color-mix(in srgb, var(--color-background-inverse) 25%, transparent) 55%,
     color-mix(in srgb, var(--color-background-inverse) 65%, transparent) 100%
   );
+  transition: opacity 300ms ease;
+}
+
+.idle .veil {
+  opacity: 0;
+}
+
+.controls {
+  position: absolute;
+  inset: 0;
+  font: var(--label);
   transition: opacity 300ms ease;
 }
 
@@ -167,7 +194,8 @@
   color: inherit;
 }
 
-/* In alto, primo modulo: l'icona parte dal margine interno. Il titolo comincia dal secondo. */
+/* In alto, primo modulo: l'icona parte dal margine interno. Il titolo comincia dal secondo;
+   sul telefono dritto non c'è, perché sta già sotto il video (David, 22 dic). */
 .top {
   position: absolute;
   top: calc(var(--edge) + var(--glyph) / 2 - var(--touch) / 2);
@@ -188,7 +216,14 @@
 }
 
 .withLead .label {
+  display: none;
   margin-left: var(--module);
+}
+
+@container frame (min-width: 480px) {
+  .withLead .label {
+    display: block;
+  }
 }
 
 /* Al centro: play sull'incrocio di mezzo, ±10 s sulla stessa linea a destra e a sinistra. */
