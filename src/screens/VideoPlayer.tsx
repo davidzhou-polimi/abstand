@@ -17,9 +17,9 @@ import styles from './VideoPlayer.module.css'
    video salvati: la raccolta non c'è ancora.
    Il video è il player vero (Player). Lezione 01 di ogni modulo = il teaser di Chiara (David,
    21 dic); le altre restano chiuse finché mancano i video e portano alla lista. A fine
-   video si resta qui: il video si ferma e play lo fa ripartire (David, 20 dic); in fondo allo
-   schermo compare «Complete lesson», fermo in basso come «Next» nella fine della lezione,
-   e porta alla fine della lezione (schermata WIP; David, 21 dic). */
+   video si passa da soli al completamento della lezione (David, 22 dic; prima si restava qui).
+   Quando la lezione è fatta, tornando qui c'è «Complete lesson» in fondo allo schermo, fermo come
+   «Next» nella fine della lezione, che porta alla stessa schermata. */
 
 /* Capitoli dimostrativi della lezione Inner 02, la lezione di prova del decisore. */
 const CHAPTERS: Record<string, { title: string; start: string }[]> = {
@@ -55,7 +55,6 @@ export function VideoPlayer() {
   const navigate = useNavigate()
   const play = usePlayOnce()
   const [tab, setTab] = useState<'chapters' | 'next'>('chapters')
-  const [ended, setEnded] = useState(false)
   const [reading, setReading] = useState(false)
   const [time, setTime] = useState(0)
   const player = useRef<PlayerHandle>(null)
@@ -73,7 +72,7 @@ export function VideoPlayer() {
   const teaser = lesson.number === '01' ? TEASERS[module.id] : null
   const base = import.meta.env.BASE_URL
   const video = teaser ? { src: base + teaser.src, poster: base + teaser.poster, captions: base + teaser.captions } : introVideo()
-  const finished = ended || lessonState(module, lesson.number) === 'done'
+  const finished = lessonState(module, lesson.number) === 'done'
 
   return (
     <main className={styles.page}>
@@ -84,7 +83,7 @@ export function VideoPlayer() {
           onTime={setTime}
           video={video}
           label={`${module.title} – Lesson ${Number(lesson.number)}`}
-          onEnded={() => setEnded(true)}
+          onEnded={() => navigate(`/training/video/${lesson.number}/complete`)}
           autoPlay={play}
           lead={
             <Link to="/training" aria-label="Back">

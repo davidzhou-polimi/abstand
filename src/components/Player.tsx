@@ -22,8 +22,8 @@ type Props = {
   rounded?: boolean
   /* Elemento in alto a sinistra (nelle lezioni la freccia indietro). */
   lead?: ReactNode
-  /* Alla fine del video. Solo nel programma, che passa all'attivazione (David, 17 dic);
-     nelle lezioni il video si ferma e basta. */
+  /* Alla fine del video, dopo essere usciti dallo schermo intero: il programma passa
+     all'attivazione (David, 17 dic), le lezioni al completamento (David, 22 dic). */
   onEnded?: () => void
   /* Parte da solo all'arrivo: si usa quando si arriva toccando l'anteprima della lezione, che
      vale già come «play». Se il browser non lo permette, resta fermo sul poster. */
@@ -45,7 +45,7 @@ const mmss = (s: number) => {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
-type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitExitFullscreen?: () => void; webkitDisplayingFullscreen?: boolean }
 
 /* TypeScript non conosce ancora il blocco dell'orientamento. */
 type LockableOrientation = ScreenOrientation & { lock?: (to: 'landscape') => Promise<void> }
@@ -58,6 +58,8 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   const media = useRef<HTMLVideoElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const hideTimer = useRef<number | undefined>(undefined)
+  /* Il video è arrivato alla fine col dito ancora sulla barra. */
+  const endedInDrag = useRef(false)
 
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
@@ -181,15 +183,29 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
     wake()
   }
 
+  /* Fine del video: si esce dallo schermo intero e poi si va avanti. */
+  const finish = async () => {
+    const el = media.current as WebkitVideo | null
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
+    else if (el?.webkitDisplayingFullscreen) el.webkitExitFullscreen?.()
+    onEnded?.()
+  }
+
   const onTrackDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
+    endedInDrag.current = false
     setSeeking(true)
     seekTo(e.clientX)
   }
 
+  /* Finché il dito è sulla barra non si va da nessuna parte: conta dove la lascia. In fondo, il
+     video è finito; più indietro, riprende da lì. */
   const onTrackUp = () => {
+    const el = media.current
     setSeeking(false)
     wake()
+    if (el?.ended) void finish()
+    else if (endedInDrag.current) void el?.play().catch(() => undefined)
   }
 
   /* Schermo intero: su Android gira anche il telefono, con i nostri comandi. Su iPhone Safari non
@@ -264,7 +280,8 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
           }}
           onPlay={() => {
             setPlaying(true)
-            if (!bare) hideIn(HIDE_ON_PLAY)
+            if (!bare) hideIn(endedInDrag.current ? HIDE_AFTER : HIDE_ON_PLAY)
+            endedInDrag.current = false
           }}
           onPause={() => {
             setPlaying(false)
@@ -274,7 +291,8 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
           onEnded={() => {
             setPlaying(false)
             setControls(true)
-            onEnded?.()
+            if (seeking) endedInDrag.current = true
+            else void finish()
           }}
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
           onDurationChange={(e) => setDuration(e.currentTarget.duration)}
