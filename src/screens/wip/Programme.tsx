@@ -104,7 +104,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
               <span className={`${s.sq} ${st === 'done' ? s.sqDone : st === 'open' ? '' : s.sqMute} t-heading-h5`}>{l.number}</span>
               <span className={s.txt}>
                 <span className={`${s.title} t-heading-h6`}>{l.title}</span>
-                {st === 'open' && <span className={`t-label-default ${s.sec}`}>{half ? '4 min left' : `${l.minutes} min`}</span>}
+                {st === 'open' && <span className={`t-label-default ${s.sec}`}>{l.minutes} min</span>}
                 {st === 'tomorrow' && <span className={`t-label-default ${s.sec}`}>Available tomorrow</span>}
               </span>
               {st === 'done' && (
@@ -123,7 +123,14 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
                 <MorphLink to={`/training/video/${l.number}/player`} className={s.prev} play>
                   <img src={poster} alt="" />
                   <span className={`${s.tag} t-overline`}>{half ? 'Continue' : 'Next'}</span>
-                  {half && <span className={s.half} />}
+                  {half && (
+                    <span className={s.half}>
+                      <span className={`${s.at} t-label-small`}>
+                        04:00<span> / 08:00</span>
+                      </span>
+                      <span className={s.rail} />
+                    </span>
+                  )}
                   <span className={s.play}>
                     <Play />
                   </span>
