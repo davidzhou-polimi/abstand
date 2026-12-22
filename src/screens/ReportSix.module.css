@@ -5,7 +5,7 @@
   --mask: var(--color-background-inverse);
   position: relative;
   height: var(--app-h, 100svh);
-  min-height: calc(545px + var(--action-bottom));
+  min-height: calc(500px + var(--action-bottom));
   overflow: hidden;
   background: var(--color-background-inverse);
   color: var(--color-text-inverse);
@@ -458,7 +458,7 @@
   height: calc(var(--space-24) + var(--space-64));
 }
 
-/* A barre del browser chiuse lo schermo è più alto della pagina: sotto continua il nero. */
+/* Il nero continua oltre la schermata, dietro le barre del telefono. */
 :global(body):has(.page) {
   background: var(--color-background-inverse);
 }

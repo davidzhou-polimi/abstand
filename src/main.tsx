@@ -5,8 +5,9 @@ import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/typography.css'
 import './styles/base.css'
+import './styles/app.css'
 import { App } from './App'
-import { watchActionLine } from './components/actionLine'
+import { watchScreenGrid } from './components/screenGrid'
 import { captureFromUrl } from './data/payload'
 import { restoreDemo } from './data/programme'
 
@@ -18,10 +19,9 @@ window.addEventListener('hashchange', () => {
   if (/[#&]d=/.test(window.location.hash)) window.location.reload()
 })
 
-const root = document.getElementById('root')!
-watchActionLine(root)
+watchScreenGrid()
 
-createRoot(root).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* La web app sta in /app/ (la radice è il sito desktop). */}
     <BrowserRouter basename={`${import.meta.env.BASE_URL}app`}>

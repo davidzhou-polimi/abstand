@@ -1,0 +1,24 @@
+/* Web app: scorre la schermata (#root) e non il documento. Così le barre del browser non si aprono
+   e non si chiudono mentre si scorre, lo schermo resta alto uguale e il pulsante in fondo non
+   cambia quota (prova di David sul Pixel, 22 dic). Il ritaglio sul body serve a Chrome Android,
+   che altrimenti tratta #root come se fosse il documento. Senza svh (Safari prima del 15.4) resta
+   lo scorrimento del documento. */
+@supports (height: 100svh) {
+  html {
+    overflow: hidden;
+  }
+
+  body {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* La colonna di 430 resta al centro; lo scorrimento prende tutta la larghezza. */
+  #root {
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    padding-inline: max(0px, (100% - 430px) / 2);
+    overflow: hidden auto;
+  }
+}

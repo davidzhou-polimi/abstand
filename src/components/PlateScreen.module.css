@@ -1,7 +1,7 @@
 .page {
   --bg: var(--color-background-inverse);
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow: hidden;
   background: var(--color-background-inverse);
   color: var(--color-text-on-dark-primary);
@@ -36,7 +36,6 @@
 /* Il disco pieno copre la griglia, che si vede solo intorno (David, 21 dic). */
 .plate {
   position: absolute;
-  left: var(--space-20);
   overflow: hidden;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -54,7 +53,7 @@
   left: var(--space-20);
 }
 
-/* A barre del browser chiuse lo schermo è più alto della pagina: sotto continua il nero. */
+/* Il nero continua oltre la schermata, dietro le barre del telefono. */
 :global(body):has(.page) {
   background: var(--color-background-inverse);
 }

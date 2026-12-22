@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { TestResult } from './screens/TestResult'
 import { TestReport } from './screens/TestReport'
@@ -22,10 +22,11 @@ import { Core, CoreExplore } from './screens/wip/Core'
 import { Registration } from './screens/wip/Registration'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+  const { pathname, search } = useLocation()
+  /* Prima di disegnare: la schermata nuova, o il passo nuovo, compare già dall'inizio. */
+  useLayoutEffect(() => {
+    document.getElementById('root')?.scrollTo(0, 0)
+  }, [pathname, search])
   return null
 }
 

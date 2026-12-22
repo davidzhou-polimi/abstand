@@ -213,7 +213,6 @@
   bottom: 0;
   z-index: 2;
   padding: var(--space-20);
-  /* Fermo sullo schermo: a barre chiuse sale solo sopra l'indicatore della Home. */
-  padding-bottom: max(var(--action-line), calc(var(--safe-bottom) + var(--space-4)));
+  padding-bottom: var(--action-bottom);
   background: var(--color-background-canvas);
 }
