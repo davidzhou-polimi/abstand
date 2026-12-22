@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: 100svh;
   background: var(--color-background-canvas);
   color: var(--color-text-primary);
 }
@@ -213,6 +213,7 @@
   bottom: 0;
   z-index: 2;
   padding: var(--space-20);
-  padding-bottom: var(--action-bottom);
+  /* Fermo sullo schermo: a barre chiuse sale solo sopra l'indicatore della Home. */
+  padding-bottom: max(var(--action-line), calc(var(--safe-bottom) + var(--space-4)));
   background: var(--color-background-canvas);
 }

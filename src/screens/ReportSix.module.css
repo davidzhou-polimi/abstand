@@ -4,7 +4,7 @@
 .page {
   --mask: var(--color-background-inverse);
   position: relative;
-  height: var(--app-h, 100dvh);
+  height: var(--app-h, 100svh);
   min-height: calc(545px + var(--action-bottom));
   overflow: hidden;
   background: var(--color-background-inverse);
@@ -456,4 +456,9 @@
    quindi il blocco tiene due righe di H4 e non tre di testo; il grafico prende il resto. */
 .steps .stepHeadShort {
   height: calc(var(--space-24) + var(--space-64));
+}
+
+/* A barre del browser chiuse lo schermo è più alto della pagina: sotto continua il nero. */
+:global(body):has(.page) {
+  background: var(--color-background-inverse);
 }

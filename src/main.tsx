@@ -11,7 +11,6 @@ import { captureFromUrl } from './data/payload'
 import { restoreDemo } from './data/programme'
 
 restoreDemo(captureFromUrl())
-watchActionLine()
 
 /* QR aperto in una scheda dove la web app è già in questa pagina: cambia solo il «#», quindi si
    ricarica per leggere il nuovo referto. */
@@ -19,7 +18,10 @@ window.addEventListener('hashchange', () => {
   if (/[#&]d=/.test(window.location.hash)) window.location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+watchActionLine(root)
+
+createRoot(root).render(
   <StrictMode>
     {/* La web app sta in /app/ (la radice è il sito desktop). */}
     <BrowserRouter basename={`${import.meta.env.BASE_URL}app`}>

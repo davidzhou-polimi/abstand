@@ -53,3 +53,8 @@
   right: var(--space-20);
   left: var(--space-20);
 }
+
+/* A barre del browser chiuse lo schermo è più alto della pagina: sotto continua il nero. */
+:global(body):has(.page) {
+  background: var(--color-background-inverse);
+}

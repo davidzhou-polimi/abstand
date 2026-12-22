@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { actionLine, COLS } from './actionLine'
+import { actionLine, COLS, onScreenChange } from './actionLine'
 import { AppHeader } from './AppHeader'
 import styles from './PlateScreen.module.css'
 
@@ -9,7 +9,7 @@ import styles from './PlateScreen.module.css'
    I moduli sono quadrati: quattro colonne fra i margini space/12, righe che partono sotto la
    testata. Il piatto è di quattro moduli e scende a tre o a due se il pulsante uscirebbe dallo
    schermo (telefoni bassi, barre del browser aperte). Se non basta, la schermata scorre.
-   Il pulsante si appoggia al lato inferiore del suo modulo: è la quota di tutte le schermate. */
+   Il pulsante sta in alto nell'ultimo modulo: è la quota di tutte le schermate. */
 
 type Props = { label: string; plate: ReactNode; heading: ReactNode; text?: ReactNode; action: ReactNode }
 type Layout = { width: number; height: number; margin: number; head: number; module: number; plate: number; heading: number; text: number; action: number }
@@ -47,17 +47,21 @@ export function PlateScreen({ label, plate, heading, text, action }: Props) {
       const fit = all.find((p) => p.height <= screen && p.action === bottom - part('action')) ?? all.find((p) => p.height <= screen) ?? all[1]
       setL({ width, margin, head, module, ...fit })
     }
-    update()
+    const stop = onScreenChange(update)
     const ro = new ResizeObserver(update)
     ro.observe(el)
     el.querySelectorAll('[data-part]').forEach((part) => ro.observe(part))
-    return () => ro.disconnect()
+    return () => {
+      stop()
+      ro.disconnect()
+    }
   }, [])
 
   const at = (top: number | undefined): CSSProperties => ({ top: top ?? 0 })
   return (
     <div ref={page} className={styles.page} data-tone="dark" style={l ? { height: l.height } : { visibility: 'hidden' }}>
-      {l && <Lines {...l} />}
+      {/* Due righe in più: a barre del browser chiuse la griglia arriva fino in fondo. */}
+      {l && <Lines {...l} height={l.height + 2 * l.module} />}
       <div data-part="head" className={styles.head}>
         <AppHeader label={label} />
       </div>

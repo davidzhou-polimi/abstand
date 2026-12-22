@@ -54,11 +54,12 @@ img {
    e il mezzo pixel si aggiunge al padding, come conta Figma. */
 :root {
   --hairline: 0.5px;
-  /* I pulsanti a tutta larghezza sono alti 54 («Base / Pulsante»), qualunque sia lo stile
+  /* I pulsanti a tutta larghezza sono alti 56 («Base / Pulsante»), qualunque sia lo stile
      del testo, così passando da una schermata all'altra non cambiano posizione. */
-  --button-height: 54px;
+  --button-height: 56px;
   --header-height: 44px;
   /* Distanza dei pulsanti dal fondo: la misura actionLine.ts, uguale per tutte le schermate. */
+  --action-line: calc(var(--space-20) + var(--safe-bottom));
   --action-bottom: calc(var(--space-20) + var(--safe-bottom));
 }
 
