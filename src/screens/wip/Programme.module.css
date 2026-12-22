@@ -31,9 +31,15 @@
 .closed .r { display: flex; gap: var(--space-8); align-items: center; align-self: baseline; }
 .later { color: var(--color-text-secondary); }
 
-/* MOCK: a che punto si era. Tempi e filo del player, alti insieme quanto il pulsante play:
-   i tempi partono dal suo bordo in alto, il filo sta sul suo bordo in basso. */
-.half { position: absolute; inset: 50% 0 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-background-inverse) 65%, transparent), transparent); }
-.at { position: absolute; bottom: calc(var(--space-12) + 24px); left: var(--space-12); color: var(--color-text-on-dark-primary); font-variant-numeric: tabular-nums; }
+/* MOCK: anteprima sulla griglia del player. Margine space/12, 4 × 2 moduli, margine interno
+   space/8: etichetta nel primo modulo, play nell'ultimo, tempi e filo nei tre moduli accanto. */
+.prev { --edge: calc(var(--space-12) + var(--space-8)); --module: calc((100% - 2 * var(--space-12)) / 4); }
+.prev .tag { top: var(--edge); left: var(--edge); }
+.prev .play { right: var(--edge); bottom: var(--edge); }
+.half { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-background-inverse) 65%, transparent), transparent 50%); }
+/* Tempi e filo sono un gruppo solo, centrato in altezza sul play: space/4 sotto il filo pareggia
+   lo spazio vuoto che la riga di testo ha sopra le cifre. */
+.group { position: absolute; bottom: var(--edge); left: var(--edge); width: calc(3 * var(--module) - 2 * var(--space-8)); height: 40px; padding-bottom: var(--space-4); display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); }
+.at { color: var(--color-text-on-dark-primary); font-variant-numeric: tabular-nums; }
 .at span { color: var(--color-text-on-dark-secondary); }
-.rail { position: absolute; right: calc(var(--space-12) + 40px + var(--space-16)); bottom: var(--space-12); left: var(--space-12); height: 2px; background: linear-gradient(to right, var(--color-text-on-dark-primary) 50%, color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent) 50%); }
+.rail { height: 2px; background: linear-gradient(to right, var(--color-text-on-dark-primary) 50%, color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent) 50%); }

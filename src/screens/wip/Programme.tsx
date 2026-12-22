@@ -125,10 +125,12 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
                   <span className={`${s.tag} t-overline`}>{half ? 'Continue' : 'Next'}</span>
                   {half && (
                     <span className={s.half}>
-                      <span className={`${s.at} t-label-small`}>
-                        04:00<span> / 08:00</span>
+                      <span className={s.group}>
+                        <span className={`${s.at} t-label-small`}>
+                          04:00<span> / 08:00</span>
+                        </span>
+                        <span className={s.rail} />
                       </span>
-                      <span className={s.rail} />
                     </span>
                   )}
                   <span className={s.play}>
