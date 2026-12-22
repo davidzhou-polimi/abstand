@@ -39,7 +39,7 @@
 .half { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-background-inverse) 65%, transparent), transparent 50%); }
 /* Tempi e filo sono un gruppo solo, centrato in altezza sul play: space/4 sotto il filo pareggia
    lo spazio vuoto che la riga di testo ha sopra le cifre. */
-.group { position: absolute; bottom: var(--edge); left: var(--edge); width: calc(3 * var(--module) - 2 * var(--space-8)); height: 40px; padding-bottom: var(--space-4); display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); }
+.group { position: absolute; bottom: var(--edge); left: var(--edge); width: calc(3 * var(--module) - 2 * var(--space-8)); height: 40px; padding-bottom: var(--space-4); display: flex; flex-direction: column; justify-content: center; gap: var(--space-8); }
 .at { color: var(--color-text-on-dark-primary); font-variant-numeric: tabular-nums; }
 .at span { color: var(--color-text-on-dark-secondary); }
 .rail { height: 2px; background: linear-gradient(to right, var(--color-text-on-dark-primary) 50%, color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent) 50%); }
