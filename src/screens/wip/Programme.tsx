@@ -92,6 +92,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
       <div className={s.rows}>
         {week.lessons.map((l) => {
           const st = lessonState(module, l.number)
+          const half = l.number === '01' && window.location.search.includes('mock=meta')
           const opens = lessonReady(l.number) && (st === 'open' || st === 'done')
           const row = (
             <Link
@@ -103,7 +104,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
               <span className={`${s.sq} ${st === 'done' ? s.sqDone : st === 'open' ? '' : s.sqMute} t-heading-h5`}>{l.number}</span>
               <span className={s.txt}>
                 <span className={`${s.title} t-heading-h6`}>{l.title}</span>
-                {st === 'open' && <span className={`t-label-default ${s.sec}`}>{l.minutes} min</span>}
+                {st === 'open' && <span className={`t-label-default ${s.sec}`}>{half ? '4 min left' : `${l.minutes} min`}</span>}
                 {st === 'tomorrow' && <span className={`t-label-default ${s.sec}`}>Available tomorrow</span>}
               </span>
               {st === 'done' && (
@@ -121,7 +122,8 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
               {st === 'open' ? (
                 <MorphLink to={`/training/video/${l.number}/player`} className={s.prev} play>
                   <img src={poster} alt="" />
-                  <span className={`${s.tag} t-overline`}>Next</span>
+                  <span className={`${s.tag} t-overline`}>{half ? 'Continue' : 'Next'}</span>
+                  {half && <span className={s.half} />}
                   <span className={s.play}>
                     <Play />
                   </span>

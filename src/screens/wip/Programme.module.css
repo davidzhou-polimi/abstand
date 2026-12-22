@@ -30,3 +30,7 @@
 .closed .t { display: flex; gap: var(--space-12); align-items: baseline; }
 .closed .r { display: flex; gap: var(--space-8); align-items: center; align-self: baseline; }
 .later { color: var(--color-text-secondary); }
+
+/* MOCK: a che punto si era. Lo stesso filo del player, dal margine dell'etichetta al pulsante. */
+.half { position: absolute; inset: 50% 0 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-background-inverse) 65%, transparent), transparent); }
+.half::after { content: ''; position: absolute; right: calc(var(--space-12) + 40px + var(--space-16)); bottom: calc(var(--space-12) + 19px); left: var(--space-12); height: 2px; background: linear-gradient(to right, var(--color-text-on-dark-primary) 50%, color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent) 50%); }

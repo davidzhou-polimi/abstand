@@ -145,3 +145,22 @@
   padding-bottom: var(--action-bottom);
   background: var(--color-background-canvas);
 }
+
+/* MOCK: lo spazio del pulsante prima della soglia. */
+.wait {
+  display: flex;
+  align-items: center;
+  min-height: var(--button-height);
+  color: var(--color-text-secondary);
+}
+
+.waitButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--button-height);
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+  background: var(--color-action-disabled);
+  color: var(--color-action-on-disabled);
+}

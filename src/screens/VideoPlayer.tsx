@@ -72,6 +72,7 @@ export function VideoPlayer() {
   const teaser = lesson.number === '01' ? TEASERS[module.id] : null
   const base = import.meta.env.BASE_URL
   const video = teaser ? { src: base + teaser.src, poster: base + teaser.poster, captions: base + teaser.captions } : introVideo()
+  const mock = new URLSearchParams(window.location.search).get('mock')
   const finished = lessonState(module, lesson.number) === 'done'
 
   return (
@@ -158,9 +159,18 @@ export function VideoPlayer() {
         )}
       </div>
 
-      {finished && (
+      {(finished || mock) && (
         <div className={styles.complete}>
-          <Button onClick={() => navigate(`/training/video/${lesson.number}/complete`)}>Complete lesson</Button>
+          {mock === 'riga' ? (
+            <p className={`${styles.wait} t-body-default`}>Finish the video to see what comes next.</p>
+          ) : mock === 'attesa' ? (
+            <div className={`${styles.waitButton} t-label-large`}>
+              <span>Complete lesson</span>
+              <span>4 min left</span>
+            </div>
+          ) : (
+            <Button onClick={() => navigate(`/training/video/${lesson.number}/complete`)}>Complete lesson</Button>
+          )}
         </div>
       )}
     </main>
