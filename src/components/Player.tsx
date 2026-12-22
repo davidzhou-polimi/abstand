@@ -75,7 +75,8 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
     media.current?.play().catch(() => undefined)
   }, [autoPlay])
 
-  /* I comandi restano finché il video è fermo; durante la riproduzione spariscono. */
+  /* Durante la riproduzione i comandi spariscono da soli; in pausa restano, finché un tocco sul
+     video non li nasconde. */
   const wake = useCallback(() => {
     setControls(true)
     window.clearTimeout(hideTimer.current)
@@ -126,7 +127,7 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   const active = cues.find((c) => time >= c.start && time < c.end)
   const cue = active ? active.lines : []
 
-  const showControls = controls || !playing || seeking
+  const showControls = controls || seeking
 
   const toggle = () => {
     const el = media.current
@@ -206,13 +207,12 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
   }
 
   /* Tocco sul video, fuori dai pulsanti: mostra o nasconde i comandi. Prima di cominciare vale
-     ancora come play. */
+     ancora come play. In pausa il tocco non fa mai ripartire il video. */
   const tap = () => {
     if (!started && !playing) toggle()
-    else if (playing && showControls) setControls(false)
+    else if (showControls) setControls(false)
     else wake()
   }
-
 
   const skipButton = (side: -1 | 1) => (
     <button
@@ -238,7 +238,7 @@ export function Player({ video, label, rounded = false, lead, onEnded, autoPlay 
       className={[styles.player, rounded && styles.rounded, turn && styles.turn, !showControls && styles.idle, seeking && styles.seeking].filter(Boolean).join(' ')}
       aria-label="Video player"
       style={{ ['--buffered' as string]: buffered }}
-      onPointerMove={(e) => e.pointerType === 'mouse' && playing && wake()}
+      onPointerMove={(e) => e.pointerType === 'mouse' && wake()}
     >
       <div className={styles.frame} onClick={(e) => !(e.target as Element).closest('button, a, [role=slider]') && tap()}>
         <video
