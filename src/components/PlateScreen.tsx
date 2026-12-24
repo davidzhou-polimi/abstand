@@ -93,7 +93,7 @@ function disc({ margin, head, moduleW, moduleH, plate }: Layout): CSSProperties 
 }
 
 /* Linee da 1 px e pallini 4 × 4 sugli incroci, sui pixel dello schermo, come in WebGrid. */
-function Lines({ width, height, margin, head, rows, moduleW, moduleH, screen }: Layout) {
+export function Lines({ width, height, margin, head, rows, moduleW, moduleH, screen }: ScreenGrid & { height: number }) {
   const dpr = window.devicePixelRatio || 1
   const lw = Math.max(1, Math.round(dpr)) / dpr
   const snap = (v: number) => Math.round(v * dpr) / dpr

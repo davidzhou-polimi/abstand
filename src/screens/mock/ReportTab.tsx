@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { BottomNav } from '../../components/BottomNav'
 import { Icon } from '../../components/Icon'
 import { ModuleRings, ProfileRingsSmall } from '../../components/PathIcons'
 import { Logo } from '../../site/components/Logo'
 import { videoName } from '../ReportSix'
-import { ALL, FRAMES, FiveVideos, Mirror, WORD, count, profile, stats } from './reaction'
+import { ALL, FRAMES, FiveVideos, Mirror, WORD, count, profile, stats, strongest } from './reaction'
 import s from './mock.module.css'
 
 /* Tab Report: si consulta, non si sfoglia. Tre idee, stesso menu e stesse righe in fondo. */
@@ -78,24 +78,27 @@ const who = (k: number) => {
 
 function Videos() {
   const { id, name } = profile()
+  const [k, pick] = useState(strongest())
   return (
     <>
       <div className={`${s.top} ${s.plain}`}>
         <p className={s.who}><ProfileRingsSmall profile={id} /><span className="t-label-large">{name}</span></p>
         <h1 className="t-heading-h2">What reached&nbsp;you</h1>
       </div>
-      <div className={s.strip}>
-        {ALL.map((k) => (
-          <figure key={k} className={s.card}>
-            <span className={s.frame}>
-              <img src={FRAMES[k]} alt="" />
-              <span className={s.wave}><Mirror k={k} ends={false} labels={false} up={0.55} /></span>
-            </span>
-            <figcaption>
-              <span className="t-heading-h6">{videoName(k)}</span>
-              <span className={`${s.sec} t-label-default`}>{who(k)}</span>
-            </figcaption>
-          </figure>
+      <figure className={s.big}>
+        <img src={FRAMES[k]} alt="" style={{ objectPosition: '50% 21%' }} />
+        <figcaption>
+          <span className="t-heading-h5">{videoName(k)}</span>
+          <span className={`${s.sec} t-label-default`}>{who(k)}</span>
+        </figcaption>
+      </figure>
+      <div className={s.picks}>
+        {ALL.map((i) => (
+          <button key={i} type="button" aria-pressed={i === k} onClick={() => pick(i)}>
+            <img src={FRAMES[i]} alt="" style={{ objectPosition: '50% 18%' }} />
+            <span className={s.wave}><Mirror k={i} ends={false} labels={false} up={0.55} /></span>
+            <span className="t-label-small">{videoName(i)}</span>
+          </button>
         ))}
       </div>
       <div className={s.facts}>
