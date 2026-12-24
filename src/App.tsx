@@ -19,6 +19,8 @@ import { Challenge } from './screens/wip/Challenge'
 import { LessonEnd } from './screens/wip/LessonEnd'
 import { WeekDone } from './screens/wip/WeekDone'
 import { Core, CoreExplore } from './screens/wip/Core'
+import { MockStories } from './screens/mock/ReactionStories'
+import { MockReportTab } from './screens/mock/ReportTab'
 import { Registration } from './screens/wip/Registration'
 
 function ScrollToTop() {
@@ -37,6 +39,9 @@ export function App() {
       <Routes>
         <Route path="/" element={<TestResult />} />
         <Route path="/report" element={<ReportSteps />} />
+        {/* Solo mock (24 dic): conta se hai reagito, non quale emozione hai mostrato. */}
+        <Route path="/mock/stories" element={<MockStories />} />
+        <Route path="/mock/report" element={<MockReportTab />} />
         <Route path="/report/old" element={<TestReport />} />
         <Route path="/report/film" element={<ResonanceReport />} />
         <Route path="/report/nuovo" element={<ReportFour />} />

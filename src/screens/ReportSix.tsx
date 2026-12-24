@@ -16,11 +16,11 @@ import styles from './ReportSix.module.css'
    quanto il corpo, quanto in fretta rispetto agli altri (tempo dall'inizio del video,
    uguale per tutti). Tutti i numeri nascono dalle curve inventate qui sotto. */
 
-const SAND = '#FDFDFD' // brand/neutral/50, come la sabbia dello schermo della macchina
-const LIMIT = 0.2
+export const SAND = '#FDFDFD' // brand/neutral/50, come la sabbia dello schermo della macchina
+export const LIMIT = 0.2
 const VIDEO = 20
 const PAUSE = 5
-const SPAN = VIDEO + PAUSE
+export const SPAN = VIDEO + PAUSE
 const pad = (n: number) => String(n).padStart(2, '0')
 
 function rng(seed: number) {
@@ -61,7 +61,7 @@ const EXPOSED: Video[] = [
    resta sotto il limite; Dramatic: ci resta il corpo; Absolute: tutti e due. */
 const CALM = [6, 9, 12, 5, 10]
 let example: { profile: number; videos: Video[] } | null = null
-function videos(): Video[] {
+export function videos(): Video[] {
   const profile = userProfile()
   if (example?.profile !== profile) {
     const [face, body] = [profile >= 3, profile === 2 || profile === 4]
@@ -74,7 +74,7 @@ function videos(): Video[] {
 }
 
 const sig = (x: number) => 1 / (1 + Math.exp(-x))
-const faceFn = (k: number, e: Emotion) => (t: number) =>
+export const faceFn = (k: number, e: Emotion) => (t: number) =>
   0.04 +
   videos()[k].face
     .filter((f) => f.emotion === e)
@@ -107,17 +107,17 @@ const bodyRel = (k: number) => (t: number) => {
   return base + up * down
 }
 /* Solo quanto il video ha aggiunto: la curva meno il livello di partenza (niente linea visibile). */
-const bodyAdd = (k: number) => (t: number) => {
+export const bodyAdd = (k: number) => (t: number) => {
   const { at, pct, hold } = videos()[k].body
   if (t < at) return 0.04 + Math.sin(t * 1.3 + k) * 0.006
   const up = (pct / 125) * (1 - Math.exp(-(t - at) / 1.1))
   const down = t > at + hold ? Math.exp(-(t - at - hold) / 1.6) : 1
   return 0.04 + up * down + (t > at + hold + 3 ? Math.sin(t * 1.3 + k) * 0.006 : 0)
 }
-const bodyRelStats = (k: number) => above((t) => bodyRel(k)(t) - relLimit(k) + LIMIT, 0, 20)
+export const bodyRelStats = (k: number) => above((t) => bodyRel(k)(t) - relLimit(k) + LIMIT, 0, 20)
 const gauss = ([m, sd]: [number, number]) => (t: number) => 0.85 * Math.exp(-((t - m) ** 2) / (2 * sd * sd))
 
-function above(fn: (t: number) => number, t0 = 0, t1 = SPAN) {
+export function above(fn: (t: number) => number, t0 = 0, t1 = SPAN) {
   let s = 0
   let first: number | null = null
   for (let t = t0; t <= t1; t += 0.05) {
@@ -137,7 +137,7 @@ const bodyStats = (k: number) => above(bodyFn(k))
 const usual = ([m, sd]: [number, number]) => `${Math.round(m - 0.67 * sd)}–${Math.round(m + 0.67 * sd)} s`
 
 /* Cumulo di sabbia come sullo schermo della macchina (curves.js, modo «heap»). */
-function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number, T1: number,
+export function heap(g: CanvasRenderingContext2D, fn: (t: number) => number, T0: number, T1: number,
   x0: number, y0: number, w: number, h: number, seed: number, limit: number | null = LIMIT, fade = 1, opaque = false) {
   const r = rng(seed)
   const val = (x: number) => Math.max(0, Math.min(1, fn(T0 + (x / w) * (T1 - T0))))
@@ -481,7 +481,7 @@ export function ReportSix() {
    Gli step mettono a confronto i cinque video su un dato alla volta. ── */
 
 /* Tela che segue la misura del suo contenitore. */
-function FitCanvas({ draw, deps }: { draw: (g: CanvasRenderingContext2D, w: number, h: number) => void; deps: unknown[] }) {
+export function FitCanvas({ draw, deps }: { draw: (g: CanvasRenderingContext2D, w: number, h: number) => void; deps: unknown[] }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState<[number, number]>([0, 0])
   useEffect(() => {
@@ -510,13 +510,13 @@ function FitCanvas({ draw, deps }: { draw: (g: CanvasRenderingContext2D, w: numb
   return <canvas ref={ref} className={styles.canvas} />
 }
 
-const videoName = (k: number) => AREA_NAME[sampleFilms[k].film]
+export const videoName = (k: number) => AREA_NAME[sampleFilms[k].film]
 
 /* I cinque video separati da uno spazio (space/12, come nella riga dei nomi sotto),
    così si legge che sono cinque video e non una curva sola (David, 21:50). */
 const GAP = 12
-const segW = (w: number) => (w - 4 * GAP) / 5
-const segX = (k: number, w: number) => k * (segW(w) + GAP)
+export const segW = (w: number) => (w - 4 * GAP) / 5
+export const segX = (k: number, w: number) => k * (segW(w) + GAP)
 
 
 /* Step 1–5 · Il volto, un video alla volta (David, 21:57: «spezzerei video per video,
@@ -543,7 +543,7 @@ function spans(fn: (t: number) => number) {
 /* Coordinatore (21 dic 23:51, «troppo vuoti»): la scala del volto arriva in cima al grafico con il
    cumulo più alto di tutti e cinque i video. È la stessa in ogni step, quindi il limite resta alla
    stessa quota e i video si confrontano. */
-const FACE_MAX = 0.05 + Math.max(...EXPOSED.flatMap((v) => v.face.map((f) => f.a)))
+export const FACE_MAX = 0.05 + Math.max(...EXPOSED.flatMap((v) => v.face.map((f) => f.a)))
 const faceScaled = (k: number, e: Emotion) => (t: number) => faceFn(k, e)(t) / FACE_MAX
 
 function drawFace(g: CanvasRenderingContext2D, w: number, h: number, k: number, shown: { e: Emotion; seconds: number }[]) {
@@ -786,7 +786,7 @@ function StepFast() {
 }
 
 /** Mai una parola da sola sull'ultima riga: lega le ultime due parole. */
-const keep = (t: string) => t.replace(/ (\S+)$/, '\u00a0$1')
+export const keep = (t: string) => t.replace(/ (\S+)$/, '\u00a0$1')
 /** Come keep, ma per ogni frase del testo. */
 const keepAll = (t: string) => keep(t.replace(/ (\S+\.)(?=\s)/g, '\u00a0$1'))
 
