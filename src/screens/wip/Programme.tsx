@@ -99,7 +99,7 @@ function OpenWeek({ module, week, onToggle }: { module: ProgModule; week: ProgWe
               to={opens ? `/training/video/${l.number}/player` : '#'}
               state={{ play: true }}
               onClick={(e) => !opens && e.preventDefault()}
-              className={`${s.row} ${st === 'done' ? s.done : ''}`}
+              className={`${s.row} ${st === 'done' ? s.done : ''} ${st === 'done' && !week.lessons.some((x) => x.number > l.number && lessonState(module, x.number) === 'done') ? s.fresh : ''}`}
             >
               <span className={`${s.sq} ${st === 'done' ? s.sqDone : st === 'open' ? '' : s.sqMute} t-heading-h5`}>{l.number}</span>
               <span className={s.txt}>

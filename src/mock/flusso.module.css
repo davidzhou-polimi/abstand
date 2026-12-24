@@ -1,0 +1,9 @@
+/* Il sondaggio sopra l'elenco: a tutto schermo o foglio. Chiudendo scende. */
+.layer { position: fixed; inset: 0; z-index: 20; overflow: hidden; }
+.panel { position: absolute; left: 0; right: 0; bottom: 0; transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto; scrollbar-width: none; background: var(--color-background-canvas); }
+.full .panel { top: 0; }
+.sheet::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-background-inverse) 65%, transparent); transition: opacity 360ms; }
+.closing .panel { transform: translateY(100%); }
+.closing::before { opacity: 0; }
+.tap { position: fixed; z-index: 99; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: color-mix(in srgb, var(--color-text-muted) 60%, transparent); pointer-events: none; animation: tap 560ms ease-out both; }
+@keyframes tap { 0% { transform: scale(1.4); opacity: 0; } 45% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }

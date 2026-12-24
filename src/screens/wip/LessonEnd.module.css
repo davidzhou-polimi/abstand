@@ -17,3 +17,13 @@
   .polls { padding-top: var(--space-24); gap: var(--space-24); }
   .end { padding-top: var(--space-20); }
 }
+
+/* MOCK: il sondaggio che si chiude sull'elenco (24 dic). Pulsante in tre stati, foglio sopra l'elenco. */
+.bar button, .sheetHead button { display: flex; color: inherit; }
+.sent, .wait { display: flex; align-items: center; justify-content: space-between; min-height: var(--button-height); padding: var(--space-16); border-radius: var(--radius-sm); }
+.sent { background: var(--color-action-primary); color: var(--color-action-on-primary); }
+.wait { background: var(--color-action-disabled); color: var(--color-action-on-disabled); }
+.sheet { background: var(--color-background-canvas); color: var(--color-text-primary); display: flex; flex-direction: column; }
+.sheet .polls { padding-top: var(--space-32); }
+.sheetHead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-24); padding: var(--space-24) var(--space-20) 0; }
+.sheetHead > div { display: flex; flex-direction: column; gap: var(--space-8); }

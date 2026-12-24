@@ -43,3 +43,11 @@
 .at { color: var(--color-text-on-dark-primary); font-variant-numeric: tabular-nums; }
 .at span { color: var(--color-text-on-dark-secondary); }
 .rail { height: 2px; background: linear-gradient(to right, var(--color-text-on-dark-primary) 50%, color-mix(in srgb, var(--color-text-on-dark-muted) 70%, transparent) 50%); }
+
+/* MOCK: arrivando dal sondaggio la lezione appena fatta si segna davanti a te. */
+.fresh .sq { transition: background-color 400ms, color 400ms, box-shadow 400ms; }
+.fresh .title { transition: color 400ms; }
+.fresh .side { transition: opacity 400ms 200ms; }
+:global([data-arrivo='prima']) .fresh .sq { background-color: transparent; color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-text-primary); }
+:global([data-arrivo='prima']) .fresh .title { color: var(--color-text-primary); }
+:global([data-arrivo='prima']) .fresh .side { opacity: 0; }
